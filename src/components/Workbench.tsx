@@ -109,6 +109,8 @@ export default function Workbench({ ex, initialCode, initialBlanks, hintsUsed, o
           values={blanks}
           wrong={wrongBlanks}
           autoFocus
+          bank
+          bankKey={ex.seed}
           onChange={(v) => {
             setBlanks(v);
             onSave(code, v);

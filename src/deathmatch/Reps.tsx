@@ -6,6 +6,7 @@ import { checkAnswer, TYPE_LABEL, topicTitle } from "./engine";
 import { CodeView, highlight } from "../components/highlight";
 import FillCode from "../components/FillCode";
 import CodeEditor from "../components/CodeEditor";
+import WordBank from "../components/WordBank";
 import Results from "../components/Results";
 import Markdown, { InlineMd } from "../components/Markdown";
 import SymbolBar from "../components/SymbolBar";
@@ -67,6 +68,13 @@ function PredictRep({ drill, onAnswer }: { drill: Drill; onAnswer: (g: string, o
           Fire <kbd aria-hidden="true">↵</kbd>
         </button>
       </form>
+      <WordBank
+        output={drill.answer}
+        bankKey={drill.id}
+        label="Or tap the output pieces:"
+        onToken={(t: string) => setV((prev) => prev + t)}
+        onUndo={() => setV((prev) => prev.replace(/(\n|\s)?[^\n]*$/, ""))}
+      />
       <div className="muted small">Line breaks and spaces are flexible: "1 2 3" matches three lines of 1, 2, 3.</div>
     </>
   );
@@ -77,7 +85,7 @@ function FillRep({ drill, onAnswer }: { drill: Drill; onAnswer: (g: string, ok: 
   const submit = () => v[0].trim() && onAnswer(v[0], checkAnswer(drill, v[0]));
   return (
     <>
-      <FillCode template={drill.display} values={v} onChange={setV} onSubmit={submit} autoFocus />
+      <FillCode template={drill.display} values={v} onChange={setV} onSubmit={submit} autoFocus bank bankKey={drill.id} />
       {drill.output && (
         <div className="rep-output">
           <span className="lbl">should print</span>

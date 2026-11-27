@@ -625,6 +625,21 @@ a.arena-item:hover { background: var(--tint); text-decoration: none; }
   .symbar { display: flex; }
 }
 
+/* ---------- word bank (tap-to-fill puzzle tokens) */
+.fillcode-box { display: flex; flex-direction: column; gap: 0.55rem; }
+.wordbank { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.wordbank-label { flex-basis: 100%; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.wordtoken { flex: none; min-height: 2.75rem; font-family: var(--mono); font-size: 0.95rem; font-weight: 600; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; padding: 0 0.7rem; touch-action: manipulation; }
+.wordtoken:hover { border-color: var(--line-strong); }
+.wordtoken:active { background: var(--btn-hover); }
+.wordtoken:disabled { cursor: not-allowed; opacity: 0.5; }
+.wordtoken-undo { color: var(--muted); border-style: dashed; }
+.wordbank-flash .wordtoken:active { background: color-mix(in srgb, var(--accent) 18%, var(--panel2)); }
+.blank-active { border-color: var(--accent2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent2) 26%, transparent); }
+@media (pointer: coarse) {
+  .blank { min-height: 2.75rem; padding: 0.1rem 0.5rem; }
+}
+
 /* ---------- report link and pick-one drills */
 .report-row { margin: 0.9rem 0 0; font-size: 0.85rem; }
 .report-link { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 0.35rem; }
