@@ -52,14 +52,24 @@ export function depsFlags() {
   const direct = new Map(md.resolve.nodes.find((n) => n.id === rootId).deps.map((d) => [d.pkg, d.name]));
   const r = spawnSync("cargo", ["build", "--quiet", "--message-format=json"], { cwd: DEPS, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0) throw new Error("Building runner-deps failed:\n" + r.stderr);
-  const flags = ["-L", "dependency=" + path.join(DEPS, "target", "debug", "deps")];
+  // Where rustc can find the artifacts. Standard cargo puts every rlib in target/debug/deps;
+  // caching wrappers (mbx, sccache-like) may relocate each crate elsewhere, so collect the
+  // directory of every reported artifact instead of assuming the layout. rustc needs these
+  // paths to resolve the transitive crates and proc-macros that the extern rlibs record.
+  const libDirs = new Set([path.join(DEPS, "target", "debug", "deps")]);
+  const flags = [];
   for (const line of r.stdout.split("\n")) {
     if (!line.startsWith("{")) continue;
     const m = JSON.parse(line);
-    if (m.reason !== "compiler-artifact" || !direct.has(m.package_id)) continue;
+    if (m.reason !== "compiler-artifact") continue;
+    for (const f of m.filenames) {
+      if (/\.(rlib|so|dylib)$/.test(f)) libDirs.add(path.dirname(f));
+    }
+    if (!direct.has(m.package_id)) continue;
     const rlib = m.filenames.find((f) => f.endsWith(".rlib"));
     if (rlib) flags.push("--extern", `${direct.get(m.package_id)}=${rlib}`);
   }
+  for (const dir of [...libDirs].sort()) flags.push("-L", "dependency=" + dir);
   externs = flags;
   return flags;
 }

@@ -8,3 +8,5 @@ lhci
 runner-deps/target
 pro-track/**/target
 pro-track/.check-target
+scripts/android/out
+scripts/android/rustarena-debug.keystore

@@ -638,6 +638,11 @@ await test("sync: a transfer link moves progress to a fresh browser", async () =
 
 await test("certificate: appears when every step is done and its share link opens", async () => {
   const ctx = await browser.newContext({ serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
+  // The share sheet is a native UI Playwright can't drive; some Chrome builds also report
+  // canShare({files}) as true. Force the download path so the test is deterministic everywhere.
+  await ctx.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: undefined });
+  });
   const steps = Object.fromEntries(content.modules.flatMap((m) => m.steps.map((s) => [s.id, { done: true, hintsUsed: 0, clean: true, doneAt: Date.UTC(2026, 8, 1) }])));
   await seed(ctx, { steps, settings: { certName: "Ferris Crab" } });
   const pg = await ctx.newPage();
