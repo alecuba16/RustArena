@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { outputTokens, wordBankTokens, type TokenSource } from "./tokens";
+import { outputBankTokens, wordBankTokens, type TokenSource } from "./tokens";
 
 type Props = {
   /** What each tap can fill: every accepted answer of the exercise's blanks. */
@@ -23,7 +23,7 @@ type Props = {
  * serves predict-the-output drills where taps build the answer.
  */
 export default function WordBank({ blanks, output, bankKey, onToken, onUndo, disabled, label }: Props) {
-  const tokens = useMemo(() => (output != null ? outputTokens(output) : wordBankTokens(blanks ?? [], bankKey)), [blanks, output, bankKey]);
+  const tokens = useMemo(() => (output != null ? outputBankTokens(output, bankKey) : wordBankTokens(blanks ?? [], bankKey)), [blanks, output, bankKey]);
   const last = useRef<HTMLButtonElement | null>(null);
   const [flash, setFlash] = useState(false);
   const flashTimer = useRef<number | undefined>(undefined);

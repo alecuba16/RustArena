@@ -129,3 +129,41 @@ export function outputTokens(answer: string, max = 12): string[] {
   }
   return tokens;
 }
+
+/**
+ * Wrong-but-believable pieces for a predict-the-output bank. They mirror what the real
+ * answer is made of (same kind of token: numbers, words, escapes) so picking them produces
+ * a plausible but failing answer, the same lesson a typed mistake teaches.
+ */
+const OUTPUT_DISTRACTORS = [
+  "0",
+  "1",
+  "42",
+  "-1",
+  "true",
+  "false",
+  "None",
+  "Some",
+  "Ok",
+  "Err",
+  "\"\"",
+  "[]",
+  "()",
+  "panic!",
+  "\n",
+  " ",
+  "dead",
+  "None\n",
+];
+
+/**
+ * A predict-the-output bank: the answer's own tokens plus distractors of the same kinds,
+ * shuffled. Distractors never equal an answer token, so every extra tile is a real
+ * wrong option, and there are always some.
+ */
+export function outputBankTokens(answer: string, key: string, max = 12): string[] {
+  const tokens = outputTokens(answer, max);
+  const room = Math.max(3, 8 - tokens.length);
+  const candidates = seededShuffle(OUTPUT_DISTRACTORS.filter((t) => !tokens.includes(t) && !tokens.includes(t.trim())), hashString(key + "d"));
+  return seededShuffle([...tokens, ...candidates.slice(0, room)], hashString(key + "o"));
+}
