@@ -7,6 +7,7 @@ import { runOnly } from "../grader/grade";
 import { packText, unpackText } from "../lib/pack";
 import { useTitle } from "../lib/title";
 import { runnerName } from "../runner/client";
+import { publicUrl } from "../lib/site";
 
 type Saved = { code: string; stdin: string; args: string };
 
@@ -232,7 +233,7 @@ export default function Playground() {
   }, [state]);
 
   const share = async () => {
-    const url = `${location.origin}${import.meta.env.BASE_URL}playground#code=${await packText(JSON.stringify({ code: state.code, stdin: state.stdin, args: state.args }))}`;
+    const url = `${publicUrl()}${import.meta.env.BASE_URL}playground#code=${await packText(JSON.stringify({ code: state.code, stdin: state.stdin, args: state.args }))}`;
     setShared(url);
     try {
       if (navigator.share) {

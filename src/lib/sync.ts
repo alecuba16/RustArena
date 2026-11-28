@@ -3,6 +3,7 @@
 //  - an optional private GitHub Gist, using a token the learner creates
 import { exportProgress, getState, mergeStates, parseProgress, subscribe, update, type State } from "../state/store";
 import { fromB64url, pipe, toB64url } from "./pack";
+import { publicUrl } from "./site";
 
 // ------------------------------------------------------------ transfer link
 
@@ -22,7 +23,7 @@ function slim(s: State): State {
 export async function makeTransferLink(): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(slim(getState())));
   const packed = await pipe(json, new CompressionStream("deflate-raw"));
-  return `${location.origin}${import.meta.env.BASE_URL}profile#transfer=${toB64url(packed)}`;
+  return `${publicUrl()}${import.meta.env.BASE_URL}profile#transfer=${toB64url(packed)}`;
 }
 
 export async function readTransfer(code: string): Promise<State> {

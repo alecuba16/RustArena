@@ -17,10 +17,13 @@ rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/apk"
 
 echo "==> Compiling Java"
-javac --release 11 -cp "$PLATFORM" -d "$OUT/classes" "$APP/src/main/java/app/rustarena/MainActivity.java"
+javac --release 11 -cp "$PLATFORM" -d "$OUT/classes" \
+  "$APP/src/main/java/app/rustarena/MainActivity.java" \
+  "$APP/src/main/java/app/rustarena/BridgeProvider.java"
 
 echo "==> Dexing"
-"$BUILD_TOOLS/d8" --release --lib "$PLATFORM" --min-api 24 --output "$OUT/apk" "$OUT/classes/app/rustarena/"*.class
+"$BUILD_TOOLS/d8" --release --lib "$PLATFORM" --min-api 24 --output "$OUT/apk" \
+  $(find "$OUT/classes" -name '*.class')
 
 echo "==> Icon"
 # Launcher icon: the site's own PNG, resized into mipmap densities.
@@ -38,11 +41,18 @@ echo "==> Packaging resources"
 # aapt2 with an empty res dir plus the manifest keeps this a plain build; icons go in raw.
 "$BUILD_TOOLS/aapt2" compile --dir "$OUT/apk/res" -o "$OUT/res.zip"
 "$BUILD_TOOLS/aapt2" link -o "$OUT/base.apk" -I "$PLATFORM" --manifest "$APP/src/main/AndroidManifest.xml" \
-  --version-code 1 --version-name 1.0 "$OUT/res.zip" --auto-add-overlay
+  --version-code "${VERSION_CODE:-1}" --version-name "${VERSION_NAME:-1.0}" "$OUT/res.zip" --auto-add-overlay
+
+echo "==> Bundling the site"
+# The whole built site ships inside the APK so the app is fully offline; MainActivity
+# serves these assets under https://appassets.androidplatform.net.
+SITE="$REPO_ROOT/dist"
+[[ -f "$SITE/index.html" ]] || { echo "dist/ missing; run: npm run build"; exit 1; }
+cp -R "$SITE" "$OUT/apk/assets"
 
 echo "==> Adding dex + assets"
 cd "$OUT/apk"
-zip -q "$OUT/base.apk" classes.dex
+zip -q -r "$OUT/base.apk" classes.dex assets
 cd "$OUT"
 
 echo "==> Aligning"
@@ -58,4 +68,4 @@ fi
   --out "RustArena-debug.apk" aligned.apk
 
 echo "==> Done: $OUT/RustArena-debug.apk"
-"$BUILD_TOOLS/apksigner" verify --print-certs "RustArena-debug.apk" | head -5
+"$BUILD_TOOLS/apksigner" verify --print-certs "$OUT/RustArena-debug.apk" | head -5

@@ -1,5 +1,8 @@
 // Share cards: a 1200x630 image (the size social sites use for previews) drawn
 // on a canvas, shared with the phone's share sheet or downloaded.
+import { shareFile as platformShareFile } from "./platform";
+import { publicUrl } from "./site";
+
 export type Card = { kicker: string; title: string; lines: string[]; file: string };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
@@ -88,20 +91,7 @@ export async function drawCard(card: Card): Promise<Blob> {
 /** Share the card (phone share sheet) or download it. Returns what happened, for a status message. */
 export async function shareCard(card: Card, text: string): Promise<"shared" | "downloaded"> {
   const blob = await drawCard(card);
-  const file = new File([blob], card.file, { type: "image/png" });
-  const url = location.origin + import.meta.env.BASE_URL;
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: `${text} ${url}` });
-      return "shared";
-    } catch (e) {
-      if ((e as Error).name === "AbortError") return "shared";
-    }
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = card.file;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  return "downloaded";
+  const url = publicUrl() + import.meta.env.BASE_URL;
+  const how = await platformShareFile(card.file, "image/png", blob, `${text} ${url}`);
+  return how === "download" ? "downloaded" : "shared";
 }

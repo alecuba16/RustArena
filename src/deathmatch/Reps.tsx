@@ -42,9 +42,18 @@ export function Rep({ drill, onAnswer }: { drill: Drill; onAnswer: (given: strin
 function PredictRep({ drill, onAnswer }: { drill: Drill; onAnswer: (g: string, ok: boolean) => void }) {
   const [v, setV] = useState("");
   const submit = () => v.trim() && onAnswer(v, checkAnswer(drill, v));
+  // On a phone the keyboard covers the rep; only desktop gets the input focused up front.
+  const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
   return (
     <>
       <CodeView code={drill.display} />
+      <WordBank
+        output={drill.answer}
+        bankKey={drill.id}
+        label="Or tap the output pieces:"
+        onToken={(t: string) => setV((prev) => prev + t)}
+        onUndo={() => setV((prev) => prev.replace(/(\n|\s)?[^\n]*$/, ""))}
+      />
       <form
         className="rep-answer"
         onSubmit={(e) => {
@@ -54,7 +63,7 @@ function PredictRep({ drill, onAnswer }: { drill: Drill; onAnswer: (g: string, o
       >
         <input
           className="answer-input"
-          autoFocus
+          autoFocus={!coarse}
           placeholder="Type the exact output (Enter to fire)"
           aria-label="What does it print? Type the exact output"
           value={v}
@@ -63,18 +72,12 @@ function PredictRep({ drill, onAnswer }: { drill: Drill; onAnswer: (g: string, o
           autoCapitalize="off"
           autoComplete="off"
           autoCorrect="off"
+          inputMode="text"
         />
         <button className="btn btn-primary">
           Fire <kbd aria-hidden="true">↵</kbd>
         </button>
       </form>
-      <WordBank
-        output={drill.answer}
-        bankKey={drill.id}
-        label="Or tap the output pieces:"
-        onToken={(t: string) => setV((prev) => prev + t)}
-        onUndo={() => setV((prev) => prev.replace(/(\n|\s)?[^\n]*$/, ""))}
-      />
       <div className="muted small">Line breaks and spaces are flexible: "1 2 3" matches three lines of 1, 2, 3.</div>
     </>
   );

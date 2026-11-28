@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { importProgress, mergeStates, getState, update, type State } from "../state/store";
 import { forgetGist, gistConfig, loadFromGist, makeTransferLink, qrSvg, readTransfer, saveToGist, setGistAuto, setGistToken, syncStatus } from "../lib/sync";
+import { inApp, shareText } from "../lib/platform";
 
 const TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&description=C%2FC%2B%2B%20Arena%20sync";
 
@@ -70,7 +71,7 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const status = useSyncExternalStore(syncStatus.subscribe, syncStatus.get);
-  const canShare = typeof navigator !== "undefined" && !!navigator.share;
+  const canShare = typeof navigator !== "undefined" && (!!navigator.share || inApp());
 
   const makeLink = async () => {
     const l = await makeTransferLink();
@@ -121,7 +122,7 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
               Copy link
             </button>
             {canShare && (
-              <button className="btn" onClick={() => navigator.share({ title: "My RustArena progress", url: link }).catch(() => {})}>
+              <button className="btn" onClick={() => shareText("My RustArena progress", link)}>
                 Share
               </button>
             )}

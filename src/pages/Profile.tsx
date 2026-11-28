@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { RANKS, dailyStreak, moduleProgress, rankFor, topicStats, totals } from "../state/derived";
 import RunnerBadge from "../components/RunnerBadge";
 import { useTitle } from "../lib/title";
+import { saveFile } from "../lib/platform";
 
 export default function Profile() {
   useTitle("Your progress");
@@ -19,11 +20,7 @@ export default function Profile() {
 
   const download = () => {
     const blob = new Blob([exportProgress()], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `rustarena-progress-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    void saveFile(`rustarena-progress-${new Date().toISOString().slice(0, 10)}.json`, "application/json", blob);
   };
 
   const weakest = [...ts.entries()]

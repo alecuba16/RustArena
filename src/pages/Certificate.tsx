@@ -6,6 +6,7 @@ import { rankFor } from "../state/derived";
 import ShareButton from "../components/ShareButton";
 import { useTitle } from "../lib/title";
 import { SITE_URL } from "../lib/site";
+import { print } from "../lib/platform";
 
 type Cert = { kind: "course" | "pro"; name: string; date: string; steps: number; clean: number; rank: string; repo?: string };
 
@@ -129,7 +130,7 @@ export default function Certificate() {
         <section key={c.kind} className="cert-wrap">
           <CertCard c={c} />
           <div className="actions no-print">
-            <button className="btn btn-primary" onClick={() => window.print()}>
+            <button className="btn btn-primary" onClick={() => print("RustArena certificate")}>
               Print or save as PDF
             </button>
             <ShareButton card={{ kicker: "Certificate of completion", title: TITLES[c.kind], lines: [c.name], file: `rustarena-certificate-${c.kind}.png` }} text={`I completed ${TITLES[c.kind]} on RustArena.`} label="Share image" />

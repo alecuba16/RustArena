@@ -24,7 +24,9 @@ export default function FillCode({ template, values, onChange, onSubmit, wrong =
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const firstEl = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
-    if (autoFocus) firstEl.current?.focus({ preventScroll: true });
+    // On a phone the keyboard covers the exercise; the bank makes typing optional, so only desktop autofocuses.
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    if (autoFocus && !coarse) firstEl.current?.focus({ preventScroll: true });
   }, [template, autoFocus]);
 
   // Keep the active blank within range when the template changes.
