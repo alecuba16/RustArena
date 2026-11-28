@@ -281,6 +281,9 @@ page("/certificate", { title: `Certificates | ${NAME}`, description: "Certificat
 
 page("/profile", { title: `Your progress | ${NAME}`, description: "Your saved progress, ranks and settings.", index: false, body: `<h1>Profile</h1>` });
 
+// GitHub sends the learner back here with the ?code= after the OAuth redirect.
+page("/callback", { title: `GitHub login | ${NAME}`, description: "Finishing the GitHub login.", index: false, body: `<h1>GitHub login</h1>` });
+
 // ---------------------------------------------------------------- render
 function render(p) {
   const url = p.route === "/" ? SITE + "/" : `${SITE}${p.route}/`;

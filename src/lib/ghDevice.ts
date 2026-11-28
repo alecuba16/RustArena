@@ -3,7 +3,30 @@
 // The browser asks GitHub for a short user code, the learner enters it at
 // github.com/login/device, and we poll until GitHub hands back a token.
 
-const CLIENT_ID = import.meta.env.VITE_GH_CLIENT_ID as string | undefined;
+const BUNDLED_CLIENT_ID = import.meta.env.VITE_GH_CLIENT_ID as string | undefined;
+const CLIENT_ID_KEY = "rustarena-gh-client-id";
+
+/** The OAuth app id: baked in at build time, or set in the app when the build has none. */
+export function ghClientId(): string {
+  try {
+    const stored = localStorage.getItem(CLIENT_ID_KEY);
+    if (stored !== null) return stored.trim();
+  } catch {
+    /* private mode: fall back to the bundled value */
+  }
+  return (BUNDLED_CLIENT_ID ?? "").trim();
+}
+
+/** Saves a manually entered OAuth app id, or clears it with an empty value. */
+export function setGhClientId(id: string) {
+  try {
+    const v = id.trim();
+    if (v) localStorage.setItem(CLIENT_ID_KEY, v);
+    else localStorage.removeItem(CLIENT_ID_KEY);
+  } catch {
+    /* private mode: the setting just does not persist */
+  }
+}
 
 export type DeviceLoginInfo = { userCode: string; verificationUrl: string; expiresIn: number; interval: number; deviceCode: string };
 
@@ -12,7 +35,7 @@ const TOKEN_URL = "https://github.com/login/oauth/access_token";
 
 /** Step 1: ask GitHub for a user code the learner types in on another screen. */
 export async function startDeviceLogin(signal?: AbortSignal): Promise<DeviceLoginInfo> {
-  const body = new URLSearchParams({ client_id: CLIENT_ID ?? "", scope: "gist" });
+  const body = new URLSearchParams({ client_id: ghClientId(), scope: "gist" });
   const r = await fetch(CODE_URL, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
@@ -34,7 +57,7 @@ export async function pollDeviceToken(deviceCode: string, interval: number, sign
   let iv = Math.max(1, interval) * 1000;
   for (;;) {
     await wait(iv);
-    const body = new URLSearchParams({ client_id: CLIENT_ID ?? "", device_code: deviceCode, grant_type: "urn:ietf:params:oauth:grant-type:device_code" });
+    const body = new URLSearchParams({ client_id: ghClientId(), device_code: deviceCode, grant_type: "urn:ietf:params:oauth:grant-type:device_code" });
     const r = await fetch(TOKEN_URL, {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },

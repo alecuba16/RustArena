@@ -2,9 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { importProgress, mergeStates, getState, update, type State } from "../state/store";
 import { forgetGist, gistConfig, loadFromGist, makeTransferLink, qrSvg, readTransfer, saveToGist, setGistAuto, setGistToken, syncStatus } from "../lib/sync";
 import { inApp, shareText } from "../lib/platform";
-import { loginWithGitHub, type DeviceLoginInfo } from "../lib/ghDevice";
-
-const GH_CLIENT_ID = import.meta.env.VITE_GH_CLIENT_ID as string | undefined;
+import { loginWithGitHub, ghClientId, setGhClientId, type DeviceLoginInfo } from "../lib/ghDevice";
+import { startOAuthLogin } from "../lib/ghOAuth";
 
 /** The GitHub login of the connected account, for display only. Errors ignored. */
 async function ghLoginName(token: string): Promise<string | null> {
@@ -83,6 +82,16 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
   const [qr, setQr] = useState<string | null>(null);
   const [cfg, setCfg] = useState(gistConfig());
   const [token, setToken] = useState("");
+  const [clientInput, setClientInput] = useState(() => {
+    try {
+      return localStorage.getItem("rustarena-gh-client-id") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [clientSaved, setClientSaved] = useState(false);
+  const ghClientIdNow = ghClientId();
+  const hasBundledId = !!(import.meta.env.VITE_GH_CLIENT_ID as string | undefined)?.trim();
   const [busy, setBusy] = useState(false);
   const [ghState, setGhState] = useState<{ phase: "idle" | "asking" | "waiting" | "error"; info?: DeviceLoginInfo; message?: string }>({ phase: "idle" });
   const [ghName, setGhName] = useState<string | null>(null);
@@ -96,6 +105,17 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
   }, [cfg]);
 
   const ghLogin = async () => {
+    // The friendly path: redirect to GitHub, approve, land back with a token.
+    try {
+      await startOAuthLogin();
+      return; // the browser is leaving; nothing after this runs
+    } catch (e) {
+      onMessage((e as Error).message);
+      return;
+    }
+  };
+
+  const ghLoginDevice = async () => {
     const abort = new AbortController();
     ghAbort.current = abort;
     setGhState({ phase: "asking" });
@@ -278,19 +298,67 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
         </>
       ) : (
         <>
-          {GH_CLIENT_ID && ghState.phase !== "waiting" && (
+          {ghClientIdNow && ghState.phase !== "waiting" && (
             <>
             <div className="actions">
               <button className="btn btn-primary" onClick={ghLogin} disabled={busy || ghState.phase === "asking"}>
-                {ghState.phase === "asking" ? "Contacting GitHub…" : "Log in with GitHub"}
+                Log in with GitHub
               </button>
             </div>
             <p className="muted small" role="status">
-              {ghState.phase === "asking" ? "Contacting GitHub…" : "One GitHub login on every device; no tokens to copy by hand."}
+              One tap: GitHub opens, approve there, and you are back. No tokens to copy.
             </p>
+            <details className="small">
+              <summary>Login without leaving this screen</summary>
+              <div className="actions">
+                <button className="btn" onClick={ghLoginDevice} disabled={busy || ghState.phase === "asking"}>
+                  {ghState.phase === "asking" ? "Contacting GitHub…" : "Use a device code"}
+                </button>
+              </div>
+              <p className="muted small">Shows a code to type at github.com/login/device from any device.</p>
+            </details>
             </>
           )}
-          {!GH_CLIENT_ID && (
+          {!ghClientIdNow && !hasBundledId && (
+            <details className="small gh-client-setup">
+              <summary>Log in with GitHub instead (no token to copy)</summary>
+              <p className="muted small">
+                Paste the client id of a GitHub OAuth app (github.com → Settings → Developer settings → OAuth Apps). It is not a secret; it just identifies this app to GitHub.
+              </p>
+              <form
+                className="actions"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setGhClientId(clientInput);
+                  setClientSaved(true);
+                  onMessage(clientInput.trim() ? "Client id saved. You can log in with GitHub now." : "Client id cleared.");
+                }}
+              >
+                <input
+                  className="answer-input"
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Ov23li…"
+                  aria-label="GitHub OAuth app client id"
+                  value={clientInput}
+                  onChange={(e) => {
+                    setClientInput(e.target.value);
+                    setClientSaved(false);
+                  }}
+                />
+                <button className="btn btn-primary" disabled={!clientInput.trim() || clientInput.trim() === ghClientIdNow}>
+                  Save
+                </button>
+              </form>
+              {clientSaved && (
+                <p className="small" role="status">
+                  Saved in this browser. Clear the field and save again to remove it.
+                </p>
+              )}
+            </details>
+          )}
+          {!ghClientIdNow && (
             <ol className="small steps-ol">
               <li>
                 <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer">
@@ -302,8 +370,8 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
             </ol>
           )}
           <details className="small">
-            <summary>{GH_CLIENT_ID ? "Use a token instead" : "Paste a token"}</summary>
-            {GH_CLIENT_ID && (
+            <summary>{ghClientIdNow ? "Use a token instead" : "Paste a token"}</summary>
+            {ghClientIdNow && (
               <ol className="small steps-ol">
                 <li>
                   <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer">

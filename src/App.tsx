@@ -16,6 +16,7 @@ import ProPage from "./pages/ProPage";
 import NotFound from "./pages/NotFound";
 import Roadmap from "./pages/Roadmap";
 import Settings from "./pages/Settings";
+import OAuthCallback from "./pages/OAuthCallback";
 import About from "./pages/About";
 import Placement from "./pages/Placement";
 import Daily from "./pages/Daily";
@@ -231,6 +232,7 @@ export default function App() {
           <Route path="/pro" element={<Pro />} />
           <Route path="/pro/:projectId" element={<ProPage />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/callback" element={<OAuthCallback />} />
           <Route path="/placement" element={<Placement />} />
           <Route path="/daily" element={<Daily />} />
           <Route path="/certificate" element={<Certificate />} />
