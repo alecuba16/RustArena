@@ -18,9 +18,10 @@ concurrency:
 
 env:
   # The site's own domain (see docs/CUSTOM-DOMAIN.md). A repository variable named CUSTOM_DOMAIN
-  # (Settings > Secrets and variables > Actions > Variables) overrides it. Set this to "" to
-  # publish at https://<owner>.github.io/<repo>/ instead.
-  CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN || 'rustarena.app' }}
+  # (Settings > Secrets and variables > Actions > Variables) overrides it. Set it to "" to publish
+  # at https://<owner>.github.io/<repo>/ instead; with no variable only the upstream repo uses
+  # the domain, so forks deploy at their github.io address by default.
+  CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN || (github.repository == 'AntonyPerez0/RustArena' && 'rustarena.app') || '' }}
 
 jobs:
   build:
