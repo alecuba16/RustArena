@@ -27,6 +27,13 @@ echo "==> Dexing"
 
 echo "==> Icon"
 # Launcher icon: the site's own PNG, resized into mipmap densities.
+# sips is macOS; Linux CI has ImageMagick instead.
+resize() {
+  if command -v sips >/dev/null; then sips -z "$2" "$2" "$1" --out "$3" >/dev/null
+  elif command -v magick >/dev/null; then magick "$1" -resize "$2x$2" "$3"
+  elif command -v convert >/dev/null; then convert "$1" -resize "$2x$2" "$3"
+  else echo "no image tool found (need sips or ImageMagick)" >&2; exit 1; fi
+}
 ICON_SRC="$REPO_ROOT/public/icon-512.png"
 [[ -f "$ICON_SRC" ]] || { echo "icon source missing: $ICON_SRC"; exit 1; }
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
@@ -34,7 +41,7 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
     mdpi) px=48;; hdpi) px=72;; xhdpi) px=96;; xxhdpi) px=144;; xxxhdpi) px=192;;
   esac
   mkdir -p "$OUT/apk/res/mipmap-$d"
-  sips -z "$px" "$px" "$ICON_SRC" --out "$OUT/apk/res/mipmap-$d/ic_launcher.png" >/dev/null
+  resize "$ICON_SRC" "$px" "$OUT/apk/res/mipmap-$d/ic_launcher.png"
 done
 
 echo "==> Packaging resources"
@@ -59,6 +66,11 @@ echo "==> Aligning"
 "$BUILD_TOOLS/zipalign" -f 4 base.apk aligned.apk
 
 echo "==> Signing"
+# CI passes the same keystore as base64 (RUSTARENA_KEYSTORE_B64) so release APKs carry
+# the same signature as the ones already installed on devices, which lets them update in place.
+if [[ -n "${RUSTARENA_KEYSTORE_B64:-}" && ! -f "$KEYSTORE" ]]; then
+  base64 -d <<<"$RUSTARENA_KEYSTORE_B64" > "$KEYSTORE"
+fi
 if [[ ! -f "$KEYSTORE" ]]; then
   keytool -genkeypair -keystore "$KEYSTORE" -alias rustarena -keyalg RSA -keysize 2048 \
     -validity 10000 -storepass rustarena -keypass rustarena \
