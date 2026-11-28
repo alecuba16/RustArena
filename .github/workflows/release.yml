@@ -77,11 +77,15 @@ jobs:
           BASE_PATH: /
           SITE_URL: https://rustarena.app
 
-      # The runner SDK lacks our pinned build-tools and platform.
+      # The runner image has no ImageMagick (the icon step needs it instead of
+      # macOS sips) and its SDK lacks our pinned build-tools and platform;
+      # sdkmanager is not on PATH, it lives in the SDK's cmdline-tools.
       - name: Install Android SDK pieces
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "build-tools;36.0.0" "platforms;android-36" > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y imagemagick > /dev/null
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "build-tools;36.0.0" "platforms;android-36" > /dev/null
 
       - name: Build and sign the APK
         run: |
