@@ -1,10 +1,11 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Lightbulb, Play } from "lucide-react";
 import type { Exercise } from "../content/types";
 import { grade, runOnly, type GradeResult } from "../grader/grade";
 import { fillTemplate, parseTemplate } from "../grader/assemble.js";
 import CodeEditor from "./CodeEditor";
 import FillCode from "./FillCode";
+import LineCode from "./LineCode";
 import Results, { DiagnosticList, RunnerProblem } from "./Results";
 import Markdown from "./Markdown";
 import { CodeView } from "./highlight";
@@ -49,6 +50,10 @@ export default function Workbench({ ex, initialCode, initialBlanks, hintsUsed, o
   const [stdin, setStdin] = useState(ex.tests[0]?.stdin ?? "");
   const [freeRun, setFreeRun] = useState<Awaited<ReturnType<typeof runOnly>> | null>(null);
   const [showConsole, setShowConsole] = useState(false);
+  // Touch screens get the tap-to-fill editor instead of CodeMirror, unless the learner
+  // asked for the keyboard (kept in localStorage so it survives the next step).
+  const [coarse, setCoarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const [typeMode, setTypeMode] = useState(() => localStorage.getItem("rustarena-typemode") === "1");
   const busyRef = useRef(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -101,6 +106,16 @@ export default function Workbench({ ex, initialCode, initialBlanks, hintsUsed, o
 
   const canRevealSolution = hintsUsed >= ex.hints.length || attempts >= 3;
 
+  // A phone rotated to a mouse or a tablet with a pointer flips mid-session; follow it.
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)");
+    const onChange = (e: MediaQueryListEvent) => setCoarse(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const useSlots = !isFill && coarse && !typeMode;
+
   return (
     <div className="workbench" ref={boxRef}>
       {isFill ? (
@@ -116,6 +131,21 @@ export default function Workbench({ ex, initialCode, initialBlanks, hintsUsed, o
             onSave(code, v);
           }}
           onSubmit={check}
+        />
+      ) : useSlots ? (
+        <LineCode
+          seed={ex.seed}
+          solution={ex.solution}
+          value={code}
+          onChange={(v) => {
+            setCode(v);
+            onSave(v, blanks);
+          }}
+          lineKey={ex.seed}
+          onTypeMode={() => {
+            setTypeMode(true);
+            localStorage.setItem("rustarena-typemode", "1");
+          }}
         />
       ) : (
         <CodeEditor

@@ -539,16 +539,59 @@ await test("theme: the toggle switches theme and the choice is remembered", asyn
   await page.waitForTimeout(400);
 });
 
-await test("symbol bar types into the editor and into blanks on a phone", async () => {
+await test("tap-to-fill code editor and symbol bar on a phone", async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   const ph = await ctx.newPage();
-  await ph.goto(BASE + codeStep.path.slice(1));
+  // hasTouch/isMobile alone leave `pointer: fine`, so force the media feature the
+  // Workbench gates LineCode on (same thing a finger on glass reports).
+  const cdp = await ctx.newCDPSession(ph);
+  await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "pointer", value: "coarse" }] });
+
+  // hello-3: the solution adds one line, so the phone UI shows an insert chip that adds
+  // the missing println! line in one tap, without an option row.
+  await ph.goto(BASE + "learn/hello/several-lines-and-print-versus-println");
+  await ph.locator(".lc-slot-ins").first().waitFor({ timeout: 10000 });
+  if ((await ph.locator(".lc-slot-ins").count()) !== 1) throw new Error("expected one insert chip");
+  await ph.locator(".lc-slot-ins").first().tap();
+  if ((await ph.locator(".lc-slot").count()) !== 0) throw new Error("slots left after the insert pick");
+
+  // hello-5: one line differs only inside a macro token (a token slot with an option row
+  // that always holds the fix) and one line changes shape (a whole-line slot).
+  await ph.goto(BASE + "learn/hello/comments-and-reading-compiler-errors");
+  await ph.locator(".lc-slot").first().waitFor({ timeout: 10000 });
+  const tokenSlots = ph.locator(".lc-slot:not(.lc-slot-line):not(.lc-slot-ins):not(.lc-slot-rem)");
+  if ((await tokenSlots.count()) < 1) throw new Error("no token slot on hello-5");
+  if ((await ph.locator(".lc-slot-line").count()) < 1) throw new Error("no line slot on hello-5");
+  // Tap the token slot: the option row holds the fix plus believable wrong ones.
+  await tokenSlots.first().tap();
+  const opts = await ph.locator(".lc-opt").count();
+  if (opts < 3) throw new Error("token option row has " + opts + " options");
+  if (!(await ph.locator(".lc-opt", { hasText: "println!" }).first().isVisible())) throw new Error("option row missing the println! fix");
+  // A wrong pick keeps the slot; reopening still offers the fix, so mistakes recover.
+  await ph.locator(".lc-opt").first().tap();
+  await tokenSlots.first().tap();
+  if ((await ph.locator(".lc-opt").count()) < 3) throw new Error("options gone after a wrong pick");
+  // The line slot opens a row of whole lines; the solution line is in it.
+  await ph.locator(".lc-slot-line").first().tap();
+  const lineOpts = await ph.locator(".lc-opt").count();
+  if (lineOpts < 2) throw new Error("line option row has " + lineOpts + " options");
+  if (!(await ph.locator(".lc-opt", { hasText: "Errors are friends" }).first().isVisible())) throw new Error("line options missing the solution");
+  // Undo restores the seed line.
+  await ph.getByRole("button", { name: "Undo" }).first().tap();
+
+  // "Type instead" brings the keyboard editor back for learners who want it.
+  await ph.getByRole("button", { name: /Type instead/ }).tap();
+  await ph.locator(".cm-content").waitFor({ timeout: 10000 });
   await ph.locator(".cm-content").click();
   await ph.keyboard.press("Control+End");
   await ph.getByRole("button", { name: "braces" }).tap();
   await ph.getByRole("button", { name: "semicolon" }).tap();
   const text = await ph.locator(".cm-content").innerText();
   if (!text.includes("{;}")) throw new Error("editor text doesn't end with {;}: " + JSON.stringify(text.slice(-20)));
+  // The choice persists for the next step in the same session.
+  await ph.goto(BASE + codeStep.path.slice(1));
+  await ph.locator(".cm-content").waitFor({ timeout: 10000 });
+
   await ph.goto(BASE + fillStep.path.slice(1));
   await ph.locator("input.blank").first().fill("x");
   await ph.getByRole("button", { name: "double colon" }).tap();

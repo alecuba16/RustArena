@@ -210,6 +210,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.4rem 0; }
 }
 @media (max-width: 640px) {
   .icon-btn, .theme-toggle, .topbar .menu-btn { width: 2.75rem; height: 2.75rem; }
+  /* Long identifiers and shell lines inside prose must wrap on phones; the page
+     itself never scrolls sideways, only pre blocks scroll within their own box. */
+  .md p, .md li, .md h2, .md h3, .md td, .md th { overflow-wrap: anywhere; }
+  .md code { overflow-wrap: anywhere; }
 }
 .icon-btn:hover { background: var(--tint); border-color: var(--line-strong); }
 .theme-toggle { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 9px; width: 2.4rem; height: 2.4rem; display: inline-grid; place-items: center; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
@@ -644,6 +648,40 @@ a.arena-item:hover { background: var(--tint); text-decoration: none; }
 .wordtoken:disabled { cursor: not-allowed; opacity: 0.5; }
 .wordtoken-undo { color: var(--muted); border-style: dashed; }
 .wordbank-flash .wordtoken:active { background: color-mix(in srgb, var(--accent) 18%, var(--panel2)); }
+
+/* ---------- LineCode: per-line tap-to-edit code for phones (kind "code" exercises) */
+.lc-box { background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem; overflow-x: auto; }
+.lc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0; font-family: var(--mono); font-size: 0.95rem; line-height: 1.9; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.lc-line + .lc-line { margin-top: 0.15rem; }
+/* Phones: code rows wrap instead of silently cutting at the hidden-scrollbar edge. */
+@media (max-width: 640px) {
+  .lc-line { overflow-x: visible; }
+  .lc-line .lc-txt, .lc-line .lc-static { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+}
+.lc-txt { white-space: pre; font-family: var(--mono); }
+.lc-slot { font: inherit; font-family: var(--mono); min-height: 1.9rem; min-width: 1.9rem; padding: 0.1rem 0.45rem; border-radius: 7px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--accent) 7%, var(--panel2)); color: var(--text); cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; }
+.lc-slot:active { background: color-mix(in srgb, var(--accent) 18%, var(--panel2)); }
+.lc-slot[aria-expanded="true"] { border-color: var(--accent-fg); border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+.lc-slot-filled { border-style: solid; background: var(--panel2); }
+.lc-slot-done { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.lc-options { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.45rem 0.1rem 0.25rem; margin: 0.15rem 0 0.35rem; scrollbar-width: thin; }
+.lc-opt { flex: none; min-height: 2.75rem; font-family: var(--mono); font-size: 0.95rem; font-weight: 600; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 0 0.7rem; cursor: pointer; touch-action: manipulation; }
+.lc-opt:hover { border-color: var(--line-strong); }
+.lc-opt:active { background: var(--btn-hover); }
+.lc-undo { flex: none; min-height: 2.2rem; font-size: 0.8rem; color: var(--muted); background: none; border: 1px dashed var(--line); border-radius: 7px; padding: 0 0.55rem; cursor: pointer; touch-action: manipulation; }
+.lc-typemode { margin-top: 0.6rem; font-size: 0.85rem; }
+.lc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.lc-slot-line { max-width: 100%; overflow-x: auto; text-align: left; white-space: pre; }
+.lc-slot-open { border-color: var(--accent-fg); border-style: solid; }
+.lc-slot-ins { border-style: dashed; color: var(--good); background: color-mix(in srgb, var(--good) 8%, var(--panel2)); white-space: pre; max-width: 100%; overflow-x: auto; }
+.lc-slot-rem { border-style: dotted; color: var(--muted); }
+.lc-ins-plus { font-weight: 700; }
+.lc-opt-line { white-space: pre; max-width: 16rem; overflow-x: auto; text-overflow: clip; }
+
+/* ---------- GitHub device login (sync panel) */
+.user-code { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; letter-spacing: 0.08em; background: var(--code-bg); border: 1px dashed var(--line-strong); border-radius: 10px; padding: 0.55rem 0.9rem; user-select: all; display: inline-block; }
+.gh-login-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.wait-note { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.9rem; }
 .blank-active { border-color: var(--accent2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent2) 26%, transparent); }
 @media (pointer: coarse) {
   .blank { min-height: 2.75rem; padding: 0.1rem 0.5rem; }
@@ -810,6 +848,29 @@ select, input[type="text"], input[type="url"], input[type="password"], input[typ
   .card { padding: 1.1rem 1.1rem; }
 }
 
+/* ---------- phones: keep every reading size comfortably legible
+   Small screens shrink rem-based text below comfortable reading size because so many
+   components are sized in fractions of a rem. Bumping the root font is the one
+   change that lifts all of them at once. 17px also keeps iOS from zooming the page
+   when an input gets focus (it does that below 16px). */
+@media (max-width: 640px) {
+  html { font-size: calc(17px * var(--scale)); }
+  /* Micro labels (kickers, tags, counts) sit at 11-13px after the root bump; 12.5px
+     keeps them compact but stops them being noise. */
+  .card-kicker, .eyebrow, .phase-title, .step-count, .badge, .lang-tag, .kind-tag { font-size: 0.74rem; }
+  .nav a { font-size: 1rem; padding: 0.6rem 0.85rem; }
+  .linkish, .small { font-size: 0.94rem; }
+  .crumbs { font-size: 0.94rem; }
+  /* Answer inputs need a true 16px or mobile browsers zoom-jump on focus. */
+  .answer-input { font-size: 1rem; }
+  .md pre, .codeview { font-size: 0.95rem; }
+  /* Phones: reading code blocks wrap instead of a hidden-scrollbar horizontal cut. */
+  .md pre { overflow-x: visible; }
+  .md pre code { white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+  .editor { font-size: 1rem; }
+  code { font-size: 0.9em; }
+}
+
 /* ---------- large screens */
 @media (min-width: 1200px) {
   html { font-size: calc(16.5px * var(--scale)); }
@@ -866,7 +927,9 @@ select, input[type="text"], input[type="url"], input[type="password"], input[typ
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
   mask-image: linear-gradient(180deg, #000 55%, transparent); }
 .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 4rem; align-items: center; }
-.hero h1 { font-size: clamp(2.5rem, 5.6vw, 4.3rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 750; margin-bottom: 1.4rem; }
+.hero-grid > * { min-width: 0; max-width: 100%; }
+.hero-copy .eyebrow { overflow-wrap: anywhere; }
+.hero h1 { font-size: clamp(2.5rem, 5.6vw, 4.3rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 750; margin-bottom: 1.4rem; overflow-wrap: anywhere; }
 .hero-accent { background: linear-gradient(95deg, #FBBF4A 0%, #FB8B2E 40%, #F74C00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-theme="light"] .hero-accent { background: linear-gradient(95deg, #C2410C 0%, #A83A0C 100%); -webkit-background-clip: text; background-clip: text; }
 .hero-lead { font-size: 1.15rem; line-height: 1.65; color: var(--text2); max-width: 56ch; margin: 0 0 2rem; }
@@ -888,6 +951,7 @@ select, input[type="text"], input[type="url"], input[type="password"], input[typ
 .shot-tab { font-family: var(--mono); font-size: 0.8rem; color: var(--text2); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 0.15rem 0.6rem; }
 .shot-lang { margin-left: auto; }
 .shot-code { margin: 0; padding: 1.1rem 1.25rem; font-family: var(--mono); font-size: 0.84rem; line-height: 1.7; color: var(--code-fg); background: var(--code-bg); overflow-x: auto; white-space: pre; }
+.shot-code:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .shot-code code { background: none; border: 0; padding: 0; font-size: inherit; }
 .shot-result { border-top: 1px solid var(--line); padding: 0.9rem 1.25rem 1rem; background: var(--panel); }
 .shot-pass { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; color: var(--pass-fg); background: var(--pass-bg); border: 1px solid var(--pass-line); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.875rem; }

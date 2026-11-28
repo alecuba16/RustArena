@@ -43,7 +43,12 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
   plugins: [react(), cloudflareAnalytics(), preloadFonts()],
   // The site's public address (the deploy workflow sets SITE_URL), used in report links and certificates.
-  define: { "import.meta.env.VITE_SITE_URL": JSON.stringify(process.env.SITE_URL ?? "") },
+  // GH_CLIENT_ID is the OAuth app id for the GitHub device-flow login in the sync panel
+  // (no secret involved; the flow is designed for no-backend apps).
+  define: {
+    "import.meta.env.VITE_SITE_URL": JSON.stringify(process.env.SITE_URL ?? ""),
+    "import.meta.env.VITE_GH_CLIENT_ID": JSON.stringify(process.env.GH_CLIENT_ID ?? ""),
+  },
   build: {
     target: "es2022",
     chunkSizeWarningLimit: 1500,

@@ -48,7 +48,7 @@ function ProductShot() {
         <span className="shot-tab">main.rs</span>
         <span className="shot-lang lang-tag lang-rs">Rust 2024</span>
       </div>
-      <pre className="shot-code">
+      <pre className="shot-code" tabIndex={0} aria-label="Example Rust program">
         <code>{highlight(DEMO, "demo")}</code>
       </pre>
       <div className="shot-result">

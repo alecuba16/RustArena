@@ -62,7 +62,7 @@ const POOL: string[] = [
 ];
 
 /** Deterministic shuffle (mulberry32) so one key always gives the same token order. */
-function seededShuffle<T>(items: T[], seed: number): T[] {
+export function seededShuffle<T>(items: T[], seed: number): T[] {
   let t = seed >>> 0;
   const rand = () => {
     t += 0x6d2b79f5;
@@ -80,7 +80,7 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
 }
 
 /** A small hash of a string, used to derive a stable seed from the exercise id. */
-function hashString(s: string): number {
+export function hashString(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
@@ -167,3 +167,302 @@ export function outputBankTokens(answer: string, key: string, max = 12): string[
   const candidates = seededShuffle(OUTPUT_DISTRACTORS.filter((t) => !tokens.includes(t) && !tokens.includes(t.trim())), hashString(key + "d"));
   return seededShuffle([...tokens, ...candidates.slice(0, room)], hashString(key + "o"));
 }
+
+// ---------------------------------------------------------------------------
+// LineCode support: tokenize a Rust line into display tokens and build the
+// tap-to-fill option row for one slot (right answer + believable distractors).
+// ---------------------------------------------------------------------------
+
+/** One display token of a line: the text, where it starts, and the leading gap before it. */
+export type LineToken = { text: string; start: number; ws: string };
+
+const OPERATORS = ["->", "=>", "::", "==", "!=", "+=", "-=", "*=", "/=", "..=", "..", "&&", "||", "<<", ">>", "=", "+", "-", "<", ">", "&", "|", "%", "/", "^", "!", "?", "*", ".", ",", ";", ":"];
+
+const SYMBOLS = ["(", ")", "{", "}", "[", "]"];
+
+/**
+ * Tokenize one line of Rust for the tap-to-fill view. Every token keeps the whitespace
+ * that preceded it so the chips render with the original spacing and indentation. A
+ * method call stays whole (`println!(...)`, `len()`), strings and comments are one token,
+ * punctuation splits per character, operators take the longest match. If `key` is given
+ * the output is not shuffled, only deterministic by construction: this is a lexer, order
+ * follows the source line.
+ */
+export function lineTokens(line: string, key = ""): LineToken[] {
+  void key; // stable by construction; kept for call-site symmetry
+  const tokens: LineToken[] = [];
+  let i = 0;
+  let ws = "";
+  const push = (text: string) => {
+    tokens.push({ text, start: i, ws });
+    ws = "";
+  };
+  while (i < line.length) {
+    const c = line[i];
+    if (c === " " || c === "\t") {
+      ws += c;
+      i++;
+      continue;
+    }
+    // comment: rest of the line
+    if (line.startsWith("//", i)) {
+      push(line.slice(i));
+      i = line.length;
+      break;
+    }
+    // string literal: whole
+    if (c === '"') {
+      let j = i + 1;
+      while (j < line.length) {
+        if (line[j] === "\\") j += 2;
+        else if (line[j] === '"') {
+          j++;
+          break;
+        } else j++;
+      }
+      push(line.slice(i, j));
+      i = j;
+      continue;
+    }
+    // identifier or keyword, optionally a macro/method call kept whole
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i;
+      while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+      let text = line.slice(i, j);
+      if (line[j] === "!") {
+        // macro: keep `name!(...)` with balanced parens
+        j++;
+        text += "!";
+      }
+      let k = j;
+      while (k < line.length && (line[k] === " " || line[k] === "\t")) k++;
+      if (line[k] === "(") {
+        // method/macro call: keep the balanced (...) with it
+        let depth = 0;
+        let m = k;
+        while (m < line.length) {
+          if (line[m] === "(") depth++;
+          else if (line[m] === ")") {
+            depth--;
+            if (depth === 0) {
+              m++;
+              break;
+            }
+          } else if (line[m] === '"') {
+            // skip a nested string so a ; inside it cannot end the scan early
+            m++;
+            while (m < line.length) {
+              if (line[m] === "\\") m += 2;
+              else if (line[m] === '"') {
+                m++;
+                break;
+              } else m++;
+            }
+            continue;
+          }
+          m++;
+        }
+        if (depth === 0) {
+          // interior whitespace is part of the token
+          text = line.slice(i, m);
+          j = m;
+        }
+      }
+      push(text);
+      i = j;
+      continue;
+    }
+    // number literal
+    if (/[0-9]/.test(c)) {
+      let j = i;
+      while (j < line.length && /[0-9a-fA-FxX_.]/.test(line[j])) j++;
+      push(line.slice(i, j));
+      i = j;
+      continue;
+    }
+    // `&mut` is one operator token
+    if (line.startsWith("&mut", i) && !/[A-Za-z0-9_]/.test(line[i + 4] ?? "")) {
+      push("&mut");
+      i += 4;
+      continue;
+    }
+    // longest operator match
+    const op = OPERATORS.find((o) => line.startsWith(o, i));
+    if (op) {
+      push(op);
+      i += op.length;
+      continue;
+    }
+    if (SYMBOLS.includes(c)) {
+      push(c);
+      i++;
+      continue;
+    }
+    push(c);
+    i++;
+  }
+  return tokens;
+}
+
+const KEYWORD_DISTRACTORS = ["let", "mut", "const", "fn", "match", "if", "else", "while", "loop", "for", "in", "return", "pub", "use", "impl", "struct", "move", "ref"];
+
+const COMMON_IDENTS = ["value", "result", "item", "count", "data", "name", "text", "num", "res", "tmp", "x", "n"];
+
+const COMMON_METHODS = ["len()", "count()", "is_empty()", "push()", "pop()", "insert()", "remove()", "chars()", "lines()", "split()", "clone()", "copy()", "to_owned()", "unwrap()", "expect()", "iter()", "map()", "filter()", "sum()", "sort()", "rev()", "collect()", "trim()", "to_string()"];
+
+const COMMON_SYMBOLS = ["(", ")", "{", "}", "[", "]", ";", ":", "::", "&", "&mut", "->", "=>", "=", ",", ".", "*", "!", "?"];
+
+const IDENT_KEYWORDS = new Set(KEYWORD_DISTRACTORS);
+
+function variantIdent(t: string): string[] {
+  const out: string[] = [];
+  if (t.includes("_") && /^[a-z][a-z0-9_]*$/.test(t)) out.push(t.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase()));
+  else if (/^[a-z][a-zA-Z0-9]*$/.test(t) && /[A-Z]/.test(t)) out.push(t.replace(/([A-Z])/g, "_$1").toLowerCase());
+  if (/s$/.test(t) && t.length > 1) out.push(t.slice(0, -1));
+  else out.push(t + "s");
+  if (t.length > 2) out.push(t + "_value");
+  return out;
+}
+
+/**
+ * The options for one slot: the token that belongs there plus 2-4 believable wrong
+ * ones. `solution` is always included (even when the slot currently holds a wrong pick,
+ * so the learner can always recover) and never duplicated by a distractor. Same kind of
+ * token as the answer, shuffled by `key` so a slot always shows the same row.
+ */
+export function slotOptions(token: string, line: string, key: string, solution?: string): string[] {
+  void line; // reserved: lets callers pass per-line context
+  const clean = token.trim();
+  const seedNum = hashString(key + "|" + clean + (solution ?? ""));
+  const wrong: string[] = [];
+  const add = (c: string) => {
+    if (c && c !== clean && c !== solution && !wrong.includes(c) && wrong.length < 4) wrong.push(c);
+  };
+  if (/\(\s*\)$/.test(clean) || /!\s*\(/.test(clean)) {
+    // method/macro call: same-shaped methods
+    for (const m of seededShuffle(COMMON_METHODS, seedNum)) add(m);
+  } else if (/^-?\d/.test(clean)) {
+    // number: off-by-ones and neighbors
+    const n = parseInt(clean, 10);
+    if (!Number.isNaN(n)) {
+      add(String(n + 1));
+      add(String(n - 1));
+      add(String(n * 2));
+      add(String(Math.max(0, n - 2)));
+    } else {
+      add("0");
+      add("1");
+      add("42");
+    }
+  } else if (SYMBOLS.includes(clean) || COMMON_SYMBOLS.includes(clean)) {
+    for (const s of seededShuffle(COMMON_SYMBOLS, seedNum)) add(s);
+  } else if (IDENT_KEYWORDS.has(clean)) {
+    for (const k of seededShuffle(KEYWORD_DISTRACTORS, seedNum)) add(k);
+  } else {
+    // identifier: near-misses, then common Rust names
+    for (const v of seededShuffle(variantIdent(clean), seedNum)) add(v);
+    for (const v of seededShuffle(COMMON_IDENTS, seedNum)) add(v);
+  }
+  return seededShuffle([...new Set([clean, ...(solution && solution !== clean ? [solution] : []), ...wrong])], seedNum);
+}
+
+/** Macro and method names a learner could plausibly mix up inside a call. */
+const CALL_DISTRACTORS = ["print!", "println!", "eprint!", "eprintln!", "write!", "format!", "panic!", "vec!", "assert!", "len()", "count()", "is_empty()", "chars()", "lines()", "trim()", "clone()", "to_string()", "iter()", "sum()", "rev()"];
+
+/** Return types a learner could plausibly pick instead of the right one. */
+const TYPE_DISTRACTORS = ["i32", "u32", "i64", "usize", "f64", "bool", "String", "&str", "()"];
+
+/**
+ * Mutations of a whole Rust line, used as wrong options next to the real solution line
+ * for whole-line slots: swap a leading keyword, flip an operator, tweak a number or a
+ * string, swap the call name, change the return type. Both the learner's line and the
+ * solution line are mutation sources (the seed line is often empty or a TODO comment),
+ * each mutation touches one thing, and options keep the line's indentation because the
+ * diff pairs lines by exact text. The solution is always included and never mutated.
+ */
+export function lineOptions(cur: string, solution: string, key: string): string[] {
+  const indent = (cur.match(/^\s*/)?.[0] ?? "") || (solution.match(/^\s*/)?.[0] ?? "");
+  const out: string[] = [];
+  const add = (c: string) => {
+    if (c && c !== cur && c !== solution && !out.includes(c)) out.push(c);
+  };
+  const seed = hashString(key + "|" + cur + "|" + solution);
+  const mut = (text: string) => indent + text;
+  const sources = [...new Set([cur.trim(), solution.trim()])].filter(Boolean);
+  if (sources.length === 0) return [solution];
+  for (const base of sources) {
+    if (out.length >= 4) break;
+    // leading keyword swap
+    const first = base.split(/\s+/)[0];
+    if (/^[a-z][a-z0-9_]*$/.test(first)) {
+      for (const k of seededShuffle(KEYWORD_DISTRACTORS.filter((k) => k !== first), seed)) {
+        add(mut(base.replace(first, k)));
+        if (out.length >= 2) break;
+      }
+    }
+    if (out.length >= 4) break;
+    // operator flip
+    const flips: Record<string, string> = { "<=": ">=", ">=": "<=", "==": "!=", "!=": "==", "&&": "||", "||": "&&", "<-": "<-", "<": ">", ">": "<", "+": "-", "-": "+" };
+    for (const [a, b] of Object.entries(flips)) {
+      if (base.includes(a)) {
+        add(mut(base.split(a).join(b)));
+        break;
+      }
+    }
+    if (out.length >= 4) break;
+    // number tweak: first integer literal off by one
+    const num = base.match(/\b\d+\b/);
+    if (num) {
+      const n = parseInt(num[0], 10);
+      add(mut(base.replace(num[0], String(n + 1))));
+      add(mut(base.replace(num[0], String(Math.max(0, n - 1)))));
+    }
+    if (out.length >= 4) break;
+    // call-name swap inside the first call token (macros keep their !, methods keep ())
+    const call = base.match(/\b([a-z_][a-z0-9_]*)(!?\()/);
+    if (call) {
+      const whole = call[0].slice(0, -1); // name with optional !
+      const pool = CALL_DISTRACTORS.filter((c) => {
+        const name = c.replace(/[()]/g, "");
+        return name !== whole && c.endsWith("()") === whole.endsWith("!");
+      }).map((c) => (whole.endsWith("!") ? c.replace(/\(\)$/, "") + "!" : c.replace(/!$/, "")));
+      for (const c of seededShuffle(pool, seed)) {
+        add(mut(base.replace(new RegExp("\\b" + whole.replace(/!/g, "\\!") + "\\("), c + "(")));
+        if (out.length >= 4) break;
+      }
+    }
+    if (out.length >= 4) break;
+    // string-literal tweak: nudge the first quoted text
+    const str = base.match(/"[^"]*"/);
+    if (str) {
+      const inner = str[0].slice(1, -1);
+      if (inner) add(mut(base.replace(str[0], `"${inner.slice(0, Math.max(0, inner.length - 1))}"`)));
+      else add(mut(base.replace(str[0], '"..."')));
+    }
+    if (out.length >= 4) break;
+    // return-type swap
+    const ret = base.match(/->\s*([A-Za-z_][A-Za-z0-9_]*(?:<[^>]*>)?|&[a-z][a-z0-9_]*)/);
+    if (ret) {
+      const type = ret[1];
+      for (const t of seededShuffle(TYPE_DISTRACTORS.filter((t) => t !== type), seed)) {
+        add(mut(base.replace(ret[0], "-> " + t)));
+        break;
+      }
+    }
+    if (out.length >= 4) break;
+    // identifier rename: a same-shaped near-miss of the first plain identifier
+    const idm = base.match(/\b([a-z][a-z0-9_]{2,})\b/);
+    if (idm) {
+      const id = idm[1];
+      const toks = lineTokens(base, key);
+      const target = toks.find((t) => t.text === id);
+      if (target) {
+        const idx = toks.indexOf(target);
+        const renamed = toks.map((t, i) => (i === idx ? variantIdent(id)[0] ?? id + "s" : t.text)).join("");
+        add(mut(renamed));
+      }
+    }
+  }
+  return [...new Set([solution, ...out.slice(0, 4)])];
+}
+

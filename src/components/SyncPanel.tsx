@@ -1,7 +1,21 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { importProgress, mergeStates, getState, update, type State } from "../state/store";
 import { forgetGist, gistConfig, loadFromGist, makeTransferLink, qrSvg, readTransfer, saveToGist, setGistAuto, setGistToken, syncStatus } from "../lib/sync";
 import { inApp, shareText } from "../lib/platform";
+import { loginWithGitHub, type DeviceLoginInfo } from "../lib/ghDevice";
+
+const GH_CLIENT_ID = import.meta.env.VITE_GH_CLIENT_ID as string | undefined;
+
+/** The GitHub login of the connected account, for display only. Errors ignored. */
+async function ghLoginName(token: string): Promise<string | null> {
+  try {
+    const r = await fetch("https://api.github.com/user", { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}` } });
+    if (!r.ok) return null;
+    return ((await r.json()) as { login?: string }).login ?? null;
+  } catch {
+    return null;
+  }
+}
 
 const TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&description=C%2FC%2B%2B%20Arena%20sync";
 
@@ -70,8 +84,47 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
   const [cfg, setCfg] = useState(gistConfig());
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ghState, setGhState] = useState<{ phase: "idle" | "asking" | "waiting" | "error"; info?: DeviceLoginInfo; message?: string }>({ phase: "idle" });
+  const [ghName, setGhName] = useState<string | null>(null);
+  const ghAbort = useRef<AbortController | null>(null);
   const status = useSyncExternalStore(syncStatus.subscribe, syncStatus.get);
   const canShare = typeof navigator !== "undefined" && (!!navigator.share || inApp());
+
+  useEffect(() => {
+    const c = gistConfig();
+    if (c) ghLoginName(c.token).then(setGhName);
+  }, [cfg]);
+
+  const ghLogin = async () => {
+    const abort = new AbortController();
+    ghAbort.current = abort;
+    setGhState({ phase: "asking" });
+    try {
+      const tok = await loginWithGitHub(
+        (info) => {
+          setGhState({ phase: "waiting", info });
+          onMessage(`Enter this code at github.com/login/device: ${info.userCode}`);
+        },
+        abort.signal
+      );
+      setGistToken(tok, true);
+      setGhState({ phase: "idle" });
+      setCfg(gistConfig());
+      onMessage("Logged in with GitHub. Syncing your gist.");
+      await gist("load");
+      await gist("save");
+    } catch (e) {
+      if ((e as Error).name === "AbortError") {
+        setGhState({ phase: "idle" });
+        onMessage("GitHub login cancelled.");
+        return;
+      }
+      setGhState({ phase: "error", message: (e as Error).message });
+      onMessage((e as Error).message);
+    } finally {
+      ghAbort.current = null;
+    }
+  };
 
   const makeLink = async () => {
     const l = await makeTransferLink();
@@ -141,10 +194,51 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
       )}
 
       <h3 className="sub-h">2. Private GitHub Gist (automatic)</h3>
+      {ghState.phase === "waiting" && ghState.info && (
+        <div className="transfer">
+          <p className="small">
+            <label htmlFor="gh-user-code">
+              Enter this code at {" "}
+              <a href={ghState.info.verificationUrl} target="_blank" rel="noopener noreferrer">
+                github.com/login/device<span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+              , then come back here:
+            </label>
+          </p>
+          <div id="gh-user-code" className="user-code" tabIndex={0} aria-readonly="true" onFocus={(e) => window.getSelection()?.selectAllChildren(e.currentTarget)}>
+            {ghState.info.userCode}
+          </div>
+          <div className="actions">
+            <button
+              className="btn"
+              onClick={async () => {
+                await navigator.clipboard.writeText(ghState.info!.userCode);
+                onMessage("Code copied. Paste it at github.com/login/device.");
+              }}
+            >
+              Copy code
+            </button>
+            <button className="btn btn-ghost" onClick={() => ghAbort.current?.abort()}>
+              Cancel
+            </button>
+          </div>
+          <p className="small muted" role="status">
+            Waiting for GitHub…
+          </p>
+        </div>
+      )}
+      {ghState.phase === "error" && ghState.message && (
+        <p className="small bad" role="status">
+          {ghState.message}{" "}
+          <button className="btn" onClick={() => setGhState({ phase: "idle" })}>
+            Try again
+          </button>
+        </p>
+      )}
       {cfg ? (
         <>
           <p className="small">
-            Connected. Progress is stored in a secret gist in your GitHub account, including your saved code.
+            Connected{ghName ? ` as @${ghName}` : ""}. Progress is stored in a secret gist in your GitHub account, including your saved code.
             {cfg.last ? ` Last synced ${new Date(cfg.last).toLocaleString()}.` : ""}
           </p>
           <div className="actions">
@@ -184,16 +278,43 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
         </>
       ) : (
         <>
-          <ol className="small steps-ol">
-            <li>
-              <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer">
-                Create a GitHub token<span className="visually-hidden"> (opens in a new tab)</span>
-              </a>{" "}
-              with only the <b>gist</b> box ticked. Pick an expiry you're happy with.
-            </li>
-            <li>Paste it below and connect. Do the same on your other devices with the same token.</li>
-          </ol>
-          <form
+          {GH_CLIENT_ID && ghState.phase !== "waiting" && (
+            <>
+            <div className="actions">
+              <button className="btn btn-primary" onClick={ghLogin} disabled={busy || ghState.phase === "asking"}>
+                {ghState.phase === "asking" ? "Contacting GitHub…" : "Log in with GitHub"}
+              </button>
+            </div>
+            <p className="muted small" role="status">
+              {ghState.phase === "asking" ? "Contacting GitHub…" : "One GitHub login on every device; no tokens to copy by hand."}
+            </p>
+            </>
+          )}
+          {!GH_CLIENT_ID && (
+            <ol className="small steps-ol">
+              <li>
+                <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer">
+                  Create a GitHub token<span className="visually-hidden"> (opens in a new tab)</span>
+                </a>{" "}
+                with only the <b>gist</b> box ticked. Pick an expiry you're happy with.
+              </li>
+              <li>Paste it below and connect. Do the same on your other devices with the same token.</li>
+            </ol>
+          )}
+          <details className="small">
+            <summary>{GH_CLIENT_ID ? "Use a token instead" : "Paste a token"}</summary>
+            {GH_CLIENT_ID && (
+              <ol className="small steps-ol">
+                <li>
+                  <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer">
+                    Create a GitHub token<span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>{" "}
+                  with only the <b>gist</b> box ticked. Pick an expiry you're happy with.
+                </li>
+                <li>Paste it below and connect. Do the same on your other devices with the same token.</li>
+              </ol>
+            )}
+            <form
             className="actions"
             onSubmit={async (e) => {
               e.preventDefault();
@@ -210,6 +331,7 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
               Connect
             </button>
           </form>
+          </details>
           <p className="muted small">The token stays in this browser and is only sent to GitHub. It is never included in exports or transfer links.</p>
         </>
       )}
