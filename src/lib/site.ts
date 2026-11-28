@@ -14,6 +14,15 @@ export function publicUrl(): string {
   return import.meta.env.VITE_SITE_URL ? SITE_URL : location.origin;
 }
 
+/**
+ * A link to a page of this site, for sharing outside the app (transfer links, share text).
+ * publicUrl() already ends with the deploy path on github.io, so the route is appended
+ * once; import.meta.env.BASE_URL on top of it would double the path.
+ */
+export function publicLink(route: string): string {
+  return `${publicUrl()}/${route.replace(/^\//, "")}`;
+}
+
 export type ReportInfo = {
   /** What the learner was on, for example "Lesson step" or "Deathmatch drill". */
   kind: string;

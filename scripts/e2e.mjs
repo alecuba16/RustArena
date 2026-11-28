@@ -670,7 +670,9 @@ await test("sync: a transfer link moves progress to a fresh browser", async () =
   await page.locator(".qr svg").waitFor();
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const pg = await ctx.newPage();
-  await pg.goto(link);
+  // The transfer link carries the public address; open the same path+hash on the test
+  // server so the test doesn't depend on the live site (a first deploy hasn't happened yet).
+  await pg.goto(link.replace(/^https?:\/\/[^\/]+\//, `http://localhost:${PORT}/`));
   await pg.getByRole("button", { name: "Merge into this device" }).click();
   await pg.getByText(/Merged/).waitFor();
   await pg.waitForTimeout(300);

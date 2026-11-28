@@ -1,7 +1,7 @@
 // Share cards: a 1200x630 image (the size social sites use for previews) drawn
 // on a canvas, shared with the phone's share sheet or downloaded.
 import { shareFile as platformShareFile } from "./platform";
-import { publicUrl } from "./site";
+import { publicLink } from "./site";
 
 export type Card = { kicker: string; title: string; lines: string[]; file: string };
 
@@ -91,7 +91,7 @@ export async function drawCard(card: Card): Promise<Blob> {
 /** Share the card (phone share sheet) or download it. Returns what happened, for a status message. */
 export async function shareCard(card: Card, text: string): Promise<"shared" | "downloaded"> {
   const blob = await drawCard(card);
-  const url = publicUrl() + import.meta.env.BASE_URL;
+  const url = publicLink("");
   const how = await platformShareFile(card.file, "image/png", blob, `${text} ${url}`);
   return how === "download" ? "downloaded" : "shared";
 }
