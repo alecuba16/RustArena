@@ -10,6 +10,8 @@ import android.os.Environment;
 import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -53,6 +55,18 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
+        // Edge-to-edge is forced from Android 15 regardless of theme, so the WebView must
+        // be inset manually or the page renders under the status bar.
+        setContentView(web);
+        View content = findViewById(android.R.id.content);
+        content.setOnApplyWindowInsetsListener((v, insets) -> {
+            WindowInsets i = (WindowInsets) insets;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.topMargin = i.getSystemWindowInsetTop();
+            lp.bottomMargin = i.getSystemWindowInsetBottom();
+            v.setLayoutParams(lp);
+            return i.consumeSystemWindowInsets();
+        });
         // Debug-signed sideload build: keep WebView DevTools (chrome://inspect) available.
         WebView.setWebContentsDebuggingEnabled(true);
         WebSettings s = web.getSettings();
@@ -88,7 +102,7 @@ public class MainActivity extends Activity {
                 findViewById(android.R.id.content).setVisibility(View.VISIBLE);
             }
         });
-        setContentView(web);
+
         if (savedInstanceState == null) {
             Uri deep = getIntent().getData(); // opened via a rustarena.app link (QR, transfer, ...)
             web.loadUrl(deep != null && WEB_HOST.equals(deep.getHost())

@@ -90,6 +90,7 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
     }
   });
   const [clientSaved, setClientSaved] = useState(false);
+  const [clientSetupOpen, setClientSetupOpen] = useState(false);
   const ghClientIdNow = ghClientId();
   const hasBundledId = !!(import.meta.env.VITE_GH_CLIENT_ID as string | undefined)?.trim();
   const [busy, setBusy] = useState(false);
@@ -320,43 +321,51 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
             </>
           )}
           {!ghClientIdNow && !hasBundledId && (
-            <details className="small gh-client-setup">
-              <summary>Log in with GitHub instead (no token to copy)</summary>
-              <p className="muted small">
-                Paste the client id of a GitHub OAuth app (github.com → Settings → Developer settings → OAuth Apps). It is not a secret; it just identifies this app to GitHub.
-              </p>
-              <form
-                className="actions"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setGhClientId(clientInput);
-                  setClientSaved(true);
-                  onMessage(clientInput.trim() ? "Client id saved. You can log in with GitHub now." : "Client id cleared.");
-                }}
-              >
-                <input
-                  className="answer-input"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="Ov23li…"
-                  aria-label="GitHub OAuth app client id"
-                  value={clientInput}
-                  onChange={(e) => {
-                    setClientInput(e.target.value);
-                    setClientSaved(false);
-                  }}
-                />
-                <button className="btn btn-primary" disabled={!clientInput.trim() || clientInput.trim() === ghClientIdNow}>
-                  Save
+            <div className="gh-client-setup">
+              <div className="actions">
+                <button className="btn btn-primary" onClick={() => setClientSetupOpen(true)}>
+                  Log in with GitHub
                 </button>
-              </form>
-              {clientSaved && (
-                <p className="small" role="status">
-                  Saved in this browser. Clear the field and save again to remove it.
+              </div>
+              <p className="muted small">One tap once set up: GitHub opens, approve there, and you are back.</p>
+              <details className="small" open={clientSetupOpen} onToggle={(e) => setClientSetupOpen((e.currentTarget as HTMLDetailsElement).open)}>
+                <summary>Set it up first (one paste, once)</summary>
+                <p className="muted small">
+                  Paste the client id of a GitHub OAuth app (github.com → Settings → Developer settings → OAuth Apps). It is not a secret; it just identifies this app to GitHub.
                 </p>
-              )}
-            </details>
+                <form
+                  className="actions"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setGhClientId(clientInput);
+                    setClientSaved(true);
+                    onMessage(clientInput.trim() ? "Client id saved. You can log in with GitHub now." : "Client id cleared.");
+                  }}
+                >
+                  <input
+                    className="answer-input"
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="Ov23li…"
+                    aria-label="GitHub OAuth app client id"
+                    value={clientInput}
+                    onChange={(e) => {
+                      setClientInput(e.target.value);
+                      setClientSaved(false);
+                    }}
+                  />
+                  <button className="btn btn-primary" disabled={!clientInput.trim() || clientInput.trim() === ghClientIdNow}>
+                    Save
+                  </button>
+                </form>
+                {clientSaved && (
+                  <p className="small" role="status">
+                    Saved in this browser. Clear the field and save again to remove it.
+                  </p>
+                )}
+              </details>
+            </div>
           )}
           {!ghClientIdNow && (
             <ol className="small steps-ol">
