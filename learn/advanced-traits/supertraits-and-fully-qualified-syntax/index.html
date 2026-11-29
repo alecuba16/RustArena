@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Supertraits and fully qualified syntax · Advanced Traits (Rust) | RustArena</title>
+    <meta name="description" content="Supertraits: &quot;to implement this, you must also implement that&quot; Sometimes a trait only makes sense for types that already have another ability. An alert…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/advanced-traits/supertraits-and-fully-qualified-syntax/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Supertraits and fully qualified syntax · Advanced Traits (Rust) | RustArena" />
+    <meta property="og:description" content="Supertraits: &quot;to implement this, you must also implement that&quot; Sometimes a trait only makes sense for types that already have another ability. An alert…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/advanced-traits/supertraits-and-fully-qualified-syntax/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Supertraits and fully qualified syntax","description":"Supertraits: \"to implement this, you must also implement that\" Sometimes a trait only makes sense for types that already have another ability. An alert…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/advanced-traits/supertraits-and-fully-qualified-syntax/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Advanced Rust › Advanced Traits</nav>
+<p>Step 3 of 7</p>
+<h1>Supertraits and fully qualified syntax</h1>
+<h2>Supertraits: &quot;to implement this, you must also implement that&quot;</h2>
+<p>Sometimes a trait only makes sense for types that already have another ability. An alert must be printable, so <code>Alert</code> can require <code>Display</code>:</p>
+<pre><code class="language-rust">use std::fmt;
+
+trait Alert: fmt::Display {
+    fn level(&amp;self) -&gt; u8;
+
+    fn banner(&amp;self) -&gt; String {
+        let tag = if self.level() &gt;= 3 { &quot;CRITICAL&quot; } else { &quot;notice&quot; };
+        format!(&quot;[{tag}] {self}&quot;)
+    }
+}
+
+struct DiskFull {
+    mount: String,
+    percent: u8,
+}
+
+impl fmt::Display for DiskFull {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        write!(f, &quot;{} is {}% full&quot;, self.mount, self.percent)
+    }
+}
+
+impl Alert for DiskFull {
+    fn level(&amp;self) -&gt; u8 {
+        if self.percent &gt;= 95 { 3 } else { 1 }
+    }
+}
+
+fn main() {
+    let var = DiskFull { mount: &quot;/var&quot;.to_string(), percent: 97 };
+    let home = DiskFull { mount: &quot;/home&quot;.to_string(), percent: 80 };
+    println!(&quot;{}&quot;, var.banner());
+    println!(&quot;{}&quot;, home.banner());
+}
+</code></pre>
+<pre><code class="language-text">[CRITICAL] /var is 97% full
+[notice] /home is 80% full
+</code></pre>
+<p><code>trait Alert: fmt::Display</code> makes <code>Display</code> a <strong>supertrait</strong> of <code>Alert</code>. Two things follow: every type that implements <code>Alert</code> must also implement <code>Display</code>, and code inside <code>Alert</code> (like the default <code>banner</code>) may use <code>{self}</code> because it&#39;s guaranteed to work. A function taking <code>T: Alert</code> can print <code>T</code> too, without also writing <code>T: Display</code>.</p>
+<p>It looks like inheritance, but it isn&#39;t: no fields or method bodies are inherited. It&#39;s a requirement, checked by the compiler. std is full of them: <code>Copy: Clone</code>, <code>Eq: PartialEq</code>, <code>Ord: Eq + PartialOrd</code>, and <code>std::error::Error: Debug + Display</code> (that&#39;s why your error types in the custom-errors module needed both).</p>
+<pre><code class="language-rust-error">use std::fmt::Display;
+
+trait Loggable: Display {
+    fn log_line(&amp;self) -&gt; String {
+        format!(&quot;[LOG] {self}&quot;)
+    }
+}
+
+struct Ticket {
+    id: u32,
+}
+
+impl Loggable for Ticket {}
+
+fn main() {
+    let t = Ticket { id: 1 };
+    println!(&quot;{}&quot;, t.id);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: `Ticket` doesn&#39;t implement `std::fmt::Display`
+</code></pre>
+<h2>Two traits, one method name</h2>
+<p>Nothing stops two traits from having methods with the same name. When one type implements both, a plain method call is ambiguous, so you name the trait. This is <strong>fully qualified syntax</strong>.</p>
+<pre><code class="language-rust">trait Employee {
+    fn id(&amp;self) -&gt; String;
+    fn role() -&gt; &amp;&#39;static str;
+}
+
+trait Customer {
+    fn id(&amp;self) -&gt; String;
+    fn role() -&gt; &amp;&#39;static str;
+}
+
+struct Person {
+    staff_no: u32,
+    account: u32,
+}
+
+impl Employee for Person {
+    fn id(&amp;self) -&gt; String {
+        format!(&quot;E-{}&quot;, self.staff_no)
+    }
+    fn role() -&gt; &amp;&#39;static str {
+        &quot;employee&quot;
+    }
+}
+
+impl Customer for Person {
+    fn id(&amp;self) -&gt; String {
+        format!(&quot;C-{}&quot;, self.account)
+    }
+    fn role() -&gt; &amp;&#39;static str {
+        &quot;customer&quot;
+    }
+}
+
+fn main() {
+    let ana = Person { staff_no: 7, account: 1042 };
+    println!(&quot;{}&quot;, Employee::id(&amp;ana));
+    println!(&quot;{}&quot;, Customer::id(&amp;ana));
+    println!(&quot;{}&quot;, &lt;Person as Employee&gt;::role());
+    println!(&quot;{}&quot;, &lt;Person as Customer&gt;::role());
+}
+</code></pre>
+<pre><code class="language-text">E-7
+C-1042
+employee
+customer
+</code></pre>
+<ul>
+<li><strong>Methods with <code>self</code></strong>: <code>Employee::id(&amp;ana)</code> calls the trait&#39;s method as a plain function, passing the receiver yourself. Rust knows the type from <code>&amp;ana</code>.</li>
+<li><strong>Associated functions without <code>self</code></strong>: <code>role()</code> has no receiver, so <code>Employee::role()</code> can&#39;t know which type you mean. The full form <code>&lt;Person as Employee&gt;::role()</code> says &quot;the <code>Employee</code> impl of <code>Person</code>&quot;. You&#39;ll also meet it in generic code, like <code>&lt;T as Iterator&gt;::Item</code>.</li>
+<li>If <code>Person</code> had its own (inherent) <code>id</code> method, <code>ana.id()</code> would call that one; inherent methods win over trait methods.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Calling <code>ana.id()</code> with two traits in scope</strong>: <code>error[E0034]: multiple applicable items in scope</code>. The message lists both candidates and suggests the fully qualified forms.</li>
+<li><strong><code>Employee::role()</code> with no type</strong>:</li>
+</ul>
+<pre><code class="language-rust-error">trait Named {
+    fn name() -&gt; String;
+}
+
+struct Crab;
+
+impl Named for Crab {
+    fn name() -&gt; String {
+        &quot;Ferris&quot;.to_string()
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, Named::name());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0790]: cannot call associated function on trait without specifying the corresponding `impl` type
+</code></pre>
+
+<h2>Your task</h2>
+<p><code>Distance</code> implements both <code>Metric</code> and <code>Imperial</code>, which have the same two names: <code>unit()</code> (no <code>self</code>) and <code>value(&amp;self)</code>. Write <code>describe</code>, which returns both measurements with one decimal place, like <code>12.0 m = 39.4 ft</code>. Get the units from the traits with fully qualified syntax rather than typing <code>&quot;m&quot;</code> and <code>&quot;ft&quot;</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Ferris is both a pilot and a chef. Fill in the blanks to call each trait&#39;s version, so the program prints:</p>
+<pre><code>Captain Ferris on the bridge
+Chef Ferris in the kitchen
+pilot and chef
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Write a trait with <strong>two</strong> supertraits. <code>Sellable</code> must require both <code>Priced</code> (given) and <code>fmt::Display</code>, and have a default method <code>fn receipt_line(&amp;self) -&gt; String</code> that returns the item&#39;s display text, a colon, and its price in dollars, like <code>Rust in Action: $39.99</code>.</p>
+<p>Then make <code>Book</code> sellable: implement <code>Display</code> (shows the title), <code>Priced</code> (returns <code>price_cents</code>), and an empty <code>impl Sellable for Book {}</code>. Finally write <code>fn total_cents&lt;T: Sellable&gt;(items: &amp;[T]) -&gt; u32</code>, which only needs the <code>Sellable</code> bound to add up the prices.</p>
+
+<p><a href="/RustArena/learn/advanced-traits/operator-traits-and-default-type-parameters">Previous: Operator traits and default type parameters</a> <a href="/RustArena/learn/advanced-traits/blanket-impls-and-extension-traits">Next: Blanket impls and extension traits</a></p></main></div>
+  </body>
+</html>

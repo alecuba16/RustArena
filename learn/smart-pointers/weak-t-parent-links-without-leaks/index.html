@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Weak&lt;T&gt;: parent links without leaks · Smart Pointers (Rust) | RustArena</title>
+    <meta name="description" content="Reference counting has one weak spot: cycles. If a holds an Rc to b and b holds an Rc to a, each keeps the other's count above zero. When your variables…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/smart-pointers/weak-t-parent-links-without-leaks/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Weak&lt;T&gt;: parent links without leaks · Smart Pointers (Rust) | RustArena" />
+    <meta property="og:description" content="Reference counting has one weak spot: cycles. If a holds an Rc to b and b holds an Rc to a, each keeps the other's count above zero. When your variables…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/smart-pointers/weak-t-parent-links-without-leaks/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Weak\u003cT>: parent links without leaks","description":"Reference counting has one weak spot: cycles. If a holds an Rc to b and b holds an Rc to a, each keeps the other's count above zero. When your variables…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/smart-pointers/weak-t-parent-links-without-leaks/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Smart Pointers</nav>
+<p>Step 7 of 7</p>
+<h1>Weak&lt;T&gt;: parent links without leaks</h1>
+<p>Reference counting has one weak spot: <strong>cycles</strong>. If <code>a</code> holds an <code>Rc</code> to <code>b</code> and <code>b</code> holds an <code>Rc</code> to <code>a</code>, each keeps the other&#39;s count above zero. When your variables go away, the counts drop to 1, never 0, and neither value is ever dropped. That&#39;s a <strong>memory leak</strong>. Rust&#39;s safety guarantees don&#39;t cover leaks (a leak can&#39;t corrupt memory, it just wastes it), so the compiler won&#39;t warn you:</p>
+<pre><code class="language-rust">use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Room {
+    name: String,
+    next: RefCell&lt;Option&lt;Rc&lt;Room&gt;&gt;&gt;,
+}
+
+impl Drop for Room {
+    fn drop(&amp;mut self) {
+        println!(&quot;dropping {}&quot;, self.name);
+    }
+}
+
+fn main() {
+    let a = Rc::new(Room { name: String::from(&quot;a&quot;), next: RefCell::new(None) });
+    let b = Rc::new(Room { name: String::from(&quot;b&quot;), next: RefCell::new(Some(Rc::clone(&amp;a))) });
+    *a.next.borrow_mut() = Some(Rc::clone(&amp;b)); // a -&gt; b -&gt; a: a cycle
+    println!(&quot;a count = {}, b count = {}&quot;, Rc::strong_count(&amp;a), Rc::strong_count(&amp;b));
+    println!(&quot;end of main&quot;);
+}
+</code></pre>
+<pre><code class="language-text">a count = 2, b count = 2
+end of main
+</code></pre>
+<p>No <code>dropping</code> lines: both rooms leaked.</p>
+<h2>Weak<T>: a pointer that doesn&#39;t own</h2>
+<p><code>Rc::downgrade(&amp;rc)</code> creates a <strong><code>Weak&lt;T&gt;</code></strong>: a pointer that does <em>not</em> keep the value alive. It adds to the <strong>weak count</strong>, not the strong count. Because the value might be gone, you can&#39;t use a Weak directly: <code>weak.upgrade()</code> returns <code>Option&lt;Rc&lt;T&gt;&gt;</code>, <code>Some</code> if the value is still alive and <code>None</code> if it has been dropped. <code>Weak::new()</code> makes an empty Weak that never upgrades, handy for &quot;no parent yet&quot;.</p>
+<p>The rule of thumb: <strong>owners point down with <code>Rc</code>, back-links point up with <code>Weak</code></strong>. A parent owns its children; a child only refers to its parent.</p>
+<pre><code class="language-rust">use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+struct Folder {
+    name: String,
+    parent: RefCell&lt;Weak&lt;Folder&gt;&gt;,
+    children: RefCell&lt;Vec&lt;Rc&lt;Folder&gt;&gt;&gt;,
+}
+
+fn folder(name: &amp;str) -&gt; Rc&lt;Folder&gt; {
+    Rc::new(Folder {
+        name: name.to_string(),
+        parent: RefCell::new(Weak::new()),
+        children: RefCell::new(Vec::new()),
+    })
+}
+
+fn add_child(parent: &amp;Rc&lt;Folder&gt;, child: &amp;Rc&lt;Folder&gt;) {
+    *child.parent.borrow_mut() = Rc::downgrade(parent);
+    parent.children.borrow_mut().push(Rc::clone(child));
+}
+
+fn path(f: &amp;Rc&lt;Folder&gt;) -&gt; String {
+    match f.parent.borrow().upgrade() {
+        Some(p) =&gt; format!(&quot;{}/{}&quot;, path(&amp;p), f.name),
+        None =&gt; f.name.clone(),
+    }
+}
+
+fn main() {
+    let home = folder(&quot;home&quot;);
+    let docs = folder(&quot;docs&quot;);
+    let taxes = folder(&quot;taxes&quot;);
+    add_child(&amp;home, &amp;docs);
+    add_child(&amp;docs, &amp;taxes);
+    println!(&quot;{}&quot;, path(&amp;taxes));
+    println!(&quot;docs: strong = {}, weak = {}&quot;, Rc::strong_count(&amp;docs), Rc::weak_count(&amp;docs));
+
+    drop(home);
+    println!(&quot;docs still has a parent: {}&quot;, docs.parent.borrow().upgrade().is_some());
+}
+</code></pre>
+<pre><code class="language-text">home/docs/taxes
+docs: strong = 2, weak = 1
+docs still has a parent: false
+</code></pre>
+<ul>
+<li><code>docs</code> has strong count 2 (the <code>docs</code> variable and <code>home</code>&#39;s children list) and weak count 1 (<code>taxes</code> points up at it).</li>
+<li><code>path</code> walks upward: <code>upgrade()</code> turns the Weak parent link into a usable <code>Rc</code> when the parent exists.</li>
+<li><code>drop(home)</code> drops the only strong owner of <code>home</code>, so it&#39;s freed even though <code>docs</code> still has a Weak pointing at it. Afterwards <code>upgrade()</code> returns <code>None</code>. No cycle, no leak.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>Rc</code> in both directions</strong> (parent to child <em>and</em> child to parent): a silent leak. If a <code>Drop</code> message never prints, look for a cycle.</li>
+<li><strong>Forgetting that <code>upgrade()</code> can fail.</strong> It returns an <code>Option</code>; decide what &quot;the parent is gone&quot; means for your code instead of calling <code>.unwrap()</code> everywhere.</li>
+<li><strong>Making the owning direction Weak</strong>: if the parent only had Weak pointers to its children, the children would be dropped immediately.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Build an org chart. Each <code>Employee</code> owns its direct reports (<code>Rc</code>) and points up at its manager (<code>Weak</code>). Write:</p>
+<ul>
+<li><code>hire(manager, report)</code>: sets the report&#39;s manager link and adds the report to the manager&#39;s <code>reports</code>.</li>
+<li><code>manager_name(e) -&gt; Option&lt;String&gt;</code>: the manager&#39;s name, or <code>None</code> at the top.</li>
+<li><code>chain_of_command(e) -&gt; Vec&lt;String&gt;</code>: the names from <code>e</code>&#39;s manager upward to the top, for example <code>[&quot;Bo&quot;, &quot;Ana&quot;]</code>.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>Fill the blanks: give the comment a non-owning link to its thread, then follow it. The program prints:</p>
+<pre><code>reply to: Release day
+thread owners: 1
+after drop: thread gone
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>This playlist program leaks: each <code>Track</code> keeps a strong <code>Rc</code> back to its <code>Playlist</code>, and the playlist owns its tracks, so nothing is ever dropped and the <code>Drop</code> messages never print. Change the back-link to a <code>Weak</code> (and update the code that sets and reads it) so the program prints exactly:</p>
+<pre><code>Night Drive has 2 tracks
+Neon is on Night Drive
+end of main
+dropping playlist Night Drive
+dropping track Neon
+dropping track Rain
+</code></pre>
+
+<p><a href="/RustArena/learn/smart-pointers/rc-refcell-t-shared-state-you-can-change">Previous: Rc&lt;RefCell&lt;T&gt;&gt;: shared state you can change</a> </p></main></div>
+  </body>
+</html>

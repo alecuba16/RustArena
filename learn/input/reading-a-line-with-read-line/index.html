@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Reading a line with read_line · Reading Input (Rust) | RustArena</title>
+    <meta name="description" content="Until now your programs did the same thing every time they ran. Real programs react to input: what a user types, or data fed in from a file or another…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/input/reading-a-line-with-read-line/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Reading a line with read_line · Reading Input (Rust) | RustArena" />
+    <meta property="og:description" content="Until now your programs did the same thing every time they ran. Real programs react to input: what a user types, or data fed in from a file or another…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/input/reading-a-line-with-read-line/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Reading a line with read_line","description":"Until now your programs did the same thing every time they ran. Real programs react to input: what a user types, or data fed in from a file or another…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/input/reading-a-line-with-read-line/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Reading Input</nav>
+<p>Step 1 of 7</p>
+<h1>Reading a line with read_line</h1>
+<p>Until now your programs did the same thing every time they ran. Real programs react to <strong>input</strong>: what a user types, or data fed in from a file or another program. The simplest source is <strong>standard input</strong>, or <strong>stdin</strong>: the text typed into the terminal, or piped in with <code>my_program &lt; orders.txt</code>. On this site, each test feeds your program its stdin; you&#39;ll see it in the <strong>Input</strong> box next to the expected output.</p>
+<pre><code class="language-rust">use std::io;
+
+fn main() {
+    println!(&quot;What&#39;s your name?&quot;);
+    let mut name = String::new();
+    io::stdin().read_line(&amp;mut name).expect(&quot;failed to read a line&quot;);
+    let name = name.trim();
+    println!(&quot;Hello, {name}!&quot;);
+}
+</code></pre>
+<pre><code class="language-text">Ferris
+</code></pre>
+<pre><code class="language-text">What&#39;s your name?
+Hello, Ferris!
+</code></pre>
+<p>(The typed name isn&#39;t part of the program&#39;s output. In a terminal you&#39;d see it because the terminal shows what you type, not because the program prints it.)</p>
+<p>Line by line:</p>
+<ul>
+<li><code>use std::io;</code> brings the standard library&#39;s <code>io</code> (input/output) module into scope, so you can write <code>io::stdin()</code> instead of <code>std::io::stdin()</code>. <code>use</code> lines go at the top of the file.</li>
+<li><code>let mut name = String::new();</code> makes an empty <code>String</code> to read into. It must be <code>mut</code>, because reading changes it.</li>
+<li><code>io::stdin()</code> gives you a handle to standard input.</li>
+<li><code>.read_line(&amp;mut name)</code> waits for one line, then <strong>appends</strong> it to <code>name</code>, including the newline from the Enter key. <code>&amp;mut name</code> lends the <code>String</code> to <code>read_line</code> with permission to change it. Module 10 explains <code>&amp;mut</code> (a <strong>mutable reference</strong>); for now it&#39;s the fixed way to say &quot;read into this String&quot;.</li>
+<li><code>.expect(&quot;failed to read a line&quot;)</code> deals with failure. Reading can fail (rarely: the input might not be valid text), so <code>read_line</code> returns a <strong>Result</strong>, a value that is either a success or an error. <code>.expect(msg)</code> means: &quot;if it failed, stop the program with this message; otherwise carry on&quot;. Module 19 covers errors properly.</li>
+<li><code>let name = name.trim();</code> removes the newline (and any stray spaces). Shadowing gives the clean version the same name.</li>
+</ul>
+<h2>Seeing the newline</h2>
+<p>The debug format <code>{:?}</code> shows a string in quotes with special characters escaped, which makes the newline visible:</p>
+<pre><code class="language-rust">use std::io;
+
+fn main() {
+    let mut line = String::new();
+    io::stdin().read_line(&amp;mut line).expect(&quot;failed to read a line&quot;);
+    println!(&quot;{:?}&quot;, line);
+    println!(&quot;{:?}&quot;, line.trim());
+    println!(&quot;{} bytes&quot;, line.len());
+}
+</code></pre>
+<pre><code class="language-text">Ferris
+</code></pre>
+<pre><code class="language-text">&quot;Ferris\n&quot;
+&quot;Ferris&quot;
+7 bytes
+</code></pre>
+<p>On Windows, lines end with <code>\r\n</code>; <code>trim()</code> removes that too. Trimming input is a habit worth having everywhere.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>mut</code>:</strong></li>
+</ul>
+<pre><code class="language-rust-error">use std::io;
+
+fn main() {
+    let line = String::new();
+    io::stdin().read_line(&amp;mut line).expect(&quot;failed to read a line&quot;);
+    println!(&quot;{line}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0596]: cannot borrow `line` as mutable, as it is not declared as mutable
+</code></pre>
+<ul>
+<li><strong>Forgetting <code>&amp;mut</code></strong>: <code>read_line(line)</code> gives error E0308, <code>expected `&amp;mut String`, found `String` </code>, and the help line shows where to add <code>&amp;mut</code>.</li>
+<li><strong>Forgetting <code>use std::io;</code></strong>: error E0433 says it can&#39;t find <code>io</code>, and suggests the import.</li>
+<li><strong>Dropping <code>.expect(...)</code></strong>: it compiles, with a warning: <code>unused `Result` that must be used</code>. Rust doesn&#39;t let you silently ignore a possible failure.</li>
+<li><strong>Forgetting to trim</strong>: <code>println!(&quot;Hello, {name}!&quot;)</code> with the untrimmed name prints the <code>!</code> on the next line, because the newline is still inside <code>name</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in the blanks so the program reads a city name and prints <code>Welcome to &lt;city&gt;!</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Fill the blanks to get the stdin handle and to lend <code>line</code> to <code>read_line</code> so it can write into it. The program prints the line in capital letters.</p>
+
+<h3>Challenge 3</h3>
+<p>Write the whole program: read a username, then print it (trimmed) and its length in <strong>characters</strong>:</p>
+<pre><code>user: ferris
+length: 6
+</code></pre>
+<p>Some tests use names with accents, where bytes and characters differ.</p>
+
+<p> <a href="/RustArena/learn/input/from-text-to-numbers-parse">Next: From text to numbers: parse</a></p></main></div>
+  </body>
+</html>

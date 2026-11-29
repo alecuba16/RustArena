@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Defining and calling functions · Functions (Rust) | RustArena</title>
+    <meta name="description" content="You've been writing one function all along: main. A program can have as many functions as you like. A function is a named block of code that you can run,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/functions/defining-and-calling-functions/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Defining and calling functions · Functions (Rust) | RustArena" />
+    <meta property="og:description" content="You've been writing one function all along: main. A program can have as many functions as you like. A function is a named block of code that you can run,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/functions/defining-and-calling-functions/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Defining and calling functions","description":"You've been writing one function all along: main. A program can have as many functions as you like. A function is a named block of code that you can run,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/functions/defining-and-calling-functions/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Functions</nav>
+<p>Step 1 of 6</p>
+<h1>Defining and calling functions</h1>
+<p>You&#39;ve been writing one function all along: <code>main</code>. A program can have as many functions as you like. A <strong>function</strong> is a named block of code that you can run, or <strong>call</strong>, whenever you need it, by writing its name followed by <code>()</code>.</p>
+<pre><code class="language-rust">fn main() {
+    println!(&quot;Match starting&quot;);
+    print_divider();
+    println!(&quot;Round 1&quot;);
+    print_divider();
+}
+
+fn print_divider() {
+    println!(&quot;----------&quot;);
+}
+</code></pre>
+<pre><code class="language-text">Match starting
+----------
+Round 1
+----------
+</code></pre>
+<ul>
+<li><code>fn print_divider() { ... }</code> <strong>defines</strong> the function: its name and what it does. Defining a function doesn&#39;t run it.</li>
+<li><code>print_divider();</code> <strong>calls</strong> it: the program jumps into the function, runs its body, then comes back and continues with the line after the call.</li>
+<li><code>print_divider</code> is defined <em>below</em> <code>main</code>, and that&#39;s fine: in Rust, the order of functions in a file doesn&#39;t matter.</li>
+<li>Function names use <code>snake_case</code>, like variables. A good name says what the function does, usually with a verb: <code>print_divider</code>, <code>save_game</code>, <code>reset_score</code>.</li>
+</ul>
+<h2>Why write functions?</h2>
+<ul>
+<li><strong>No repetition</strong>: write the code once and call it many times. A fix then happens in one place.</li>
+<li><strong>Names explain code</strong>: <code>print_receipt();</code> tells the reader what happens without reading the body.</li>
+<li><strong>Small pieces</strong>: each function can be understood, and tested, on its own. &quot;This function is too long&quot; is one of the most common code-review comments.</li>
+</ul>
+<h2>Functions can call functions</h2>
+<p>Any function can call any other. When a call finishes, the program returns to exactly where it was:</p>
+<pre><code class="language-rust">fn main() {
+    start_round();
+    start_round();
+}
+
+fn start_round() {
+    println!(&quot;Fight!&quot;);
+    cheer();
+}
+
+fn cheer() {
+    println!(&quot;The crowd cheers&quot;);
+}
+</code></pre>
+<pre><code class="language-text">Fight!
+The crowd cheers
+Fight!
+The crowd cheers
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting the <code>()</code></strong>: <code>print_divider;</code> names the function but doesn&#39;t call it. Nothing happens, and the compiler warns <code>path statement with no effect</code>.</li>
+<li><strong>A typo in the name</strong>: <code>print_dividr();</code> gives <code>error[E0425]: cannot find function `print_dividr` in this scope</code>.</li>
+<li><strong>Defining a function inside <code>main</code>&#39;s braces by accident</strong>: it works, but it can only be used inside <code>main</code>. Put functions side by side at the top level of the file.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in the blanks: define a function called <code>cheer</code> and call it twice from <code>main</code>, so the program prints <code>Go, Ferris!</code> two times.</p>
+
+<h3>Challenge 2</h3>
+<p>Fill in the blanks so <code>main</code> calls <code>intro</code>, and <code>intro</code> calls <code>rules</code>. The program should print:</p>
+<pre><code>Welcome to the arena
+Rule 1: no sandals
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Write a function <code>print_banner</code> that prints these three lines, and call it twice from <code>main</code> (six lines in total):</p>
+<pre><code>+--------+
+| ARENA  |
++--------+
+</code></pre>
+
+<p> <a href="/RustArena/learn/functions/parameters">Next: Parameters</a></p></main></div>
+  </body>
+</html>

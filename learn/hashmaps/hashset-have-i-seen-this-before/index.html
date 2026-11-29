@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>HashSet: have I seen this before? · HashMaps and sets (Rust) | RustArena</title>
+    <meta name="description" content="A HashSet&lt;T&gt; is like a HashMap with keys and no values: a collection of unique values with a very fast &quot;is this in here?&quot; check. Its insert returns a…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/hashmaps/hashset-have-i-seen-this-before/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="HashSet: have I seen this before? · HashMaps and sets (Rust) | RustArena" />
+    <meta property="og:description" content="A HashSet&lt;T&gt; is like a HashMap with keys and no values: a collection of unique values with a very fast &quot;is this in here?&quot; check. Its insert returns a…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/hashmaps/hashset-have-i-seen-this-before/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HashSet: have I seen this before?","description":"A HashSet\u003cT> is like a HashMap with keys and no values: a collection of unique values with a very fast \"is this in here?\" check. Its insert returns a…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/hashmaps/hashset-have-i-seen-this-before/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › HashMaps and sets</nav>
+<p>Step 4 of 6</p>
+<h1>HashSet: have I seen this before?</h1>
+<p>A <strong>HashSet<T></strong> is like a HashMap with keys and no values: a collection of <strong>unique</strong> values with a very fast &quot;is this in here?&quot; check. Its <code>insert</code> returns a <code>bool</code>: <code>true</code> if the value was new, <code>false</code> if it was already there. That makes &quot;have I seen this before?&quot; a single call:</p>
+<pre><code class="language-rust">use std::collections::HashSet;
+
+fn main() {
+    let log = [&quot;login ana&quot;, &quot;login bo&quot;, &quot;login ana&quot;, &quot;logout bo&quot;, &quot;login cy&quot;, &quot;login ana&quot;];
+    let mut seen = HashSet::new();
+    for line in log {
+        if seen.insert(line) {
+            println!(&quot;new: {line}&quot;);
+        } else {
+            println!(&quot;repeat: {line}&quot;);
+        }
+    }
+    println!(&quot;{} unique lines&quot;, seen.len());
+}
+</code></pre>
+<pre><code class="language-text">new: login ana
+new: login bo
+repeat: login ana
+new: logout bo
+new: login cy
+repeat: login ana
+4 unique lines
+</code></pre>
+<p>The output follows the order of the <code>log</code> array, which is fixed. We never print the set itself, because a HashSet has the same unpredictable order as a HashMap.</p>
+<p>Other methods: <code>contains(&amp;value)</code>, <code>remove(&amp;value)</code> (returns whether it was there), <code>len</code>, <code>is_empty</code>, and <code>for x in &amp;set</code> to visit every element (in no particular order).</p>
+<h2>BTreeSet: unique and sorted</h2>
+<p><strong>BTreeSet</strong> is to HashSet what BTreeMap is to HashMap: the same idea, kept in sorted order, so printing it is safe.</p>
+<pre><code class="language-rust">use std::collections::BTreeSet;
+
+fn main() {
+    let mut tags = BTreeSet::new();
+    for t in [&quot;rust&quot;, &quot;web&quot;, &quot;cli&quot;, &quot;rust&quot;, &quot;async&quot;, &quot;web&quot;] {
+        tags.insert(t);
+    }
+    println!(&quot;{:?}&quot;, tags);
+    println!(&quot;{} tags, has cli: {}&quot;, tags.len(), tags.contains(&quot;cli&quot;));
+}
+</code></pre>
+<pre><code class="language-text">{&quot;async&quot;, &quot;cli&quot;, &quot;rust&quot;, &quot;web&quot;}
+4 tags, has cli: true
+</code></pre>
+<h2>Sets versus sort + dedup</h2>
+<p>In the vectors module you removed duplicates with <code>sort</code> then <code>dedup</code>. That works, but it loses the original order and needs all the data first. A set keeps values unique <strong>as they arrive</strong>, and checking membership doesn&#39;t slow down as it grows. A very common pattern: a HashSet to remember what you&#39;ve seen, plus a Vec to keep the output in its original order.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Checking, then inserting:</strong> <code>if !seen.contains(&amp;x) { seen.insert(x); ... }</code> looks the value up twice. <code>if seen.insert(x) { ... }</code> does both in one step.</li>
+<li><strong>Printing a HashSet</strong> (or comparing its <code>{:?}</code> text in a test): the order changes between runs. Sort, or use a BTreeSet.</li>
+<li><strong>f64 values in a set.</strong> Floats aren&#39;t <code>Eq</code> or <code>Hash</code> (NaN again), so <code>HashSet&lt;f64&gt;</code> won&#39;t let you insert. The last step covers which types can be keys.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn first_repeat(ids: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> that scans the ids in order and returns the first one that appears for the second time, or <code>None</code> if every id is unique. Use a <code>HashSet</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn dedupe_keep_order(lines: &amp;[&amp;str]) -&gt; Vec&lt;String&gt;</code> that removes repeated lines but keeps the <strong>first</strong> occurrence of each, in the original order (<code>sort</code> + <code>dedup</code> would scramble the order).</p>
+
+<h3>Challenge 3</h3>
+<p>A web server logs visits as <code>user page</code> lines. Print how many distinct users and distinct pages there were, then every distinct page in alphabetical order:</p>
+<pre><code>users: 3
+pages: 2
+about
+home
+</code></pre>
+<p>Use a <code>HashSet</code> for the users (you only need the count) and a <code>BTreeSet</code> for the pages (you print them).</p>
+
+<p><a href="/RustArena/learn/hashmaps/counting-with-entry">Previous: Counting with entry</a> <a href="/RustArena/learn/hashmaps/set-operations-union-intersection-difference">Next: Set operations: union, intersection, difference</a></p></main></div>
+  </body>
+</html>

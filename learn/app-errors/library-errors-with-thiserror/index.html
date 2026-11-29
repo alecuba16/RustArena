@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Library errors with thiserror · Error Handling at Work with thiserror and anyhow (Rust) | RustArena</title>
+    <meta name="description" content="In the custom errors module you built error enums by hand: the enum, an impl Display with a match giving each variant a message, and an empty impl…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/app-errors/library-errors-with-thiserror/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Library errors with thiserror · Error Handling at Work with thiserror and anyhow (Rust) | RustArena" />
+    <meta property="og:description" content="In the custom errors module you built error enums by hand: the enum, an impl Display with a match giving each variant a message, and an empty impl…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/app-errors/library-errors-with-thiserror/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Library errors with thiserror","description":"In the custom errors module you built error enums by hand: the enum, an impl Display with a match giving each variant a message, and an empty impl…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/app-errors/library-errors-with-thiserror/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Error Handling at Work with thiserror and anyhow</nav>
+<p>Step 1 of 6</p>
+<h1>Library errors with thiserror</h1>
+<p>In the custom errors module you built error enums by hand: the enum, an <code>impl Display</code> with a <code>match</code> giving each variant a message, and an empty <code>impl std::error::Error</code>. That design is exactly right. It&#39;s also a lot of typing, and the boilerplate grows with every variant. <strong>thiserror</strong> is a derive macro that writes those impls for you:</p>
+<pre><code class="language-rust">use thiserror::Error;
+
+#[derive(Debug, Error)]
+enum WithdrawError {
+    #[error(&quot;amount must be positive&quot;)]
+    ZeroAmount,
+    #[error(&quot;insufficient funds: need {needed}, have {available}&quot;)]
+    InsufficientFunds { needed: u64, available: u64 },
+    #[error(&quot;account {0} is frozen&quot;)]
+    Frozen(String),
+}
+
+fn withdraw(balance: u64, amount: u64) -&gt; Result&lt;u64, WithdrawError&gt; {
+    if amount == 0 {
+        return Err(WithdrawError::ZeroAmount);
+    }
+    if amount &gt; balance {
+        return Err(WithdrawError::InsufficientFunds { needed: amount, available: balance });
+    }
+    Ok(balance - amount)
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, withdraw(100, 30));
+    for amount in [0, 500] {
+        match withdraw(100, amount) {
+            Ok(left) =&gt; println!(&quot;left: {left}&quot;),
+            Err(e) =&gt; println!(&quot;error: {e}&quot;),
+        }
+    }
+    println!(&quot;{}&quot;, WithdrawError::Frozen(String::from(&quot;ACC-7&quot;)));
+}
+</code></pre>
+<pre><code class="language-text">Ok(70)
+error: amount must be positive
+error: insufficient funds: need 500, have 100
+account ACC-7 is frozen
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>#[derive(Debug, Error)]</code>: <code>Error</code> (from <code>thiserror</code>) generates <code>impl std::error::Error</code> and <code>impl Display</code>. The <code>Error</code> trait requires <code>Debug</code> too, so derive both.</li>
+<li>Each <code>#[error(&quot;...&quot;)]</code> is that variant&#39;s <code>Display</code> message. Inside it, <code>{0}</code> is the first tuple field and <code>{needed}</code> a named field. Format specs work as in <code>format!</code>: <code>{0:?}</code> uses Debug (quotes around strings), <code>{amount:.2}</code> rounds.</li>
+<li>The result is the same code you&#39;d write by hand: no runtime cost, and thiserror doesn&#39;t appear in your public API (callers just see an enum implementing <code>Error</code>), so you could remove it later without breaking anyone.</li>
+<li>Callers can <code>match</code> on the variants and react differently to each one. That&#39;s the point of a <strong>typed error</strong>, and why libraries use them.</li>
+</ul>
+<p>A struct works too, for an operation that can fail in only one way:</p>
+<pre><code class="language-rust">use thiserror::Error;
+
+#[derive(Debug, Error)]
+#[error(&quot;invalid color {input:?}: expected #rrggbb&quot;)]
+struct ParseColorError {
+    input: String,
+}
+
+fn main() {
+    let e = ParseColorError { input: String::from(&quot;teal&quot;) };
+    println!(&quot;{e}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">invalid color &quot;teal&quot;: expected #rrggbb
+</code></pre>
+<h2>Writing good messages</h2>
+<p>The Rust API guidelines say error messages are <strong>lowercase, without a trailing period</strong>, and short. The reason: messages get chained into sentences like <code>loading config: line 3: invalid number</code>, and capitals and periods in the middle look wrong. Say what went wrong and include the values that help (the amount, the account, the input).</p>
+<h2>Common mistakes</h2>
+<p>Every variant needs a message. Forget one and thiserror tells you at compile time:</p>
+<pre><code class="language-rust-error">use thiserror::Error;
+
+#[derive(Debug, Error)]
+enum LoadError {
+    #[error(&quot;file is empty&quot;)]
+    Empty,
+    TooBig(usize),
+}
+
+fn main() {
+    println!(&quot;{}&quot;, LoadError::Empty);
+}
+</code></pre>
+<pre><code class="language-compiler">error: missing #[error(&quot;...&quot;)] display attribute
+</code></pre>
+<ul>
+<li><strong>Forgetting <code>Debug</code></strong> in the derive gives <code>error[E0277]: `LoadError` doesn&#39;t implement `Debug` </code>: <code>std::error::Error</code> requires it.</li>
+<li><strong>Naming a field that doesn&#39;t exist</strong> in the message, like <code>{amount}</code> when the field is <code>needed</code>, is a compile error too. Typos can&#39;t sneak into production messages.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Complete <code>TransferError</code> (derive <code>Error</code>, add a message to each variant) and write <code>check_transfer</code>, which returns the balance left after the transfer. Check in this order, with these exact messages:</p>
+<ul>
+<li><code>from == to</code>: <code>SameAccount</code>, message <code>cannot transfer to the same account</code></li>
+<li><code>amount &gt; 1000</code>: <code>OverLimit { limit: 1000 }</code>, message <code>amount exceeds the daily limit of 1000</code> (use <code>{limit}</code>)</li>
+<li><code>amount &gt; balance</code>: <code>InsufficientFunds { needed: amount, available: balance }</code>, message like <code>insufficient funds: need 250, have 100</code></li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>Fill in the blanks: derive thiserror&#39;s trait on the struct, and write the message so the program prints <code>invalid size &quot;XXL&quot;: expected S, M or L</code> (use Debug formatting of the <code>input</code> field to get the quotes).</p>
+
+<h3>Challenge 3</h3>
+<p>Write an error enum from scratch. <code>TemperatureError</code> has two variants: <code>NotANumber(String)</code> with message <code>&quot;abc&quot; is not a number</code> (Debug-format the text) and <code>BelowAbsoluteZero(f64)</code> with message <code>-300.0 C is below absolute zero</code> (one decimal). Then write <code>fn parse_celsius(s: &amp;str) -&gt; Result&lt;f64, TemperatureError&gt;</code>: trim <code>s</code>, parse it as <code>f64</code>, and reject anything below <code>-273.15</code>.</p>
+
+<p> <a href="/RustArena/learn/app-errors/wrapping-causes-from-source-transparent">Next: Wrapping causes: #[from], #[source], transparent</a></p></main></div>
+  </body>
+</html>

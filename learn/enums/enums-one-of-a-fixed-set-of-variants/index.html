@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Enums: one of a fixed set of variants · Enums and Option (Rust) | RustArena</title>
+    <meta name="description" content="A struct says &quot;a value has this and this and this&quot;. Lots of data is &quot;this or that&quot; instead: a traffic light is red, yellow or green; a direction is…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/enums/enums-one-of-a-fixed-set-of-variants/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Enums: one of a fixed set of variants · Enums and Option (Rust) | RustArena" />
+    <meta property="og:description" content="A struct says &quot;a value has this and this and this&quot;. Lots of data is &quot;this or that&quot; instead: a traffic light is red, yellow or green; a direction is…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/enums/enums-one-of-a-fixed-set-of-variants/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Enums: one of a fixed set of variants","description":"A struct says \"a value has this and this and this\". Lots of data is \"this or that\" instead: a traffic light is red, yellow or green; a direction is…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/enums/enums-one-of-a-fixed-set-of-variants/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Enums and Option</nav>
+<p>Step 1 of 7</p>
+<h1>Enums: one of a fixed set of variants</h1>
+<p>A struct says &quot;a value has this <strong>and</strong> this <strong>and</strong> this&quot;. Lots of data is &quot;this <strong>or</strong> that&quot; instead: a traffic light is red, yellow or green; a direction is north, east, south or west; an order is pending, paid, shipped or delivered. For that, Rust has the <strong>enum</strong> (short for <em>enumeration</em>): a type that lists its possible <strong>variants</strong>. A value of the enum is always exactly one of them.</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq)]
+enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+fn main() {
+    let heading = Direction::East;
+    println!(&quot;heading: {:?}&quot;, heading);
+    println!(&quot;going north? {}&quot;, heading == Direction::North);
+    let all = [Direction::North, Direction::East, Direction::South, Direction::West];
+    println!(&quot;{:?}&quot;, all);
+}
+</code></pre>
+<pre><code class="language-text">heading: East
+going north? false
+[North, East, South, West]
+</code></pre>
+<ul>
+<li><code>enum Direction { ... }</code> defines a new type with four variants. Variants use UpperCamelCase, like type names.</li>
+<li><code>Direction::East</code> creates a value. The variants live inside the enum&#39;s name, so you write <code>Direction::</code> in front.</li>
+<li><code>heading</code> has the type <code>Direction</code>. A function can take a <code>Direction</code> parameter, a struct can have a <code>Direction</code> field.</li>
+<li><code>#[derive(Debug, PartialEq)]</code> works just like on structs: <code>{:?}</code> prints the variant&#39;s name, and <code>==</code> compares variants.</li>
+</ul>
+<h2>Why not a string or a number?</h2>
+<p>You could store a direction as <code>&quot;east&quot;</code> or as the number <code>1</code>. But then nothing stops <code>&quot;Esat&quot;</code>, <code>&quot;up&quot;</code>, <code>&quot;&quot;</code> or <code>7</code>: they all compile, and the bug shows up at run time (or never, silently doing the wrong thing). With an enum, a typo is a compile error:</p>
+<pre><code class="language-rust-error">#[derive(Debug, PartialEq)]
+enum Direction {
+    North,
+    East,
+}
+
+fn main() {
+    let d = Direction::Esat;
+    println!(&quot;{}&quot;, d == Direction::North);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0599]: no variant, associated function, or constant named `Esat` found for enum `Direction` in the current scope
+</code></pre>
+<p>This is your first taste of a big idea in Rust design: <strong>make invalid states unrepresentable</strong>. Choose types so that wrong values can&#39;t even be written down, and whole classes of bugs disappear before the program runs.</p>
+<h2>A first look at match</h2>
+<p>To do something different for each variant, use <strong><code>match</code></strong>. It compares a value with each <strong>pattern</strong> in turn and runs the code after <code>=&gt;</code> for the first one that fits:</p>
+<pre><code class="language-rust">enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+fn arrow(d: Direction) -&gt; char {
+    match d {
+        Direction::North =&gt; &#39;^&#39;,
+        Direction::East =&gt; &#39;&gt;&#39;,
+        Direction::South =&gt; &#39;v&#39;,
+        Direction::West =&gt; &#39;&lt;&#39;,
+    }
+}
+
+fn main() {
+    println!(&quot;{}{}{}{}&quot;, arrow(Direction::North), arrow(Direction::East), arrow(Direction::South), arrow(Direction::West));
+}
+</code></pre>
+<pre><code class="language-text">^&gt;v&lt;
+</code></pre>
+<p>The <code>match</code> is the function&#39;s last expression, so its value (the arrow) is what <code>arrow</code> returns. The next step looks at <code>match</code> in depth.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Leaving out the enum&#39;s name</strong>: <code>let d = North;</code> gives <code>error[E0425]: cannot find value `North` in this scope</code>. Write <code>Direction::North</code>.</li>
+<li><strong>A dot instead of <code>::</code></strong>: <code>Direction.North</code> gives <code>error[E0423]: cannot find value `Direction` in this scope</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in the blanks so the program prints <code>total: 1050</code>: the variant in the second arm, the arrow that separates a pattern from its value, and the enum&#39;s name when creating <code>order</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn is_red(suit: Suit) -&gt; bool</code> using <code>match</code>: hearts and diamonds are red, clubs and spades are not.</p>
+
+<h3>Challenge 3</h3>
+<p>A SaaS product has three plans. Define an enum <code>Plan</code> with the variants <code>Free</code>, <code>Pro</code> and <code>Team</code>, and write <code>fn monthly_cents(plan: Plan, seats: u32) -&gt; u32</code>:</p>
+<ul>
+<li><code>Free</code> costs 0,</li>
+<li><code>Pro</code> costs a flat 900, however many seats,</li>
+<li><code>Team</code> costs 700 <strong>per seat</strong>.</li>
+</ul>
+
+<p> <a href="/RustArena/learn/enums/match-exhaustive-by-design">Next: match: exhaustive by design</a></p></main></div>
+  </body>
+</html>

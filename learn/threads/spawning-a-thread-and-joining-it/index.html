@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Spawning a thread and joining it · Threads (Rust) | RustArena</title>
+    <meta name="description" content="Every program so far has done one thing at a time, top to bottom. A thread is an independent line of execution inside your program: it has its own place…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/threads/spawning-a-thread-and-joining-it/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Spawning a thread and joining it · Threads (Rust) | RustArena" />
+    <meta property="og:description" content="Every program so far has done one thing at a time, top to bottom. A thread is an independent line of execution inside your program: it has its own place…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/threads/spawning-a-thread-and-joining-it/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Spawning a thread and joining it","description":"Every program so far has done one thing at a time, top to bottom. A thread is an independent line of execution inside your program: it has its own place…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/threads/spawning-a-thread-and-joining-it/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Concurrency and async › Threads</nav>
+<p>Step 1 of 7</p>
+<h1>Spawning a thread and joining it</h1>
+<p>Every program so far has done one thing at a time, top to bottom. A <strong>thread</strong> is an independent line of execution inside your program: it has its own place in the code and its own local variables, and it runs alongside the others. Every program starts with one, the <strong>main thread</strong>. <code>std::thread::spawn</code> starts another.</p>
+<p>Two words you&#39;ll hear a lot:</p>
+<ul>
+<li><strong>Concurrency</strong>: several tasks are in progress at the same time (they take turns, or overlap).</li>
+<li><strong>Parallelism</strong>: several tasks literally run at the same instant, on different CPU cores.</li>
+</ul>
+<p>Threads give you both: the operating system runs them on as many cores as it has. Teams use threads to put every core to work on heavy jobs (resizing images, crunching log files, compressing backups), or to keep one part of a program responsive while another part waits.</p>
+<pre><code class="language-rust">use std::thread;
+
+fn main() {
+    let handle = thread::spawn(|| {
+        let mut total: u64 = 0;
+        for n in 1..=1_000 {
+            total += n;
+        }
+        total
+    });
+
+    println!(&quot;main thread keeps going&quot;);
+    let total = handle.join().unwrap();
+    println!(&quot;the worker computed {total}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">main thread keeps going
+the worker computed 500500
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>use std::thread;</code> brings the <code>thread</code> module into scope so you can write <code>thread::spawn</code>.</li>
+<li><code>thread::spawn</code> takes a <strong>closure</strong> (module 26): the code the new thread runs. <code>|| { ... }</code> is a closure with no parameters. Its last expression, <code>total</code>, is what the thread returns.</li>
+<li><code>spawn</code> returns <strong>immediately</strong>, without waiting, and gives you a <strong><code>JoinHandle&lt;T&gt;</code></strong>, where <code>T</code> is the closure&#39;s return type (<code>u64</code> here). The worker starts running on its own, while <code>main</code> carries on and prints its line.</li>
+<li><code>handle.join()</code> <strong>waits</strong> until that thread has finished, then gives back its return value wrapped in a <code>Result</code>: <code>Ok(value)</code> normally, <code>Err(...)</code> if the thread panicked (step 6). <code>.unwrap()</code> is the usual choice: if a worker crashed, <code>main</code> should crash too.</li>
+</ul>
+<h2>Threads run in an unpredictable order</h2>
+<p>If two threads both print, you can&#39;t know which line comes first. The operating system&#39;s <strong>scheduler</strong> decides which thread runs on which core, and when, and the answer changes from run to run:</p>
+<pre><code class="language-rust">let handle = thread::spawn(|| println!(&quot;hello from the worker&quot;));
+println!(&quot;hello from main&quot;);
+handle.join().unwrap();
+// Sometimes &quot;main&quot; prints first, sometimes &quot;worker&quot;. Both are correct.
+</code></pre>
+<p>That&#39;s why the examples and exercises in this module never print from inside a worker. Workers <strong>return</strong> their results, and the main thread prints them after <code>join</code>, in a fixed order. Tests at work are written the same way: output that changes between runs makes a flaky test.</p>
+<h2>When main ends, the program ends</h2>
+<p>When <code>main</code> returns, the whole process exits, and every thread still running is stopped mid-work. A worker you forgot to join may never finish (or never even start). <code>join</code> is how you wait for it.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting to join.</strong> The program ends before the worker&#39;s work is done, and its result is silently lost.</li>
+<li><strong>Joining right after spawning.</strong> <code>thread::spawn(a).join(); thread::spawn(b).join();</code> runs <code>a</code>, waits, then runs <code>b</code>: no parallelism at all. Spawn every thread first, then join them.</li>
+<li><strong>Treating <code>join()</code> as the value.</strong> It returns a <code>Result</code>, so <code>let total: u64 = handle.join();</code> fails with <code>error[E0308]: mismatched types</code>. Add <code>.unwrap()</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in the blanks: start a thread with <code>thread::spawn</code>, then wait for it and take its result with <code>join</code>. The program should print <code>word count: 10</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>A <code>JoinHandle</code> remembers the type its thread returns. Fill in that type in the annotation so the program compiles and prints <code>max temperature: 31</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Spawn <strong>two</strong> threads before joining either of them, so they can run at the same time:</p>
+<ul>
+<li>the first adds up the even numbers from 1 to 100,</li>
+<li>the second counts how many numbers from 1 to 100 are multiples of 7.</li>
+</ul>
+<p>Then join both and print:</p>
+<pre><code>even sum: 2550
+multiples of 7: 14
+</code></pre>
+
+<p> <a href="/RustArena/learn/threads/move-closures-giving-data-to-a-thread">Next: move closures: giving data to a thread</a></p></main></div>
+  </body>
+</html>

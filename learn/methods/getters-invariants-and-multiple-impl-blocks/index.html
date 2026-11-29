@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Getters, invariants and multiple impl blocks · Methods (Rust) | RustArena</title>
+    <meta name="description" content="A getter is a method that just returns a field. In Rust it's named after the field, with no get prefix: balance(), not getbalance() (that's the official…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/methods/getters-invariants-and-multiple-impl-blocks/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Getters, invariants and multiple impl blocks · Methods (Rust) | RustArena" />
+    <meta property="og:description" content="A getter is a method that just returns a field. In Rust it's named after the field, with no get prefix: balance(), not getbalance() (that's the official…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/methods/getters-invariants-and-multiple-impl-blocks/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Getters, invariants and multiple impl blocks","description":"A getter is a method that just returns a field. In Rust it's named after the field, with no get prefix: balance(), not getbalance() (that's the official…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/methods/getters-invariants-and-multiple-impl-blocks/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Methods</nav>
+<p>Step 5 of 7</p>
+<h1>Getters, invariants and multiple impl blocks</h1>
+<p>A <strong>getter</strong> is a method that just returns a field. In Rust it&#39;s named after the field, with no <code>get_</code> prefix: <code>balance()</code>, not <code>get_balance()</code> (that&#39;s the official API guideline, and the standard library follows it everywhere: <code>v.len()</code>, <code>s.capacity()</code>). A method can share its name with a field: <code>hp.current</code> is the field, <code>hp.current()</code> the method.</p>
+<p>For a <code>String</code> field, return a borrowed <code>&amp;str</code> so callers can look without copying: <code>fn name(&amp;self) -&gt; &amp;str { &amp;self.name }</code>. (<code>&amp;self.name</code> is a <code>&amp;String</code>, which turns into <code>&amp;str</code> automatically, as in the slices module.)</p>
+<h2>Why not just read the field?</h2>
+<p>Inside one file you can. But at work, structs are shared between modules and teams, and their fields are usually <strong>private</strong> (the modules module shows how). Then the methods are the only way in, which lets the type keep its <strong>invariants</strong>: rules that are always true for every value of the type. &quot;<code>current</code> never exceeds <code>max</code>.&quot; &quot;A balance is never negative.&quot; &quot;An email always contains <code>@</code>.&quot; If every change goes through a method that checks the rule, no code anywhere can break it.</p>
+<pre><code class="language-rust">struct Health {
+    current: u32,
+    max: u32,
+}
+
+impl Health {
+    fn new(max: u32) -&gt; Self {
+        Self { current: max, max }
+    }
+
+    fn current(&amp;self) -&gt; u32 {
+        self.current
+    }
+
+    fn max(&amp;self) -&gt; u32 {
+        self.max
+    }
+}
+
+impl Health {
+    fn heal(&amp;mut self, amount: u32) {
+        self.current = (self.current + amount).min(self.max);
+    }
+
+    fn damage(&amp;mut self, amount: u32) {
+        self.current = self.current.saturating_sub(amount);
+    }
+
+    fn percent(&amp;self) -&gt; u32 {
+        self.current * 100 / self.max
+    }
+}
+
+fn main() {
+    let mut hp = Health::new(80);
+    hp.damage(50);
+    println!(&quot;{}/{} ({}%)&quot;, hp.current(), hp.max(), hp.percent());
+    hp.heal(100);
+    println!(&quot;{}/{} ({}%)&quot;, hp.current(), hp.max(), hp.percent());
+}
+</code></pre>
+<pre><code class="language-text">30/80 (37%)
+80/80 (100%)
+</code></pre>
+<ul>
+<li>The invariant here is <code>current &lt;= max</code>. <code>new</code> starts full, <code>heal</code> caps the result with <code>.min(self.max)</code> (<code>a.min(b)</code> is the smaller of two numbers), and <code>damage</code> can&#39;t go below zero. No method can break the rule.</li>
+<li><code>percent</code> uses integer math: 30 × 100 / 80 is 37 (the .5 is dropped).</li>
+</ul>
+<h2>Multiple impl blocks</h2>
+<p>Notice there are <strong>two</strong> <code>impl Health</code> blocks. That&#39;s allowed, and it means exactly the same as one big block. Teams use it to group methods (constructors and getters here, game logic there). You&#39;ll see more of it later: generic code and traits each get their own impl blocks.</p>
+
+<h2>Your task</h2>
+<p>The <code>User</code> struct has a constructor. In a second impl block, add:</p>
+<ul>
+<li>getters <code>username(&amp;self) -&gt; &amp;str</code>, <code>email(&amp;self) -&gt; &amp;str</code> and <code>login_count(&amp;self) -&gt; u32</code>, named after their fields (no <code>get_</code> prefix),</li>
+<li><code>record_login(&amp;mut self)</code>: adds 1 to the login count,</li>
+<li><code>change_email(&amp;mut self, email: &amp;str) -&gt; bool</code>: the invariant is &quot;an email contains <code>@</code>&quot;. If the new email has no <code>@</code>, change nothing and return <code>false</code>; otherwise store it and return <code>true</code>.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>A volume control with the invariant &quot;the level is never above 100&quot;. Write:</p>
+<ul>
+<li><code>fn new(level: u8) -&gt; Self</code>: a level above 100 becomes 100.</li>
+<li><code>fn level(&amp;self) -&gt; u8</code>: the getter.</li>
+<li><code>fn up(&amp;mut self)</code>: adds 10, but never goes above 100.</li>
+<li><code>fn down(&amp;mut self)</code>: subtracts 10, but never goes below 0.</li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>A shopping cart with a size limit. Write two impl blocks for <code>Cart</code>: one with the constructor and getters, one with the rest.</p>
+<ul>
+<li><code>fn new(max_items: usize) -&gt; Self</code>: an empty cart.</li>
+<li><code>fn count(&amp;self) -&gt; usize</code>: how many prices are in the cart.</li>
+<li><code>fn total(&amp;self) -&gt; u32</code>: the sum of all prices.</li>
+<li><code>fn add(&amp;mut self, price_cents: u32) -&gt; bool</code>: adds the price unless the cart already holds <code>max_items</code>; returns whether it was added.</li>
+</ul>
+
+<p><a href="/RustArena/learn/methods/self-methods-that-take-ownership">Previous: self: methods that take ownership</a> <a href="/RustArena/learn/methods/method-chaining">Next: Method chaining</a></p></main></div>
+  </body>
+</html>

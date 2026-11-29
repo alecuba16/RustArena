@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Choosing a collection · Stacks, Queues, Heaps and Ordered Maps (Rust) | RustArena</title>
+    <meta name="description" content="You now know every collection in std::collections. Choosing one is about how you'll access the data. Here's the cheat sheet teams actually use: You…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/collections-more/choosing-a-collection/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Choosing a collection · Stacks, Queues, Heaps and Ordered Maps (Rust) | RustArena" />
+    <meta property="og:description" content="You now know every collection in std::collections. Choosing one is about how you'll access the data. Here's the cheat sheet teams actually use: You…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/collections-more/choosing-a-collection/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Choosing a collection","description":"You now know every collection in std::collections. Choosing one is about how you'll access the data. Here's the cheat sheet teams actually use: You…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/collections-more/choosing-a-collection/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Stacks, Queues, Heaps and Ordered Maps</nav>
+<p>Step 6 of 6</p>
+<h1>Choosing a collection</h1>
+<p>You now know every collection in <code>std::collections</code>. Choosing one is about <strong>how you&#39;ll access the data</strong>. Here&#39;s the cheat sheet teams actually use:</p>
+<table>
+<thead>
+<tr>
+<th>You need...</th>
+<th>Use</th>
+<th>Cost of the main operations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>a list to add to and walk through (the default)</td>
+<td><code>Vec</code></td>
+<td>push/pop at the end O(1), index O(1), insert/remove in the middle O(n), search O(n)</td>
+</tr>
+<tr>
+<td>a queue, or work at both ends</td>
+<td><code>VecDeque</code></td>
+<td>push/pop at both ends O(1), index O(1)</td>
+</tr>
+<tr>
+<td>lookup by key</td>
+<td><code>HashMap</code></td>
+<td>insert/get/remove O(1) on average</td>
+</tr>
+<tr>
+<td>lookup by key, plus order, ranges, min/max</td>
+<td><code>BTreeMap</code></td>
+<td>insert/get/remove O(log n), range O(log n + k)</td>
+</tr>
+<tr>
+<td>&quot;have I seen this?&quot;</td>
+<td><code>HashSet</code> / <code>BTreeSet</code></td>
+<td>like the maps</td>
+</tr>
+<tr>
+<td>always take the largest (or smallest) next</td>
+<td><code>BinaryHeap</code></td>
+<td>push/pop O(log n), peek O(1)</td>
+</tr>
+<tr>
+<td>splicing whole lists together</td>
+<td><code>LinkedList</code> (rarely)</td>
+<td>append O(1), no indexing</td>
+</tr>
+</tbody></table>
+<p>Questions to ask:</p>
+<ol>
+<li><strong>How will I look things up?</strong> By position (Vec), by key (a map), by &quot;the best one&quot; (BinaryHeap), by range (BTreeMap)?</li>
+<li><strong>Does order matter?</strong> Insertion order (Vec, VecDeque), sorted order (BTree*), or none (Hash*)? Output that people or tests read must be deterministic, which rules out iterating a HashMap directly.</li>
+<li><strong>How big will it get?</strong> For a handful of items a Vec with a linear search often beats a HashMap, because hashing has a cost. Start with Vec and change when the access pattern or a profile says so.</li>
+</ol>
+<h2>Combining collections</h2>
+<p>Real systems often keep the same data in two shapes, one per kind of question. This order summary uses three collections, each for what it&#39;s good at:</p>
+<pre><code class="language-rust">use std::collections::{BTreeMap, BinaryHeap, HashMap};
+
+fn main() {
+    // (day, customer, amount in cents)
+    let orders = [(3, &quot;ana&quot;, 1250), (1, &quot;ben&quot;, 830), (3, &quot;ben&quot;, 4999), (2, &quot;ana&quot;, 300), (1, &quot;cy&quot;, 2100)];
+
+    let mut by_customer: HashMap&lt;&amp;str, Vec&lt;u32&gt;&gt; = HashMap::new();
+    let mut per_day: BTreeMap&lt;u32, u32&gt; = BTreeMap::new();
+    let mut biggest = BinaryHeap::new();
+    for &amp;(day, customer, cents) in &amp;orders {
+        by_customer.entry(customer).or_default().push(cents);
+        *per_day.entry(day).or_insert(0) += cents;
+        biggest.push((cents, customer));
+    }
+    println!(&quot;ben&#39;s orders: {:?}&quot;, by_customer[&quot;ben&quot;]);
+    for (day, total) in &amp;per_day {
+        println!(&quot;day {day}: {total}&quot;);
+    }
+    println!(&quot;largest: {:?}&quot;, biggest.pop());
+}
+</code></pre>
+<pre><code class="language-text">ben&#39;s orders: [830, 4999]
+day 1: 2930
+day 2: 300
+day 3: 6249
+largest: Some((4999, &quot;ben&quot;))
+</code></pre>
+<ul>
+<li>The HashMap answers &quot;everything about one customer&quot; in O(1).</li>
+<li>The BTreeMap answers &quot;totals per day, in day order&quot; without sorting.</li>
+<li>The BinaryHeap answers &quot;the biggest order&quot; (and the next biggest, and so on).</li>
+<li><code>entry(key).or_default()</code> creates an empty Vec the first time a customer appears: the idiomatic way to group.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>One collection for every question</strong>, then sorting or scanning it on every request. If a question is asked often, give it its own index.</li>
+<li><strong>Keeping two collections out of sync.</strong> When data lives in two places, update both in the same method so nobody can forget one. That&#39;s a good reason to wrap them in a struct with methods.</li>
+<li><strong>Choosing by habit.</strong> &quot;HashMap because it&#39;s fast&quot; is wrong when you need sorted output, and &quot;BTreeMap for safety&quot; costs O(log n) when you never need order.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>An API gateway needs a <strong>rate limiter</strong>: each user may make at most <code>limit</code> requests in any window of <code>window</code> seconds. Write:</p>
+<ul>
+<li><code>fn new(limit: usize, window: u64) -&gt; Self</code></li>
+<li><code>fn allow(&amp;mut self, user: &amp;str, now: u64) -&gt; bool</code></li>
+</ul>
+<p>A request at time <code>now</code> counts the user&#39;s earlier <strong>allowed</strong> requests at times <code>t</code> with <code>now - t &lt; window</code>. If there are fewer than <code>limit</code>, allow it (and remember <code>now</code>); otherwise reject it. Rejected requests don&#39;t count. Times never go backwards.</p>
+<p>Use a <code>HashMap&lt;String, VecDeque&lt;u64&gt;&gt;</code>: for each user, a queue of their recent allowed times. Before deciding, pop the times that have left the window off the front. The tests make 200,000 requests from one user with a limit of 50,000, so don&#39;t rescan the whole history on every call.</p>
+
+<h3>Challenge 2</h3>
+<p>Marketing wants a page report from the web server&#39;s access log. Each line of standard input is <code>PAGE USER</code>, like <code>/home ana</code>. For every page, in alphabetical order, print how many <strong>different</strong> users visited it and how many views it had in total:</p>
+<pre><code>/cart: 1 visitors, 1 views
+/home: 2 visitors, 3 views
+</code></pre>
+<p>Pick collections that make this easy: a <code>BTreeMap</code> from page to a pair of a <code>HashSet</code> of users and a view count. Skip blank lines.</p>
+
+<h3>Challenge 3</h3>
+<p>Build an <strong>LRU cache</strong> (least recently used): a fixed-capacity key-value store that, when full, evicts the entry that was used longest ago. Caches like this sit in front of slow databases everywhere.</p>
+<pre><code class="language-rust">fn new(capacity: usize) -&gt; Self            // capacity is at least 1
+fn get(&amp;mut self, key: &amp;str) -&gt; Option&lt;i32&gt; // a hit counts as a use
+fn put(&amp;mut self, key: &amp;str, value: i32)    // insert or update (also a use), then evict if over capacity
+</code></pre>
+<p>Combine two collections: a <code>HashMap&lt;String, (i32, u64)&gt;</code> from key to (value, time of last use), and a <code>BTreeMap&lt;u64, String&gt;</code> from time of last use to key. A counter <code>tick</code> goes up by one on every use. The least recently used key is then <code>by_age.pop_first()</code>, in O(log n). When a key is used again, remove its old time from <code>by_age</code> and insert the new one. The tests run 120,000 operations on a cache of 5,000 entries.</p>
+
+<p><a href="/RustArena/learn/collections-more/linkedlist-and-why-its-rare">Previous: LinkedList, and why it's rare</a> </p></main></div>
+  </body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>dyn Trait: many types in one Vec · Trait Objects (Rust) | RustArena</title>
+    <meta name="description" content="Generics are great when a function works with one type at a time. But a drawing app needs one list holding circles, rectangles and triangles together,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/trait-objects/dyn-trait-many-types-in-one-vec/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="dyn Trait: many types in one Vec · Trait Objects (Rust) | RustArena" />
+    <meta property="og:description" content="Generics are great when a function works with one type at a time. But a drawing app needs one list holding circles, rectangles and triangles together,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/trait-objects/dyn-trait-many-types-in-one-vec/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dyn Trait: many types in one Vec","description":"Generics are great when a function works with one type at a time. But a drawing app needs one list holding circles, rectangles and triangles together,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/trait-objects/dyn-trait-many-types-in-one-vec/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Trait Objects</nav>
+<p>Step 1 of 7</p>
+<h1>dyn Trait: many types in one Vec</h1>
+<p>Generics are great when a function works with one type at a time. But a drawing app needs <strong>one list</strong> holding circles, rectangles and triangles together, and a <code>Vec&lt;T&gt;</code> has a single element type:</p>
+<pre><code class="language-rust-error">trait Shape {
+    fn area(&amp;self) -&gt; f64;
+}
+
+struct Circle {
+    radius: f64,
+}
+
+struct Square {
+    side: f64,
+}
+
+impl Shape for Circle {
+    fn area(&amp;self) -&gt; f64 {
+        3.0 * self.radius * self.radius
+    }
+}
+
+impl Shape for Square {
+    fn area(&amp;self) -&gt; f64 {
+        self.side * self.side
+    }
+}
+
+fn main() {
+    let shapes = vec![Circle { radius: 1.0 }, Square { side: 2.0 }];
+    println!(&quot;{}&quot;, shapes.len());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+</code></pre>
+<p>The answer is a <strong>trait object</strong>: <code>dyn Shape</code> means &quot;some value of a type that implements <code>Shape</code>; which type exactly is only known at run time&quot;. Because those types have different sizes, a trait object always sits behind a pointer, most often a <code>Box</code>:</p>
+<pre><code class="language-rust">use std::f64::consts::PI;
+
+trait Shape {
+    fn name(&amp;self) -&gt; String;
+    fn area(&amp;self) -&gt; f64;
+}
+
+struct Circle {
+    radius: f64,
+}
+
+struct Rect {
+    w: f64,
+    h: f64,
+}
+
+impl Shape for Circle {
+    fn name(&amp;self) -&gt; String {
+        String::from(&quot;circle&quot;)
+    }
+    fn area(&amp;self) -&gt; f64 {
+        PI * self.radius * self.radius
+    }
+}
+
+impl Shape for Rect {
+    fn name(&amp;self) -&gt; String {
+        String::from(&quot;rect&quot;)
+    }
+    fn area(&amp;self) -&gt; f64 {
+        self.w * self.h
+    }
+}
+
+fn main() {
+    let shapes: Vec&lt;Box&lt;dyn Shape&gt;&gt; = vec![
+        Box::new(Circle { radius: 1.0 }),
+        Box::new(Rect { w: 2.0, h: 3.0 }),
+        Box::new(Circle { radius: 2.0 }),
+    ];
+    let mut total = 0.0;
+    for s in &amp;shapes {
+        println!(&quot;{}: {:.2}&quot;, s.name(), s.area());
+        total += s.area();
+    }
+    println!(&quot;total: {:.2}&quot;, total);
+}
+</code></pre>
+<pre><code class="language-text">circle: 3.14
+rect: 6.00
+circle: 12.57
+total: 21.71
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>Box::new(value)</code> moves the value to the <strong>heap</strong> and gives you a <code>Box</code>, an owning pointer to it. (The smart pointers module covers <code>Box</code> in depth.) Every <code>Box&lt;dyn Shape&gt;</code> is the same size, whatever shape is inside, so they fit side by side in a <code>Vec</code>.</li>
+<li><code>Vec&lt;Box&lt;dyn Shape&gt;&gt;</code> is &quot;a vector of boxes, each holding some <code>Shape</code>&quot;. The annotation is needed: it tells Rust to turn each <code>Box&lt;Circle&gt;</code> and <code>Box&lt;Rect&gt;</code> into a <code>Box&lt;dyn Shape&gt;</code>.</li>
+<li><code>s.name()</code> and <code>s.area()</code> call the right implementation for whatever is in each box, decided while the program runs. This is <strong>dynamic dispatch</strong> (step 3 shows how it works).</li>
+</ul>
+<p>Through a <code>dyn Shape</code> you can call the trait&#39;s methods, and nothing else: the compiler no longer knows the concrete type.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>dyn</code>.</strong> <code>Vec&lt;Box&lt;Shape&gt;&gt;</code> gives <code>error[E0782]: expected a type, found a trait</code>. Since the 2021 edition, <code>dyn</code> is required.</li>
+<li><strong>No pointer.</strong> <code>Vec&lt;dyn Shape&gt;</code> gives <code>error[E0277]: the size for values of type `dyn Shape` cannot be known at compilation time</code>. Put it in a <code>Box</code> (or use <code>&amp;dyn Shape</code>).</li>
+<li><strong>Calling a method that isn&#39;t in the trait.</strong> If <code>Circle</code> has its own <code>fn radius(&amp;self)</code>, then on a <code>Box&lt;dyn Shape&gt;</code> you get <code>error[E0599]: no method named `radius` found for struct `Box&lt;dyn Shape&gt;` </code>. Add the method to the trait if every shape needs it.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Implement <code>Shape</code> for <code>Square</code> (name <code>square</code>, area <code>side * side</code>), and write <code>fn total_area(shapes: &amp;[Box&lt;dyn Shape&gt;]) -&gt; f64</code> that adds up the areas of a mixed list.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn describe_all(shapes: &amp;[Box&lt;dyn Shape&gt;]) -&gt; Vec&lt;String&gt;</code> that returns one line per shape, <code>&lt;name&gt;: &lt;area with 2 decimals&gt;</code>, like <code>rect: 6.00</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>An alerting system can send a message through several channels. Write a trait <code>Notifier</code> with one method <code>fn send(&amp;self, msg: &amp;str) -&gt; String</code> that returns what would be sent, and implement it:</p>
+<ul>
+<li><code>Email</code>: <code>email to &lt;address&gt;: &lt;msg&gt;</code></li>
+<li><code>Sms</code>: <code>sms to &lt;number&gt;: &lt;msg&gt;</code>, but SMS messages are cut to their first 20 characters</li>
+<li><code>Slack</code>: <code>#&lt;channel&gt;: &lt;msg&gt;</code></li>
+</ul>
+<p>Then write <code>fn notify_all(notifiers: &amp;[Box&lt;dyn Notifier&gt;], msg: &amp;str) -&gt; Vec&lt;String&gt;</code>.</p>
+
+<p> <a href="/RustArena/learn/trait-objects/and-dyn-trait-and-box-dyn-trait">Next: &amp;dyn Trait and Box&lt;dyn Trait&gt;</a></p></main></div>
+  </body>
+</html>

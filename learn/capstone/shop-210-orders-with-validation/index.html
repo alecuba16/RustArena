@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>SHOP-210: orders with validation · Capstone: Real Tickets (Rust) | RustArena</title>
+    <meta name="description" content="&gt; SHOP-210: Validate orders before taking stock &gt; &gt; Last week an order for 3 mugs and 1 unknown product reduced the mug stock and then failed. Support…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/capstone/shop-210-orders-with-validation/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="SHOP-210: orders with validation · Capstone: Real Tickets (Rust) | RustArena" />
+    <meta property="og:description" content="&gt; SHOP-210: Validate orders before taking stock &gt; &gt; Last week an order for 3 mugs and 1 unknown product reduced the mug stock and then failed. Support…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/capstone/shop-210-orders-with-validation/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SHOP-210: orders with validation","description":"> SHOP-210: Validate orders before taking stock > > Last week an order for 3 mugs and 1 unknown product reduced the mug stock and then failed. Support…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/capstone/shop-210-orders-with-validation/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Capstone › Capstone: Real Tickets</nav>
+<p>Step 3 of 6</p>
+<h1>SHOP-210: orders with validation</h1>
+<blockquote>
+<p><strong>SHOP-210: Validate orders before taking stock</strong></p>
+<p>Last week an order for 3 mugs and 1 unknown product reduced the mug stock and <em>then</em> failed. Support had to fix the numbers by hand. New rule: an order either succeeds completely or changes nothing, and every failure comes with a clear reason the storefront can show.</p>
+</blockquote>
+<p>Two ideas carry this ticket:</p>
+<ul>
+<li><strong>Validate everything first, then act.</strong> Check every line of the order against the inventory without changing anything. Only when all checks pass, take the stock and build the receipt. Then a failure can&#39;t leave things half-done. (Databases call this a <strong>transaction</strong>; in memory, ordering your code this way is enough.)</li>
+<li><strong>A library-style error type.</strong> The order module will be used by the storefront, the admin tool and the batch importer, each showing errors differently. So it returns a precise enum, made with <strong>thiserror</strong> (module 39): <code>#[derive(Error)]</code> writes the <code>Display</code> and <code>std::error::Error</code> impls from the <code>#[error(&quot;...&quot;)]</code> attributes.</li>
+</ul>
+<pre><code class="language-rust">use thiserror::Error;
+
+#[derive(Debug, Error, PartialEq)]
+enum TransferError {
+    #[error(&quot;amount must be positive&quot;)]
+    NotPositive,
+    #[error(&quot;account {0} not found&quot;)]
+    UnknownAccount(String),
+    #[error(&quot;insufficient funds: balance {balance}, needed {needed}&quot;)]
+    Insufficient { balance: u64, needed: u64 },
+}
+
+fn check(balance: u64, account: &amp;str, amount: u64) -&gt; Result&lt;u64, TransferError&gt; {
+    if amount == 0 {
+        return Err(TransferError::NotPositive);
+    }
+    if account != &quot;ACC-1&quot; {
+        return Err(TransferError::UnknownAccount(account.to_string()));
+    }
+    if amount &gt; balance {
+        return Err(TransferError::Insufficient { balance, needed: amount });
+    }
+    Ok(balance - amount)
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, check(500, &quot;ACC-1&quot;, 200));
+    for (account, amount) in [(&quot;ACC-1&quot;, 0), (&quot;ACC-9&quot;, 10), (&quot;ACC-1&quot;, 900)] {
+        if let Err(e) = check(500, account, amount) {
+            println!(&quot;{e}&quot;);
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">Ok(300)
+amount must be positive
+account ACC-9 not found
+insufficient funds: balance 500, needed 900
+</code></pre>
+<p><code>{0}</code> in an <code>#[error]</code> message is the first field of a tuple variant, and <code>{balance}</code> a named field of a struct variant.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Mutating while validating.</strong> Any <code>stock -= ...</code> before the last check is a bug waiting for the second line of an order to fail.</li>
+<li><strong>Checking lines one at a time when the same product appears twice.</strong> <code>[(&quot;MUG&quot;, 2), (&quot;MUG&quot;, 2)]</code> with 3 mugs in stock passes two separate checks but needs 4. Add up per product first.</li>
+<li><strong><code>unwrap()</code> on lookups you &quot;know&quot; succeed.</strong> After validation it&#39;s true, but say so: <code>.expect(&quot;validated above&quot;)</code> documents the reasoning and gives a clear message if someone later breaks it.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Implement <code>Inventory::place_order(&amp;mut self, order: &amp;[(&amp;str, u32)]) -&gt; Result&lt;Receipt, OrderError&gt;</code>. Each order line is <code>(sku, quantity)</code>. In this order:</p>
+<ol>
+<li>An empty order is <code>OrderError::Empty</code>.</li>
+<li>Going through the lines in order, the first line with quantity 0 gives <code>ZeroQuantity(sku)</code>, and the first unknown SKU gives <code>UnknownSku(sku)</code> (whichever line comes first; a line with both problems gives <code>ZeroQuantity</code>).</li>
+<li>Add up the quantities per SKU. The first SKU (in order of first appearance) whose total exceeds its stock gives <code>OutOfStock { sku, requested: total, available: stock }</code>.</li>
+<li>Only then reduce the stock and return a <code>Receipt</code> with one <code>ReceiptLine</code> per order line (product name, quantity, quantity times price) in order, and the total.</li>
+</ol>
+<p>On any error, nothing in the inventory changes.</p>
+
+<h3>Challenge 2</h3>
+<blockquote>
+<p><strong>SHOP-214: Low stock report</strong></p>
+<p>Purchasing wants a daily list of products that are running low, the emptiest first.</p>
+</blockquote>
+<p>Add <code>fn low_stock(&amp;self, threshold: u32) -&gt; Vec&lt;String&gt;</code> to <code>Inventory</code>: one line per product whose stock is <strong>below</strong> <code>threshold</code>, formatted as <code>SKU (Name): N left</code>, sorted by stock (lowest first) and then by SKU. The inventory is a <code>HashMap</code>, so sorting is what makes the report deterministic.</p>
+
+<h3>Challenge 3</h3>
+<blockquote>
+<p><strong>SHOP-220: Discounts at checkout</strong></p>
+<p>Marketing keeps inventing new kinds of discounts. Checkout shouldn&#39;t change every time: make discounts pluggable.</p>
+</blockquote>
+<p>The seed defines a <code>Discount</code> trait with <code>label()</code> and <code>amount_off(subtotal_cents, items)</code>. Implement it for three types:</p>
+<ul>
+<li><code>PercentOff { percent }</code>: <code>subtotal * percent / 100</code> (rounded down); label <code>10% off</code></li>
+<li><code>BulkDeal { min_items, off_cents }</code>: <code>off_cents</code> when <code>items &gt;= min_items</code>, otherwise 0; label <code>bulk deal (5+ items)</code></li>
+<li><code>Coupon { code, off_cents }</code>: always <code>off_cents</code>; label <code>coupon CRAB5</code></li>
+</ul>
+<p>Then write <code>fn checkout(subtotal_cents: u64, items: u32, discounts: &amp;[Box&lt;dyn Discount&gt;]) -&gt; (u64, Vec&lt;String&gt;)</code>. Every discount is computed from the <strong>original</strong> subtotal (they don&#39;t stack on each other), the total discount can&#39;t make the price negative, and the returned labels are those of the discounts that took something off (amount above 0), in order.</p>
+
+<p><a href="/RustArena/learn/capstone/log-102-the-daily-traffic-report">Previous: LOG-102: the daily traffic report</a> <a href="/RustArena/learn/capstone/ops-330-validate-the-deploy-config">Next: OPS-330: validate the deploy config</a></p></main></div>
+  </body>
+</html>

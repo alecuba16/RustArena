@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>HTTP in one page · Web Services and JSON APIs (Rust) | RustArena</title>
+    <meta name="description" content="A web API is a program that waits for requests over the network and sends back responses, using the HTTP protocol. Your browser, a phone app, curl and…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/web/http-in-one-page/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="HTTP in one page · Web Services and JSON APIs (Rust) | RustArena" />
+    <meta property="og:description" content="A web API is a program that waits for requests over the network and sends back responses, using the HTTP protocol. Your browser, a phone app, curl and…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/web/http-in-one-page/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTTP in one page","description":"A web API is a program that waits for requests over the network and sends back responses, using the HTTP protocol. Your browser, a phone app, curl and…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/web/http-in-one-page/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Web Services and JSON APIs</nav>
+<p>Step 1 of 7</p>
+<h1>HTTP in one page</h1>
+<p>A <strong>web API</strong> is a program that waits for <strong>requests</strong> over the network and sends back <strong>responses</strong>, using the <strong>HTTP</strong> protocol. Your browser, a phone app, <code>curl</code> and other services are the <strong>clients</strong>; your program is the <strong>server</strong>. Underneath every framework, HTTP/1.1 is just text. A client that creates a score sends:</p>
+<pre><code class="language-text">POST /scores HTTP/1.1                 &lt;- request line: method, path, version
+Host: arena.dev                       &lt;- headers, one &quot;Name: value&quot; per line
+Content-Type: application/json
+Content-Length: 26
+                                      &lt;- an empty line ends the headers
+{&quot;player&quot;:&quot;ana&quot;,&quot;score&quot;:7}            &lt;- the body (optional)
+</code></pre>
+<p>and the server answers:</p>
+<pre><code class="language-text">HTTP/1.1 201 Created                  &lt;- status line: version, status code, reason
+Content-Type: application/json
+Content-Length: 34
+
+{&quot;id&quot;:12,&quot;player&quot;:&quot;ana&quot;,&quot;score&quot;:7}
+</code></pre>
+<p>Lines end with <code>\r\n</code> (carriage return + newline), and the blank line is <code>\r\n\r\n</code>.</p>
+<h2>Methods say what to do</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Meaning</th>
+<th>Body?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td>read a resource; never changes anything</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>create something new (or trigger an action)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td>replace a resource completely</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td>change some fields of a resource</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>remove a resource</td>
+<td>no</td>
+</tr>
+</tbody></table>
+<p>The <strong>path</strong> names the resource: <code>/scores</code> is the collection, <code>/scores/12</code> one item in it.</p>
+<h2>Status codes say how it went</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200</td>
+<td>OK</td>
+<td>it worked, here&#39;s the result</td>
+</tr>
+<tr>
+<td>201</td>
+<td>Created</td>
+<td>a POST created something</td>
+</tr>
+<tr>
+<td>204</td>
+<td>No Content</td>
+<td>it worked, nothing to send back (typical for DELETE)</td>
+</tr>
+<tr>
+<td>400</td>
+<td>Bad Request</td>
+<td>the request is malformed (bad JSON, bad id)</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Not Found</td>
+<td>no such resource or path</td>
+</tr>
+<tr>
+<td>405</td>
+<td>Method Not Allowed</td>
+<td>the path exists, but not with that method</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Conflict</td>
+<td>clashes with current state (duplicate name, not enough money)</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Unprocessable Content</td>
+<td>well-formed, but the data breaks a rule</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Internal Server Error</td>
+<td>the server&#39;s fault</td>
+</tr>
+</tbody></table>
+<p>The first digit is what clients check first: <strong>2xx</strong> success, <strong>4xx</strong> the client&#39;s mistake, <strong>5xx</strong> the server&#39;s.</p>
+<h2>Modeling it in Rust</h2>
+<p>Frameworks (like axum, at the end of this module) parse the text for you, but knowing what&#39;s underneath makes you much better at debugging (<code>curl -v</code> shows exactly this text). Here is the core of a request parser:</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq)]
+enum Method {
+    Get,
+    Post,
+}
+
+struct Request {
+    method: Method,
+    path: String,
+    body: String,
+}
+
+fn parse_request(raw: &amp;str) -&gt; Option&lt;Request&gt; {
+    let (head, body) = raw.split_once(&quot;\r\n\r\n&quot;)?;
+    let request_line = head.split(&quot;\r\n&quot;).next()?;
+    let mut parts = request_line.split(&#39; &#39;);
+    let method = match parts.next()? {
+        &quot;GET&quot; =&gt; Method::Get,
+        &quot;POST&quot; =&gt; Method::Post,
+        _ =&gt; return None,
+    };
+    let path = parts.next()?.to_string();
+    Some(Request { method, path, body: body.to_string() })
+}
+
+fn main() {
+    let raw = &quot;POST /scores HTTP/1.1\r\nHost: arena.dev\r\nContent-Type: application/json\r\n\r\n{\&quot;player\&quot;:\&quot;ana\&quot;,\&quot;score\&quot;:7}&quot;;
+    if let Some(req) = parse_request(raw) {
+        println!(&quot;{:?} {} body={}&quot;, req.method, req.path, req.body);
+    }
+    let get = parse_request(&quot;GET /scores/12 HTTP/1.1\r\nHost: arena.dev\r\n\r\n&quot;).unwrap();
+    println!(&quot;{:?} {} body is empty: {}&quot;, get.method, get.path, get.body.is_empty());
+    println!(&quot;{}&quot;, parse_request(&quot;BREW /coffee HTTP/1.1\r\n\r\n&quot;).is_none());
+}
+</code></pre>
+<pre><code class="language-text">Post /scores body={&quot;player&quot;:&quot;ana&quot;,&quot;score&quot;:7}
+Get /scores/12 body is empty: true
+true
+</code></pre>
+<ul>
+<li><code>split_once(&quot;\r\n\r\n&quot;)</code> separates the head from the body at the first blank line; <code>?</code> returns <code>None</code> if there isn&#39;t one.</li>
+<li>The first line of the head is the request line; the rest are headers (ignored here).</li>
+<li>An <strong>enum for the method</strong> means the rest of the program can&#39;t see a misspelled <code>&quot;GETT&quot;</code>: invalid methods are rejected at the edge, once.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Splitting on <code>\n</code> only.</strong> HTTP uses <code>\r\n</code>; splitting on <code>\n</code> leaves a <code>\r</code> at the end of every line and <code>&quot;HTTP/1.1\r&quot; != &quot;HTTP/1.1&quot;</code>.</li>
+<li><strong>Treating methods as case-insensitive.</strong> <code>get</code> is not a valid method; methods are case-sensitive (header <em>names</em>, on the other hand, are case-insensitive).</li>
+<li><strong>Counting characters for <code>Content-Length</code>.</strong> It&#39;s the number of <strong>bytes</strong> of the body: <code>&quot;é&quot;</code> is 2 bytes, so use <code>.len()</code>, not <code>.chars().count()</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>parse_request</code> for all four methods <code>GET</code>, <code>POST</code>, <code>PUT</code> and <code>DELETE</code>. Return <code>None</code> unless: there&#39;s a <code>\r\n\r\n</code> separator, the request line has exactly three parts separated by spaces, the method is one of the four (uppercase), the path starts with <code>/</code>, and the version is <code>HTTP/1.1</code>. The body is everything after the separator (possibly empty).</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn parse_headers(head: &amp;str) -&gt; BTreeMap&lt;String, String&gt;</code>. <code>head</code> is the request line followed by header lines, separated by <code>\r\n</code>. Skip the request line; for each <code>Name: value</code> line, store the name <strong>lowercased</strong> (header names are case-insensitive) and the value trimmed. Split at the <strong>first</strong> colon only (<code>Host: localhost:8080</code> has a colon in the value). Ignore lines without a colon.</p>
+
+<h3>Challenge 3</h3>
+<p>Write the other direction: <code>fn to_http(status: u16, body: &amp;str) -&gt; String</code> builds a full HTTP response: the status line <code>HTTP/1.1 &lt;code&gt; &lt;reason&gt;</code>, a <code>Content-Type: application/json</code> header, a <code>Content-Length</code> header with the body&#39;s length <strong>in bytes</strong>, a blank line, then the body. Lines end with <code>\r\n</code>. Reasons: 200 <code>OK</code>, 201 <code>Created</code>, 204 <code>No Content</code>, 400 <code>Bad Request</code>, 404 <code>Not Found</code>, 405 <code>Method Not Allowed</code>, 409 <code>Conflict</code>, 500 <code>Internal Server Error</code>, anything else <code>Unknown</code>.</p>
+
+<p> <a href="/RustArena/learn/web/routing-by-method-and-path">Next: Routing by method and path</a></p></main></div>
+  </body>
+</html>

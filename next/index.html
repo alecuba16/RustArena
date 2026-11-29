@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Where to go next: books, practice and projects after the course | RustArena</title>
+    <meta name="description" content="The best free and paid Rust books, practice sites, open-source projects and communities to keep growing after RustArena, from first job to expert." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/next/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Where to go next: books, practice and projects after the course | RustArena" />
+    <meta property="og:description" content="The best free and paid Rust books, practice sites, open-source projects and communities to keep growing after RustArena, from first job to expert." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/next/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><h1>Where to go next</h1><p>You&#39;ve written a lot of Rust by now. Here&#39;s how to keep going, roughly in the order most people find useful. Everything marked <strong>free</strong> costs nothing.</p>
+<h2>Read: the books Rust developers recommend</h2>
+<ul>
+<li><strong><a href="https://doc.rust-lang.org/book/">The Rust Programming Language</a></strong> (&quot;the Book&quot;, free). The official introduction. Reading it after this course fills gaps and shows the same ideas from a second angle.</li>
+<li><strong><a href="https://doc.rust-lang.org/rust-by-example/">Rust by Example</a></strong> (free). Short runnable examples for nearly every feature. Great as a reference.</li>
+<li><strong><a href="https://doc.rust-lang.org/reference/">The Rust Reference</a></strong> and <strong><a href="https://doc.rust-lang.org/std/">the standard library docs</a></strong> (free). Learn to read the std docs fluently; it&#39;s the skill you&#39;ll use most at work.</li>
+<li><strong>Zero To Production in Rust</strong> by Luca Palmieri. Builds a real email-newsletter web service with axum-style tooling, tests and CI. The natural next step after the Pro Track.</li>
+<li><strong>Rust for Rustaceans</strong> by Jon Gjengset. For when you&#39;re comfortable: API design, unsafe, async internals, and how experienced Rust developers think.</li>
+<li><strong>Programming Rust</strong> (O&#39;Reilly) by Blandy, Orendorff and Tindall. A thorough, deep reference of the whole language.</li>
+<li><strong><a href="https://marabos.nl/atomics/">Rust Atomics and Locks</a></strong> by Mara Bos (free online). Concurrency from the ground up, by a Rust library team lead.</li>
+<li><strong><a href="https://rust-lang.github.io/async-book/">Asynchronous Programming in Rust</a></strong> and the <strong><a href="https://tokio.rs/tokio/tutorial">Tokio tutorial</a></strong> (free). How async really works, then how to use it.</li>
+<li><strong><a href="https://doc.rust-lang.org/nomicon/">The Rustonomicon</a></strong> (free). The dark arts of unsafe Rust. Read it before you write unsafe code that others depend on.</li>
+<li><strong><a href="https://doc.rust-lang.org/cargo/">The Cargo Book</a></strong> and <strong><a href="https://rust-lang.github.io/api-guidelines/">Rust API Guidelines</a></strong> (free). How to structure, document and publish crates the way the community expects.</li>
+</ul>
+<h2>Practice</h2>
+<ul>
+<li><strong><a href="https://github.com/rust-lang/rustlings">Rustlings</a></strong> (free). Small exercises you fix in your own editor with the compiler guiding you. A good way to get fast in a real setup.</li>
+<li><strong><a href="https://exercism.org/tracks/rust">Exercism&#39;s Rust track</a></strong> (free). Over a hundred exercises, with optional human mentoring that teaches idiomatic style.</li>
+<li><strong><a href="https://adventofcode.com/">Advent of Code</a></strong> (free). Puzzles every December (and all past years). Solving a year in Rust teaches iterators, parsing and performance.</li>
+<li><strong><a href="https://leetcode.com/">LeetCode</a></strong> and <strong><a href="https://www.codewars.com/">Codewars</a></strong>. Interview-style problems; both support Rust.</li>
+<li><strong>Deathmatch</strong> here. Keep your fundamentals sharp with a few reps a day, and use the interview mode before interviews.</li>
+</ul>
+<h2>Build things</h2>
+<p>The fastest way to grow is to build something you care about and finish it. Ideas, by area:</p>
+<ul>
+<li><strong>Command-line tools</strong>: a <code>grep</code>, <code>ls</code> or <code>jq</code> clone; a markdown-to-HTML converter; a Git helper. Read the <strong><a href="https://rust-cli.github.io/book/">Command Line Applications in Rust</a></strong> book (free).</li>
+<li><strong>Web services</strong>: extend the Pro Track capstone: users and authentication, background jobs, rate limiting, metrics, a deployment.</li>
+<li><strong>Systems</strong>: a key-value store with a write-ahead log, an interpreter for a small language (<strong><a href="https://craftinginterpreters.com/">Crafting Interpreters</a></strong> is free online), a Redis clone.</li>
+<li><strong>WebAssembly</strong>: run Rust in the browser with <strong><a href="https://rustwasm.github.io/docs/book/">wasm-bindgen</a></strong>.</li>
+<li><strong>Embedded</strong>: blink an LED on a microcontroller with <strong><a href="https://docs.rust-embedded.org/book/">The Embedded Rust Book</a></strong>.</li>
+<li><strong>Games</strong>: <strong><a href="https://bevyengine.org/">Bevy</a></strong> or <strong><a href="https://macroquad.rs/">macroquad</a></strong>.</li>
+<li><strong>Desktop apps</strong>: <strong><a href="https://tauri.app/">Tauri</a></strong> or <strong><a href="https://github.com/emilk/egui">egui</a></strong>.</li>
+</ul>
+<h2>Contribute to open source</h2>
+<p>Contributing to real projects is the best evidence of skill you can show an employer. Look for issues labeled &quot;good first issue&quot; or &quot;E-easy&quot; in crates you already use, for example <strong><a href="https://github.com/rust-lang/rust-clippy">clippy</a></strong>, <strong><a href="https://github.com/rust-lang/rust-analyzer">rust-analyzer</a></strong>, <strong><a href="https://github.com/tokio-rs/tokio">Tokio</a></strong> or <strong><a href="https://github.com/tokio-rs/axum">axum</a></strong>. Documentation fixes and tests are welcome first contributions. <strong><a href="https://this-week-in-rust.org/">This Week in Rust</a></strong> lists &quot;call for participation&quot; issues every week.</p>
+<h2>Join the community</h2>
+<ul>
+<li><strong><a href="https://users.rust-lang.org/">The Rust users forum</a></strong>: friendly, helpful answers to questions at every level.</li>
+<li><strong><a href="https://this-week-in-rust.org/">This Week in Rust</a></strong>: a weekly newsletter of news, articles and jobs.</li>
+<li><strong><a href="https://www.reddit.com/r/rust/">r/rust</a></strong> and the <strong><a href="https://discord.gg/rust-lang-community">community Discord</a></strong>.</li>
+<li>Local <strong>Rust meetups</strong> and conferences such as RustConf, EuroRust and RustNation have many talks free on YouTube.</li>
+</ul>
+<h2>Getting a Rust job</h2>
+<ul>
+<li><strong>Show your work.</strong> Your Pro Track repository, with green CI checks on every project, is a portfolio. Pin it on your GitHub profile and link it on your CV.</li>
+<li><strong>Know the workplace stack</strong>: Cargo workspaces, error handling with <code>thiserror</code>/<code>anyhow</code>, <code>serde</code>, <code>tokio</code>, <code>axum</code> or <code>actix-web</code>, <code>sqlx</code>, <code>tracing</code>, testing and clippy. You&#39;ve used all of them here.</li>
+<li><strong>Practice explaining</strong> ownership, borrowing, lifetimes and <code>Send</code>/<code>Sync</code> out loud; interviewers ask. Deathmatch&#39;s interview mode has the classic questions.</li>
+<li>Rust is used at companies building infrastructure, databases, browsers, cloud services, embedded devices, fintech and developer tools. Many teams hire experienced developers in other languages and teach them Rust, so bring your whole background.</li>
+</ul>
+<p>Good luck, and keep shipping.</p>
+</main></div>
+  </body>
+</html>

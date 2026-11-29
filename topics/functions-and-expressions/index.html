@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Functions in Rust: parameters, return values and expressions | RustArena</title>
+    <meta name="description" content="How to write Rust functions with typed parameters and return values, why the last line has no semicolon, and expressions vs statements." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/topics/functions-and-expressions/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Functions in Rust: parameters, return values and expressions | RustArena" />
+    <meta property="og:description" content="How to write Rust functions with typed parameters and return values, why the last line has no semicolon, and expressions vs statements." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/topics/functions-and-expressions/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Functions in Rust: parameters, return values and expressions","description":"How to write Rust functions with typed parameters and return values, why the last line has no semicolon, and expressions vs statements.","proficiencyLevel":"Beginner","programmingLanguage":"Rust","inLanguage":"en","isAccessibleForFree":true,"url":"https://alecuba16.github.io/RustArena/topics/functions-and-expressions/","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"}}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/topics">Topics</a> › Rust</nav>
+<h1>Functions in Rust: parameters, return values and expressions</h1>
+<p>How to write Rust functions with typed parameters and return values, why the last line has no semicolon, and expressions vs statements.</p>
+<p>A function is declared with <code>fn</code>, its parameters (each with a type), and a return type after <code>-&gt;</code>:</p>
+<pre><code class="language-rust">fn area(width: u32, height: u32) -&gt; u32 {
+    width * height
+}
+
+fn main() {
+    let a = area(4, 5);
+    println!(&quot;area {a}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">area 20
+</code></pre>
+<p>Parameter types are always required; Rust infers types inside a function body, but never across a function&#39;s signature. That keeps every function readable on its own and makes error messages point at the right place.</p>
+<h2>The last expression is the return value</h2>
+<p>There&#39;s no <code>return</code> in <code>area</code>. In Rust, a block&#39;s value is its last <strong>expression</strong>, the part written <em>without</em> a semicolon. A function body is a block, so <code>width * height</code> is what <code>area</code> returns.</p>
+<p>The difference between <strong>expressions</strong> (which produce a value) and <strong>statements</strong> (which don&#39;t) is central to Rust:</p>
+<ul>
+<li><code>width * height</code>, <code>area(2, 3)</code>, <code>if x &gt; 0 { 1 } else { -1 }</code> and a <code>{ ... }</code> block are expressions.</li>
+<li><code>let x = 5;</code> is a statement. Adding <code>;</code> after an expression turns it into a statement and throws the value away.</li>
+</ul>
+<p>Use <code>return value;</code> for <strong>early exits</strong>, typically inside an <code>if</code> near the top of the function (a <strong>guard clause</strong>). For the normal result at the end, idiomatic Rust leaves out <code>return</code>; clippy flags <code>return x;</code> as the last line (<code>needless_return</code>).</p>
+<p>Functions with no <code>-&gt;</code> return the <strong>unit type</strong> <code>()</code>, an empty value meaning &quot;nothing useful&quot;. <code>fn log(msg: &amp;str)</code> is short for <code>fn log(msg: &amp;str) -&gt; ()</code>.</p>
+<h2>Blocks and if are expressions too</h2>
+<pre><code class="language-rust">fn main() {
+    let score = 82;
+    let grade = if score &gt;= 90 { &#39;A&#39; } else if score &gt;= 75 { &#39;B&#39; } else { &#39;C&#39; };
+    let bonus = {
+        let base = score / 10;
+        base * 2
+    };
+    println!(&quot;{grade} {bonus}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">B 16
+</code></pre>
+<p>Every branch of an <code>if</code> used as a value must have the same type, and there must be an <code>else</code>.</p>
+<h2>Common mistakes</h2>
+<p>A semicolon after the final expression is the number one beginner error:</p>
+<pre><code class="language-rust-error">fn area(width: u32, height: u32) -&gt; u32 {
+    width * height;
+}
+
+fn main() {
+    println!(&quot;{}&quot;, area(2, 3));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+ --&gt; src/main.rs:1:37
+  |
+1 | fn area(width: u32, height: u32) -&gt; u32 {
+  |    ----                             ^^^ expected `u32`, found `()`
+  |    |
+  |    implicitly returns `()` as its body has no tail or `return` expression
+2 |     width * height;
+  |                   - help: remove this semicolon to return this value
+</code></pre>
+<p>With the <code>;</code>, the body ends in a statement, so the function would return <code>()</code>, not a <code>u32</code>. Other common ones:</p>
+<ul>
+<li><strong>Missing a parameter type:</strong> <code>fn greet(name)</code> fails with &quot;expected one of <code>:</code>, <code>@</code>, or <code>|</code>&quot;.</li>
+<li><strong>Wrong number of arguments:</strong> E0061, &quot;this function takes 2 arguments but 1 argument was supplied&quot;. Rust has no default or optional parameters; use an <code>Option</code> parameter or a second function.</li>
+<li><strong>Expecting a function to change its argument.</strong> Numbers are copied into parameters. To change the caller&#39;s value, take <code>&amp;mut</code> (see borrowing) or return the new value.</li>
+</ul>
+
+<h2>Example</h2>
+<pre><code>fn area(width: u32, height: u32) -&gt; u32 {
+    width * height
+}
+
+fn grade(score: u32) -&gt; char {
+    if score &gt; 100 {
+        return '?';
+    }
+    if score &gt;= 90 {
+        'A'
+    } else if score &gt;= 75 {
+        'B'
+    } else {
+        'C'
+    }
+}
+
+fn log_line(msg: &amp;str) {
+    println!(&quot;[log] {msg}&quot;);
+}
+
+fn min_max(a: i32, b: i32) -&gt; (i32, i32) {
+    if a &lt; b { (a, b) } else { (b, a) }
+}
+
+fn main() {
+    log_line(&quot;computing&quot;);
+    let room = area(4, 5);
+    let half = {
+        let h = room / 2;
+        h + 1
+    };
+    println!(&quot;area {room}, half plus one {half}&quot;);
+    println!(&quot;grades: {} {} {} {}&quot;, grade(95), grade(80), grade(60), grade(120));
+    let (lo, hi) = min_max(9, 3);
+    println!(&quot;min {lo}, max {hi}&quot;);
+}
+</code></pre>
+<p>Output:</p>
+<pre><code>[log] computing
+area 20, half plus one 11
+grades: A B C ?
+min 3, max 9
+</code></pre>
+<h2>Practice it</h2><ul><li><a href="/RustArena/learn/functions/defining-and-calling-functions">Lesson: Functions</a></li></ul></main></div>
+  </body>
+</html>

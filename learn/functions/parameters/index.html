@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Parameters · Functions (Rust) | RustArena</title>
+    <meta name="description" content="A function becomes much more useful when you can hand it values to work with. These inputs are parameters, declared inside the parentheses, each with a…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/functions/parameters/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Parameters · Functions (Rust) | RustArena" />
+    <meta property="og:description" content="A function becomes much more useful when you can hand it values to work with. These inputs are parameters, declared inside the parentheses, each with a…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/functions/parameters/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Parameters","description":"A function becomes much more useful when you can hand it values to work with. These inputs are parameters, declared inside the parentheses, each with a…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/functions/parameters/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Functions</nav>
+<p>Step 2 of 6</p>
+<h1>Parameters</h1>
+<p>A function becomes much more useful when you can hand it values to work with. These inputs are <strong>parameters</strong>, declared inside the parentheses, each with a name and a type:</p>
+<pre><code class="language-rust">fn main() {
+    greet(&quot;Ferris&quot;);
+    greet(&quot;Corro&quot;);
+    show_score(&quot;Ferris&quot;, 120);
+}
+
+fn greet(name: &amp;str) {
+    println!(&quot;Hello, {name}!&quot;);
+}
+
+fn show_score(player: &amp;str, points: i32) {
+    println!(&quot;{player}: {points} points&quot;);
+}
+</code></pre>
+<pre><code class="language-text">Hello, Ferris!
+Hello, Corro!
+Ferris: 120 points
+</code></pre>
+<ul>
+<li><code>name: &amp;str</code> declares a parameter called <code>name</code> of type <code>&amp;str</code> (text, like a string literal).</li>
+<li>The values you pass in a call, like <code>&quot;Ferris&quot;</code>, are the <strong>arguments</strong>. Each argument becomes the value of its parameter for that one call: <code>name</code> is <code>&quot;Ferris&quot;</code> in the first call and <code>&quot;Corro&quot;</code> in the second.</li>
+<li>Several parameters are separated by commas, and the arguments are matched to them in order.</li>
+<li>Parameters are variables that belong to the function: immutable by default, and gone when the function ends.</li>
+</ul>
+<h2>Parameter types are required</h2>
+<p>Inside a function, Rust infers the types of variables. A function&#39;s parameters, though, always need written types. The first line of a function, its <strong>signature</strong>, is a contract: callers can see exactly what to pass without reading the body, and the compiler checks every call against it. When a call is wrong, the error points at that call, not somewhere deep inside the function.</p>
+<pre><code class="language-rust-error">fn greet(name) {
+    println!(&quot;Hello, {name}!&quot;);
+}
+
+fn main() {
+    greet(&quot;Ferris&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error: expected one of `:`, `@`, or `|`, found `)`
+ --&gt; src/main.rs:1:14
+  |
+1 | fn greet(name) {
+  |              ^ expected one of `:`, `@`, or `|`
+  |
+help: if this is a parameter name, give it a type
+  |
+1 | fn greet(name: TypeName) {
+  |              ++++++++++
+</code></pre>
+<h2>Common mistakes</h2>
+<p>The number of arguments must match the number of parameters:</p>
+<pre><code class="language-rust-error">fn show_score(player: &amp;str, points: i32) {
+    println!(&quot;{player}: {points} points&quot;);
+}
+
+fn main() {
+    show_score(&quot;Ferris&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0061]: this function takes 2 arguments but 1 argument was supplied
+ --&gt; src/main.rs:6:5
+  |
+6 |     show_score(&quot;Ferris&quot;);
+  |     ^^^^^^^^^^---------- argument #2 of type `i32` is missing
+</code></pre>
+<ul>
+<li><strong>Wrong type</strong>: <code>show_score(&quot;Ferris&quot;, &quot;120&quot;)</code> is <code>error[E0308]: mismatched types</code> (expected <code>i32</code>, found <code>&amp;str</code>). Quotes make <code>&quot;120&quot;</code> text, not a number.</li>
+<li><strong>Swapped arguments</strong>: <code>show_score(120, &quot;Ferris&quot;)</code> doesn&#39;t compile either, because the types don&#39;t line up. But when two parameters have the same type, like <code>fn rectangle(width: u32, height: u32)</code>, swapping them compiles and quietly gives wrong results. Clear parameter names are your defense.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write a function <code>print_receipt(item: &amp;str, price: u32, quantity: u32)</code> that prints one line in the form <code>3 x apple = 150</code>: the quantity, the item, and the total price. <code>main</code> already calls it twice; the program should print:</p>
+<pre><code>3 x apple = 150
+2 x melon = 640
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Fill in the parameter types so the function compiles and the program prints <code>Level 3: Lava Cave</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a function <code>print_area(width: u32, height: u32)</code> that prints a line like <code>3 x 4 = 12 square meters</code>. Call it from <code>main</code> for a 3 by 4 room and then a 5 by 2 balcony:</p>
+<pre><code>3 x 4 = 12 square meters
+5 x 2 = 10 square meters
+</code></pre>
+
+<p><a href="/RustArena/learn/functions/defining-and-calling-functions">Previous: Defining and calling functions</a> <a href="/RustArena/learn/functions/returning-a-value">Next: Returning a value</a></p></main></div>
+  </body>
+</html>

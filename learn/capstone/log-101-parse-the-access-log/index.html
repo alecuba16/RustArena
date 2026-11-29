@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>LOG-101: parse the access log · Capstone: Real Tickets (Rust) | RustArena</title>
+    <meta name="description" content="Welcome to your first week on the platform team. Every exercise in this module is a ticket, the way work actually arrives: a goal, some context, and…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/capstone/log-101-parse-the-access-log/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="LOG-101: parse the access log · Capstone: Real Tickets (Rust) | RustArena" />
+    <meta property="og:description" content="Welcome to your first week on the platform team. Every exercise in this module is a ticket, the way work actually arrives: a goal, some context, and…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/capstone/log-101-parse-the-access-log/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"LOG-101: parse the access log","description":"Welcome to your first week on the platform team. Every exercise in this module is a ticket, the way work actually arrives: a goal, some context, and…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/capstone/log-101-parse-the-access-log/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Capstone › Capstone: Real Tickets</nav>
+<p>Step 1 of 6</p>
+<h1>LOG-101: parse the access log</h1>
+<p>Welcome to your first week on the platform team. Every exercise in this module is a ticket, the way work actually arrives: a goal, some context, and acceptance criteria. There&#39;s less hand-holding than before; everything you need was covered in earlier modules, and the hints are there if you get stuck.</p>
+<blockquote>
+<p><strong>LOG-101: Parse access log lines into structured entries</strong></p>
+<p>Our services write one line per HTTP request: <code>2026-10-01T09:00:03Z GET /api/orders 200 35</code> (timestamp, method, path, status code, latency in milliseconds). Today every script re-parses these with ad hoc <code>split</code> calls and crashes on bad lines. We want one parser the whole team can use: <code>line.parse::&lt;LogEntry&gt;()</code>, returning a precise error for each kind of bad input.</p>
+</blockquote>
+<h2>The shape of a good parser</h2>
+<p>You&#39;ve seen every piece of this before; here they come together:</p>
+<ul>
+<li><strong><code>FromStr</code></strong> (module 23) lets callers write <code>line.parse::&lt;LogEntry&gt;()</code>, like they would for a number.</li>
+<li>An <strong>error enum</strong> (module 20) with one variant per failure, carrying the offending text. Callers can <code>match</code> on it, and tests can check exactly which error came back.</li>
+<li><strong><code>Display</code></strong> turns each variant into a message for humans.</li>
+<li><strong><code>std::error::Error</code></strong> makes it a &quot;real&quot; error, so it works with <code>?</code> in functions returning <code>Box&lt;dyn Error&gt;</code> and with <code>anyhow</code>.</li>
+</ul>
+<p>Here&#39;s the same pattern on a smaller format, a sensor reading like <code>kitchen=21.5</code>:</p>
+<pre><code class="language-rust">use std::fmt;
+use std::str::FromStr;
+
+#[derive(Debug, PartialEq)]
+struct Reading {
+    sensor: String,
+    celsius: f64,
+}
+
+#[derive(Debug, PartialEq)]
+enum ParseReadingError {
+    MissingEquals,
+    BadNumber(String),
+}
+
+impl fmt::Display for ParseReadingError {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        match self {
+            ParseReadingError::MissingEquals =&gt; write!(f, &quot;expected SENSOR=VALUE&quot;),
+            ParseReadingError::BadNumber(s) =&gt; write!(f, &quot;not a temperature: {s}&quot;),
+        }
+    }
+}
+
+impl std::error::Error for ParseReadingError {}
+
+impl FromStr for Reading {
+    type Err = ParseReadingError;
+
+    fn from_str(s: &amp;str) -&gt; Result&lt;Self, Self::Err&gt; {
+        let (sensor, value) = s.split_once(&#39;=&#39;).ok_or(ParseReadingError::MissingEquals)?;
+        let value = value.trim();
+        let celsius = value.parse().map_err(|_| ParseReadingError::BadNumber(value.to_string()))?;
+        Ok(Reading { sensor: sensor.trim().to_string(), celsius })
+    }
+}
+
+fn main() {
+    for line in [&quot;kitchen=21.5&quot;, &quot;garage = -3&quot;, &quot;attic&quot;, &quot;cellar=cold&quot;] {
+        match line.parse::&lt;Reading&gt;() {
+            Ok(r) =&gt; println!(&quot;{} is {:.1} C&quot;, r.sensor, r.celsius),
+            Err(e) =&gt; println!(&quot;skipping {line:?}: {e}&quot;),
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">kitchen is 21.5 C
+garage is -3.0 C
+skipping &quot;attic&quot;: expected SENSOR=VALUE
+skipping &quot;cellar=cold&quot;: not a temperature: cold
+</code></pre>
+<ul>
+<li><code>ok_or(...)?</code> turns an <code>Option</code> into a <code>Result</code> and returns early on <code>None</code>.</li>
+<li><code>map_err(|_| ...)?</code> replaces the library&#39;s error (<code>ParseFloatError</code>) with ours, keeping the bad text for the message.</li>
+<li>Each error variant carries just enough to explain itself. &quot;Something went wrong&quot; helps nobody at 3 a.m.</li>
+</ul>
+<p>Splitting a line into an exact number of fields is neat with a slice pattern and <code>let ... else</code>:</p>
+<pre><code class="language-rust">let fields: Vec&lt;&amp;str&gt; = line.split_whitespace().collect();
+let [timestamp, method, path, status, latency] = fields[..] else {
+    return Err(/* wrong number of fields: fields.len() */);
+};
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>unwrap()</code> inside a parser.</strong> One bad line in a 10 GB log and the whole job dies. Parsers return errors; the caller decides what to do.</li>
+<li><strong>A <code>String</code> as the error type.</strong> It works, but callers can&#39;t match on it and tests end up comparing message text.</li>
+<li><strong>Losing the bad input.</strong> <code>BadStatus</code> alone doesn&#39;t say what was wrong; <code>BadStatus(&quot;2x0&quot;)</code> does.</li>
+<li><strong>Accepting &quot;valid-looking&quot; garbage.</strong> <code>&quot;999&quot;.parse::&lt;u16&gt;()</code> succeeds, but 999 isn&#39;t an HTTP status. Validate the range.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Implement the parser. The seed defines <code>LogEntry</code> and <code>ParseLogError</code>. Write:</p>
+<ul>
+<li><code>impl fmt::Display for ParseLogError</code> with exactly these messages: <code>expected 5 fields, found N</code>, <code>unknown HTTP method: M</code>, <code>bad status code: S</code>, <code>bad latency: L</code></li>
+<li><code>impl FromStr for LogEntry</code>: split on whitespace; there must be exactly 5 fields (<code>WrongFieldCount</code> with the count otherwise); the method must be one of <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code> (case-sensitive, <code>BadMethod</code> otherwise); the status must be a number from 100 to 599 (<code>BadStatus</code> with the text otherwise); the latency must parse as a <code>u32</code> (<code>BadLatency</code> with the text otherwise). Check in that order.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<blockquote>
+<p><strong>LOG-104: Make the HTTP method a type</strong></p>
+<p>Reviewers keep catching <code>if entry.method == &quot;GTE&quot;</code> typos in analytics code. Strings can&#39;t be checked by the compiler; an enum can.</p>
+</blockquote>
+<p>Replace <code>method: String</code> with a <code>Method</code> enum (<code>Get</code>, <code>Post</code>, <code>Put</code>, <code>Patch</code>, <code>Delete</code>, deriving <code>Debug, Clone, Copy, PartialEq</code>). Implement <code>FromStr for Method</code> (with <code>type Err = ParseLogError</code>, returning <code>BadMethod</code> for anything else; still case-sensitive) and <code>Display for Method</code> (prints <code>GET</code>, <code>POST</code>, ...). Then make <code>LogEntry::from_str</code> use <code>method.parse()?</code>. Everything else behaves as before.</p>
+
+<h3>Challenge 3</h3>
+<blockquote>
+<p><strong>LOG-107: Parse a whole log file and report every bad line</strong></p>
+<p>The nightly job should keep going past bad lines and list them all at the end, with line numbers, so whoever owns the noisy service can fix it.</p>
+</blockquote>
+<p>Using the parser from LOG-101 (in the seed), write <code>fn parse_log(text: &amp;str) -&gt; (Vec&lt;LogEntry&gt;, Vec&lt;String&gt;)</code>. Go through <code>text</code> line by line, numbering lines from 1. Skip blank lines and comment lines starting with <code>#</code> (after trimming). Every other line either becomes a <code>LogEntry</code> or produces a message <code>line N: ERROR</code> using the error&#39;s <code>Display</code>, for example <code>line 3: bad status code: 2x0</code>. Return the entries and the messages, both in file order.</p>
+
+<p> <a href="/RustArena/learn/capstone/log-102-the-daily-traffic-report">Next: LOG-102: the daily traffic report</a></p></main></div>
+  </body>
+</html>

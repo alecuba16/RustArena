@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>The same API in axum · Web Services and JSON APIs (Rust) | RustArena</title>
+    <meta name="description" content="Everything so far ran without a network, so you could see every moving part. In production you let a framework do the HTTP work. The most popular one in…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/web/the-same-api-in-axum/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="The same API in axum · Web Services and JSON APIs (Rust) | RustArena" />
+    <meta property="og:description" content="Everything so far ran without a network, so you could see every moving part. In production you let a framework do the HTTP work. The most popular one in…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/web/the-same-api-in-axum/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The same API in axum","description":"Everything so far ran without a network, so you could see every moving part. In production you let a framework do the HTTP work. The most popular one in…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/web/the-same-api-in-axum/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Web Services and JSON APIs</nav>
+<p>Step 7 of 7</p>
+<h1>The same API in axum</h1>
+<p>Everything so far ran without a network, so you could see every moving part. In production you let a framework do the HTTP work. The most popular one in Rust is <strong>axum</strong>, built by the Tokio team on top of <code>hyper</code> (HTTP) and <code>tower</code> (middleware). Here&#39;s this module&#39;s inventory API in axum. It isn&#39;t compiled on this site (no network, no axum crate), but read it closely: you already know every idea in it.</p>
+<pre><code class="language-toml">[dependencies]
+axum = &quot;0.8&quot;
+tokio = { version = &quot;1&quot;, features = [&quot;full&quot;] }
+serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }
+serde_json = &quot;1&quot;
+</code></pre>
+<pre><code class="language-rust">use axum::{
+    extract::{Path, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::get,
+    Json, Router,
+};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Serialize)]
+struct Item {
+    id: u32,
+    name: String,
+    qty: u32,
+}
+
+#[derive(Deserialize)]
+struct NewItem {
+    name: String,
+    qty: u32,
+}
+
+#[derive(Default)]
+struct Store {
+    items: BTreeMap&lt;u32, Item&gt;,
+    next_id: u32,
+}
+
+type AppState = Arc&lt;Mutex&lt;Store&gt;&gt;;
+
+enum ApiError {
+    NotFound(u32),
+}
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -&gt; Response {
+        match self {
+            ApiError::NotFound(id) =&gt; {
+                let body = Json(serde_json::json!({ &quot;error&quot;: format!(&quot;item {id} not found&quot;) }));
+                (StatusCode::NOT_FOUND, body).into_response()
+            }
+        }
+    }
+}
+
+async fn list_items(State(state): State&lt;AppState&gt;) -&gt; Json&lt;Vec&lt;Item&gt;&gt; {
+    let store = state.lock().unwrap();
+    Json(store.items.values().cloned().collect())
+}
+
+async fn get_item(State(state): State&lt;AppState&gt;, Path(id): Path&lt;u32&gt;) -&gt; Result&lt;Json&lt;Item&gt;, ApiError&gt; {
+    let store = state.lock().unwrap();
+    store.items.get(&amp;id).cloned().map(Json).ok_or(ApiError::NotFound(id))
+}
+
+async fn create_item(State(state): State&lt;AppState&gt;, Json(new): Json&lt;NewItem&gt;) -&gt; (StatusCode, Json&lt;Item&gt;) {
+    let mut store = state.lock().unwrap();
+    store.next_id += 1;
+    let item = Item { id: store.next_id, name: new.name, qty: new.qty };
+    store.items.insert(item.id, item.clone());
+    (StatusCode::CREATED, Json(item))
+}
+
+async fn delete_item(State(state): State&lt;AppState&gt;, Path(id): Path&lt;u32&gt;) -&gt; Result&lt;StatusCode, ApiError&gt; {
+    let mut store = state.lock().unwrap();
+    store.items.remove(&amp;id).map(|_| StatusCode::NO_CONTENT).ok_or(ApiError::NotFound(id))
+}
+
+fn app(state: AppState) -&gt; Router {
+    Router::new()
+        .route(&quot;/items&quot;, get(list_items).post(create_item))
+        .route(&quot;/items/{id}&quot;, get(get_item).delete(delete_item))
+        .with_state(state)
+}
+
+#[tokio::main]
+async fn main() {
+    let listener = tokio::net::TcpListener::bind(&quot;0.0.0.0:3000&quot;).await.unwrap();
+    axum::serve(listener, app(AppState::default())).await.unwrap();
+}
+</code></pre>
+<h2>What maps to what</h2>
+<table>
+<thead>
+<tr>
+<th>What you built in this module</th>
+<th>axum</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>match (method, segments.as_slice())</code></td>
+<td><code>Router::new().route(&quot;/items/{id}&quot;, get(get_item).delete(delete_item))</code>, with 404 and 405 answered for you</td>
+</tr>
+<tr>
+<td>parsing <code>id</code> from a segment, 400 if bad</td>
+<td>the <strong>extractor</strong> <code>Path(id): Path&lt;u32&gt;</code> (rejects with 400 automatically)</td>
+</tr>
+<tr>
+<td><code>serde_json::from_str(&amp;req.body)</code>, 400 if bad</td>
+<td>the extractor <code>Json(new): Json&lt;NewItem&gt;</code> (400/422 and a 415 for a wrong <code>Content-Type</code>)</td>
+</tr>
+<tr>
+<td>handlers taking <code>&amp;AppState</code></td>
+<td>the extractor <code>State(state): State&lt;AppState&gt;</code>, given once by <code>with_state</code></td>
+</tr>
+<tr>
+<td><code>json_response(201, &amp;item)</code></td>
+<td>returning <code>(StatusCode::CREATED, Json(item))</code>: anything that implements <strong><code>IntoResponse</code></strong></td>
+</tr>
+<tr>
+<td><code>ApiError::into_response</code></td>
+<td><code>impl IntoResponse for ApiError</code>, so handlers return <code>Result&lt;_, ApiError&gt;</code> and use <code>?</code></td>
+</tr>
+<tr>
+<td>calling <code>handle(&amp;state, &amp;req)</code> in tests</td>
+<td><code>app(state).oneshot(request).await</code></td>
+</tr>
+</tbody></table>
+<p><strong>Extractors</strong> are axum&#39;s big idea: a handler&#39;s parameters say what it needs, and axum pulls each one out of the request before calling it (parameters like <code>State(state)</code> are patterns destructuring the extractor). If extraction fails, the handler isn&#39;t called at all and the client gets the error response. One rule: the body can only be read once, so <code>Json&lt;T&gt;</code> must be the <strong>last</strong> parameter.</p>
+<h2>Testing it</h2>
+<pre><code class="language-rust">#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::Request;
+    use tower::ServiceExt; // for `oneshot`
+
+    #[tokio::test]
+    async fn missing_item_is_404() {
+        let response = app(AppState::default())
+            .oneshot(Request::get(&quot;/items/7&quot;).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+}
+</code></pre>
+<h2>Things that bite in async servers</h2>
+<ul>
+<li>Handlers are <code>async fn</code> running on Tokio. A <code>std::sync::Mutex</code> is fine <strong>as long as you don&#39;t hold the guard across an <code>.await</code></strong>: the handler would block a runtime thread, and axum refuses it at compile time anyway (the error says your function doesn&#39;t implement <code>Handler</code>; adding <code>#[axum::debug_handler]</code> to it explains why: <code>future cannot be sent between threads safely</code>). If you must hold a lock across <code>.await</code>, use <code>tokio::sync::Mutex</code>.</li>
+<li>Production servers add <strong>middleware</strong> with <code>tower-http</code> layers: request logging (<code>TraceLayer</code>, with the <code>tracing</code> crate), timeouts, CORS, compression. A real store is a database pool (<code>sqlx</code>) in the state instead of a <code>Mutex&lt;BTreeMap&gt;</code>.</li>
+</ul>
+<p>The <strong>Pro Track</strong> builds this service for real: axum, a database, configuration, logging, integration tests and deployment. Your turn first, though: axum&#39;s response system is just a trait, and you can build its core yourself.</p>
+
+<h2>Your task</h2>
+<p>Build axum&#39;s <code>IntoResponse</code> idea. Implement <code>IntoResponse</code> for:</p>
+<ul>
+<li><code>&amp;&#39;static str</code>: status 200, content type <code>text/plain</code>, the text as the body</li>
+<li><code>(u16, &amp;&#39;static str)</code>: that status, <code>text/plain</code></li>
+<li><code>Json&lt;T&gt;</code> where <code>T: Serialize</code>: status 200, <code>application/json</code>, the value serialized</li>
+<li><code>(u16, Json&lt;T&gt;)</code>: that status, <code>application/json</code></li>
+<li><code>Result&lt;T, E&gt;</code> where both <code>T</code> and <code>E</code> implement <code>IntoResponse</code>: whichever one it holds</li>
+</ul>
+<p>Then any handler that returns one of these, like <code>fn score() -&gt; Result&lt;Json&lt;Score&gt;, (u16, &amp;&#39;static str)&gt;</code>, can be turned into a <code>Response</code>, exactly like in axum.</p>
+
+<h3>Challenge 2</h3>
+<p>Build axum&#39;s <code>Router</code> idea with closures. <code>Router::new()</code> starts empty; <code>.route(method, path, handler)</code> adds a route and returns the router (so calls chain); <code>handle(&amp;self, req)</code> calls the handler whose method and path match exactly. If some route has that path but none has that method, answer <code>405</code> with body <code>method not allowed</code>; if no route has the path, <code>404</code> with <code>not found</code>. Handlers are any <code>Fn(&amp;Request) -&gt; Response + &#39;static</code>, stored as <code>Box&lt;dyn Fn(&amp;Request) -&gt; Response&gt;</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Now axum&#39;s <strong>extractors</strong>. A type implementing <code>FromRequest</code> can be built from a request, or fails with a ready-made error response. Implement it for <code>Json&lt;T&gt;</code> where <code>T: DeserializeOwned</code> (parse the body; on failure answer <code>400</code> with body <code>invalid JSON</code>) and for <code>String</code> (the raw body, never fails). Then write <code>fn call&lt;A: FromRequest&gt;(req: &amp;Request, handler: impl Fn(A) -&gt; Response) -&gt; Response</code>, which extracts the argument and calls the handler, or returns the extractor&#39;s error without calling it.</p>
+
+<p><a href="/RustArena/learn/web/testing-handlers">Previous: Testing handlers</a> </p></main></div>
+  </body>
+</html>

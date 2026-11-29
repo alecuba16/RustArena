@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Moves: one owner at a time · Ownership (Rust) | RustArena</title>
+    <meta name="description" content="Copying an integer is easy: b gets its own copy of the 4 bytes, and both variables can be used. Now try the same with a String: What happened? let s2 =…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/ownership/moves-one-owner-at-a-time/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Moves: one owner at a time · Ownership (Rust) | RustArena" />
+    <meta property="og:description" content="Copying an integer is easy: b gets its own copy of the 4 bytes, and both variables can be used. Now try the same with a String: What happened? let s2 =…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/ownership/moves-one-owner-at-a-time/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Moves: one owner at a time","description":"Copying an integer is easy: b gets its own copy of the 4 bytes, and both variables can be used. Now try the same with a String: What happened? let s2 =…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/ownership/moves-one-owner-at-a-time/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Ownership › Ownership</nav>
+<p>Step 3 of 6</p>
+<h1>Moves: one owner at a time</h1>
+<p>Copying an integer is easy:</p>
+<pre><code class="language-rust">fn main() {
+    let a = 5;
+    let b = a;
+    println!(&quot;a = {}, b = {}&quot;, a, b);
+}
+</code></pre>
+<pre><code class="language-text">a = 5, b = 5
+</code></pre>
+<p><code>b</code> gets its own copy of the 4 bytes, and both variables can be used. Now try the same with a <code>String</code>:</p>
+<pre><code class="language-rust-error">fn main() {
+    let s1 = String::from(&quot;hello&quot;);
+    let s2 = s1;
+    println!(&quot;{} {}&quot;, s1, s2);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0382]: borrow of moved value: `s1`
+ --&gt; src/main.rs:4:23
+  |
+2 |     let s1 = String::from(&quot;hello&quot;);
+  |         -- move occurs because `s1` has type `String`, which does not implement the `Copy` trait
+3 |     let s2 = s1;
+  |              -- value moved here
+4 |     println!(&quot;{} {}&quot;, s1, s2);
+  |                       ^^ value borrowed here after move
+</code></pre>
+<p>What happened? <code>let s2 = s1;</code> copies the <strong>handle</strong> (pointer, length, capacity), not the heap text. If Rust stopped there, two variables would point at the same text:</p>
+<pre><code class="language-text">     s1                     s2
+    ┌────────────┐         ┌────────────┐
+    │ ptr ───────┼──┐   ┌──┼──── ptr    │
+    │ len 5      │  │   │  │ len 5      │
+    │ cap 5      │  │   │  │ cap 5      │
+    └────────────┘  ▼   ▼  └────────────┘
+                  ┌───┬───┬───┬───┬───┐
+            HEAP  │ h │ e │ l │ l │ o │
+                  └───┴───┴───┴───┴───┘
+</code></pre>
+<p>At the end of <code>main</code> both would be dropped, and the same heap block would be freed <strong>twice</strong>: a double free, one of the bugs that corrupt memory in C programs. Rule 2 forbids it: a value has one owner at a time. So <code>let s2 = s1;</code> <strong>moves</strong> ownership from <code>s1</code> to <code>s2</code>, and <code>s1</code> can&#39;t be used any more. Only <code>s2</code> will free the text.</p>
+<pre><code class="language-text">     s1  (moved out: unusable)        s2
+    ┌────────────┐                   ┌────────────┐
+    │ ░░░░░░░░░░ │                   │ ptr ───────┼──┐
+    │ ░░░░░░░░░░ │                   │ len 5      │  │
+    │ ░░░░░░░░░░ │                   │ cap 5      │  │
+    └────────────┘                   └────────────┘  ▼
+                                   ┌───┬───┬───┬───┬───┐
+                             HEAP  │ h │ e │ l │ l │ o │
+                                   └───┴───┴───┴───┴───┘
+</code></pre>
+<p>Read the error message again with that picture in mind. It names the type (<code>String</code>, which &quot;does not implement the <code>Copy</code> trait&quot;: next step), the line where the value moved, and the line where you used it afterwards. It says &quot;borrow&quot; because <code>println!</code> <em>borrows</em> its arguments to print them; borrowing is the next module. The full message also suggests <code>.clone()</code>, which is one fix; step 4 covers when it&#39;s the right one.</p>
+<p>A move is cheap: only the 24-byte handle is copied, however long the text is. Nothing on the heap is touched.</p>
+<h2>Use the new owner</h2>
+<p>Usually the fix is to keep using the value through its new owner, or to finish with the old name before the move:</p>
+<pre><code class="language-rust">fn main() {
+    let draft = String::from(&quot;Patch notes v1.2&quot;);
+    println!(&quot;draft: {}&quot;, draft);       // use it before the move...
+    let published = draft;              // ...ownership moves here
+    println!(&quot;published: {}&quot;, published);
+}
+</code></pre>
+<pre><code class="language-text">draft: Patch notes v1.2
+published: Patch notes v1.2
+</code></pre>
+<h2>Where moves happen</h2>
+<p>Any time a value that isn&#39;t <code>Copy</code> (like <code>String</code> and <code>Vec</code>, and most types you&#39;ll write) is handed to something else:</p>
+<ul>
+<li>assigning it: <code>let b = a;</code></li>
+<li>passing it to a function (step 5)</li>
+<li>pushing it into a vector: <code>names.push(name);</code></li>
+<li>looping over a vector with <code>for x in v</code>: the loop takes ownership of <code>v</code> and hands out its elements one by one. After the loop, <code>v</code> is gone.</li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let names = vec![String::from(&quot;Ana&quot;), String::from(&quot;Ben&quot;)];
+    for name in names {
+        println!(&quot;{}&quot;, name);
+    }
+    println!(&quot;{} names&quot;, names.len());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0382]: borrow of moved value: `names`
+ --&gt; src/main.rs:6:26
+  |
+3 |     for name in names {
+  |                 ----- `names` moved due to this implicit call to `.into_iter()`
+...
+6 |     println!(&quot;{} names&quot;, names.len());
+  |                          ^^^^^ value borrowed here after move
+</code></pre>
+<p>Fix it by finishing with <code>names</code> before the loop (<code>let count = names.len();</code>), or by looping over a reference with <code>for name in &amp;names</code>, which the compiler suggests and which you&#39;ll learn in the next module.</p>
+<h2>Reusing a moved-from variable</h2>
+<p>Moving out of a variable leaves it empty, not destroyed. If it&#39;s <code>mut</code>, you can give it a new value and use it again:</p>
+<pre><code class="language-rust">fn main() {
+    let mut current = String::from(&quot;level 1&quot;);
+    let finished = current;
+    current = String::from(&quot;level 2&quot;);
+    println!(&quot;finished {}, now playing {}&quot;, finished, current);
+}
+</code></pre>
+<pre><code class="language-text">finished level 1, now playing level 2
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Using a value after moving it</strong> (E0382). Find the &quot;value moved here&quot; line in the error, then use the new owner, or reorder so the old name is used first.</li>
+<li><strong>Moving inside a loop.</strong> <code>let bag = item;</code> inside a loop moves <code>item</code> in the first round, so the next round fails with <code>use of moved value: `item` </code> and the note <code>value moved here, in previous iteration of loop</code>.</li>
+<li><strong>Thinking a move is expensive.</strong> It copies three numbers. The text stays where it is.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>The program uses <code>item</code> after it moved into <code>backpack</code>. Fix it <strong>without</strong> <code>.clone()</code> and without creating a second <code>String</code>: reorder the lines or use the new owner, so it prints:</p>
+<pre><code>Picked up: health potion
+Backpack holds: health potion
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>The <code>for</code> loop takes ownership of <code>orders</code>, so <code>orders.len()</code> after the loop doesn&#39;t compile. Without <code>.clone()</code>, fix it by counting the orders <strong>before</strong> the loop, so the program prints:</p>
+<pre><code>Cooking #101 pizza
+Cooking #102 soup
+Cooking #103 salad
+3 orders done
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Swap what the two hands hold, using <strong>moves only</strong>: no <code>.clone()</code>, no new strings. You&#39;ll need a third variable to hold one of the values for a moment (moving out of <code>left</code> leaves it empty, and since it&#39;s <code>mut</code>, you can move a new value into it). The program should print:</p>
+<pre><code>left hand: shield, right hand: sword
+</code></pre>
+
+<p><a href="/RustArena/learn/ownership/owners-and-scope">Previous: Owners and scope</a> <a href="/RustArena/learn/ownership/copy-types-and-clone">Next: Copy types and clone</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Types: annotations and inference · Variables and Mutability (Rust) | RustArena</title>
+    <meta name="description" content="Every value in Rust has a type: the kind of value it is, which decides what you can do with it. Here are the basic ones (you've already used the first…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/variables/types-annotations-and-inference/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Types: annotations and inference · Variables and Mutability (Rust) | RustArena" />
+    <meta property="og:description" content="Every value in Rust has a type: the kind of value it is, which decides what you can do with it. Here are the basic ones (you've already used the first…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/variables/types-annotations-and-inference/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Types: annotations and inference","description":"Every value in Rust has a type: the kind of value it is, which decides what you can do with it. Here are the basic ones (you've already used the first…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/variables/types-annotations-and-inference/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Variables and Mutability</nav>
+<p>Step 4 of 6</p>
+<h1>Types: annotations and inference</h1>
+<p>Every value in Rust has a <strong>type</strong>: the kind of value it is, which decides what you can do with it. Here are the basic ones (you&#39;ve already used the first and the last):</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>120</code></td>
+<td><code>i32</code></td>
+<td>a whole number (an <strong>integer</strong>)</td>
+</tr>
+<tr>
+<td><code>3.5</code></td>
+<td><code>f64</code></td>
+<td>a number with a fraction (a <strong>floating-point</strong> number)</td>
+</tr>
+<tr>
+<td><code>true</code>, <code>false</code></td>
+<td><code>bool</code></td>
+<td>a yes/no value (a <strong>Boolean</strong>)</td>
+</tr>
+<tr>
+<td><code>&#39;R&#39;</code></td>
+<td><code>char</code></td>
+<td>one character, in single quotes</td>
+</tr>
+<tr>
+<td><code>&quot;Ferris&quot;</code></td>
+<td><code>&amp;str</code></td>
+<td>a piece of text (a <strong>string slice</strong>), in double quotes</td>
+</tr>
+</tbody></table>
+<p>Rust is <strong>statically typed</strong>: every variable&#39;s type is known when the program is compiled, and it never changes. But you rarely have to write the type, because the compiler works it out from the value. That&#39;s <strong>type inference</strong>. When you want to, you can write it yourself with a <strong>type annotation</strong>: a colon and the type after the name.</p>
+<pre><code class="language-rust">fn main() {
+    let lives: i32 = 3;
+    let speed: f64 = 2.5;
+    let is_boss: bool = false;
+    let grade: char = &#39;A&#39;;
+    let name: &amp;str = &quot;Ferris&quot;;
+    println!(&quot;{} {} {} {} {}&quot;, lives, speed, is_boss, grade, name);
+}
+</code></pre>
+<pre><code class="language-text">3 2.5 false A Ferris
+</code></pre>
+<p>Without annotations, a whole number like <code>3</code> becomes an <code>i32</code> and a number with a decimal point like <code>2.5</code> becomes an <code>f64</code>. The next module covers the number types in detail (there are several sizes).</p>
+<h2>Why annotate if the compiler can infer?</h2>
+<ul>
+<li>To choose a type other than the default (you&#39;ll want bigger or non-negative integer types in the next module).</li>
+<li>To state your intent, so the compiler reports a mistake right where it happens.</li>
+<li>Some values could be several types, and the compiler needs you to pick one (you&#39;ll see this when reading numbers from input).</li>
+</ul>
+<h2>The annotation is a promise</h2>
+<p>The compiler checks that the value matches the type you wrote:</p>
+<pre><code class="language-rust-error">fn main() {
+    let count: i32 = &quot;five&quot;;
+    println!(&quot;{}&quot;, count);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+ --&gt; src/main.rs:2:22
+  |
+2 |     let count: i32 = &quot;five&quot;;
+  |                ---   ^^^^^^ expected `i32`, found `&amp;str`
+  |                |
+  |                expected due to this
+</code></pre>
+<p>E0308 &quot;mismatched types&quot; is the error you&#39;ll see most often in Rust. It always tells you what was <strong>expected</strong> and what was <strong>found</strong>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>let count: i32 = 3.0;</code></strong>: <code>3.0</code> is a float, not an integer, even though it&#39;s a whole number. Write <code>3</code>.</li>
+<li><strong>Text in single quotes</strong>: <code>&#39;Ferris&#39;</code> is an error. Single quotes hold exactly one <code>char</code>; text goes in double quotes.</li>
+<li><strong>Type before the name</strong>, as in C or Java (<code>let i32 count</code>). In Rust the name comes first, then <code>: type</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in each variable&#39;s type so the program compiles and prints <code>21.5 true</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>The annotations are right, but the two values don&#39;t match their types. Fix the <strong>values</strong> (keep both annotations) so the program prints <code>3 lives, symbol @</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Create a character profile with four variables, each with an explicit type annotation: <code>name</code> (<code>&amp;str</code>) set to <code>&quot;Crabby&quot;</code>, <code>level</code> (<code>i32</code>) set to <code>7</code>, <code>health</code> (<code>f64</code>) set to <code>88.5</code> and <code>online</code> (<code>bool</code>) set to <code>true</code>. Print them on one line:</p>
+<pre><code>Crabby lvl 7 hp 88.5 online true
+</code></pre>
+
+<p><a href="/RustArena/learn/variables/shadowing">Previous: Shadowing</a> <a href="/RustArena/learn/variables/constants-and-naming">Next: Constants and naming</a></p></main></div>
+  </body>
+</html>

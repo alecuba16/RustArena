@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Sorting · Vectors (Rust) | RustArena</title>
+    <meta name="description" content="sort() puts a vector in ascending order, in place. reverse() flips the order. Strings sort by their character codes, and every uppercase letter comes…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/vectors/sorting/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Sorting · Vectors (Rust) | RustArena" />
+    <meta property="og:description" content="sort() puts a vector in ascending order, in place. reverse() flips the order. Strings sort by their character codes, and every uppercase letter comes…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/vectors/sorting/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Sorting","description":"sort() puts a vector in ascending order, in place. reverse() flips the order. Strings sort by their character codes, and every uppercase letter comes…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/vectors/sorting/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Vectors</nav>
+<p>Step 5 of 7</p>
+<h1>Sorting</h1>
+<p><code>sort()</code> puts a vector in ascending order, in place. <code>reverse()</code> flips the order.</p>
+<pre><code class="language-rust">fn main() {
+    let mut scores = vec![88, 42, 97, 61, 42];
+    scores.sort();
+    println!(&quot;{:?}&quot;, scores);
+    scores.reverse();
+    println!(&quot;{:?}&quot;, scores);
+
+    let mut names = vec![&quot;mika&quot;, &quot;Ana&quot;, &quot;bo&quot;, &quot;Zed&quot;];
+    names.sort();
+    println!(&quot;{:?}&quot;, names);
+    names.sort_by_key(|name| name.to_lowercase());
+    println!(&quot;{:?}&quot;, names);
+}
+</code></pre>
+<pre><code class="language-text">[42, 42, 61, 88, 97]
+[97, 88, 61, 42, 42]
+[&quot;Ana&quot;, &quot;Zed&quot;, &quot;bo&quot;, &quot;mika&quot;]
+[&quot;Ana&quot;, &quot;bo&quot;, &quot;mika&quot;, &quot;Zed&quot;]
+</code></pre>
+<p>Strings sort by their character codes, and every uppercase letter comes before every lowercase one, so <code>&quot;Zed&quot;</code> lands before <code>&quot;bo&quot;</code>. To sort ignoring case, <code>sort_by_key</code> sorts by a <strong>key</strong> computed from each element.</p>
+<p><code>|name| name.to_lowercase()</code> is a <strong>closure</strong>: a small function without a name, written right where it&#39;s used. Between the bars are its parameters; after them comes the value it returns. Here: &quot;given a name, the key is its lowercase version&quot;. Module 26 covers closures in depth; for sorting, this shape is all you need.</p>
+<h2>Custom orders with sort_by</h2>
+<p><code>sort_by</code> takes a closure that compares two elements and returns an <code>Ordering</code> (<code>Less</code>, <code>Equal</code> or <code>Greater</code>). <code>a.cmp(&amp;b)</code> produces one:</p>
+<pre><code class="language-rust">fn main() {
+    let mut results = vec![(&quot;bo&quot;, 72), (&quot;ana&quot;, 91), (&quot;dee&quot;, 72), (&quot;cy&quot;, 85)];
+
+    results.sort_by(|a, b| b.1.cmp(&amp;a.1).then(a.0.cmp(b.0)));
+    for (name, score) in &amp;results {
+        println!(&quot;{name}: {score}&quot;);
+    }
+
+    let mut lap_times: Vec&lt;f64&gt; = vec![61.2, 59.8, 60.5];
+    lap_times.sort_by(|a, b| a.total_cmp(b));
+    println!(&quot;{:?}&quot;, lap_times);
+}
+</code></pre>
+<pre><code class="language-text">ana: 91
+cy: 85
+bo: 72
+dee: 72
+[59.8, 60.5, 61.2]
+</code></pre>
+<ul>
+<li><code>b.1.cmp(&amp;a.1)</code> compares the scores <strong>backwards</strong> (b before a), which sorts from highest to lowest.</li>
+<li><code>.then(...)</code> breaks ties: if the scores are equal, compare the names normally. That&#39;s how leaderboards, reports and tests get a fully predictable order.</li>
+<li><code>total_cmp</code> is how you sort floats (see the next section).</li>
+</ul>
+<h2>Stable and unstable</h2>
+<p><code>sort</code>, <code>sort_by</code> and <code>sort_by_key</code> are <strong>stable</strong>: elements that compare equal keep their original order. <code>sort_unstable</code> (and <code>sort_unstable_by</code>, <code>sort_unstable_by_key</code>) may reorder equal elements but is a little faster and needs no extra memory. For plain numbers you can&#39;t tell equal values apart, so <code>sort_unstable</code> is a good default there.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><p><strong>Sorting floats with <code>sort()</code>:</strong></p>
+<pre><code class="language-rust-error">fn main() {
+    let mut temps: Vec&lt;f64&gt; = vec![21.5, 19.0, 23.25];
+    temps.sort();
+    println!(&quot;{:?}&quot;, temps);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: the trait bound `f64: Ord` is not satisfied
+</code></pre>
+<p><code>sort</code> needs a <strong>total order</strong> (<code>Ord</code>): every pair of values must compare as less, equal or greater. Floats have <code>NaN</code> (&quot;not a number&quot;), which isn&#39;t even equal to itself, so <code>f64</code> isn&#39;t <code>Ord</code>. Use <code>temps.sort_by(|a, b| a.total_cmp(b))</code>, which defines an order for every float, NaN included.</p>
+</li>
+<li><p><strong>Expecting a sorted copy.</strong> <code>sort</code> sorts in place and returns nothing: <code>let sorted = v.sort();</code> gives you <code>()</code>. To keep the original, copy it first (<code>let mut sorted = v.clone();</code> or, from a slice, <code>v.to_vec()</code>) and sort the copy.</p>
+</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn top_three(scores: &amp;[u32]) -&gt; Vec&lt;u32&gt;</code> that returns the three highest scores, highest first (fewer if there are fewer than three). You can&#39;t sort through a shared <code>&amp;[u32]</code> borrow, so start with <code>let mut sorted = scores.to_vec();</code>, which copies it into a new vector you own.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn sort_by_length(words: &amp;mut [String])</code> that sorts words from shortest to longest, with words of the same length in alphabetical order. Use <code>sort_by</code> with <code>.then(...)</code>, or use the fact that sorting is stable: sort alphabetically first, then <code>sort_by_key(|w| w.len())</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a program that reads race times in seconds (one per line, like <code>9.58</code>) and prints them fastest first, numbered, with two decimals:</p>
+<pre><code>1. 9.58
+2. 9.69
+3. 9.72
+</code></pre>
+<p>Remember that <code>f64</code> can&#39;t use <code>sort()</code>.</p>
+
+<p><a href="/RustArena/learn/vectors/insert-remove-swap-truncate-clear">Previous: Insert, remove, swap, truncate, clear</a> <a href="/RustArena/learn/vectors/dedup-retain-contains-and-binary-search">Next: dedup, retain, contains and binary_search</a></p></main></div>
+  </body>
+</html>

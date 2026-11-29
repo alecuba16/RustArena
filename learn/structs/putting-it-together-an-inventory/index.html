@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Putting it together: an inventory · Structs (Rust) | RustArena</title>
+    <meta name="description" content="Real programs are built from structs that contain other structs, and from lists of structs. Nothing new is needed: a field can have a struct type, and an…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/structs/putting-it-together-an-inventory/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Putting it together: an inventory · Structs (Rust) | RustArena" />
+    <meta property="og:description" content="Real programs are built from structs that contain other structs, and from lists of structs. Nothing new is needed: a field can have a struct type, and an…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/structs/putting-it-together-an-inventory/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Putting it together: an inventory","description":"Real programs are built from structs that contain other structs, and from lists of structs. Nothing new is needed: a field can have a struct type, and an…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/structs/putting-it-together-an-inventory/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Structs</nav>
+<p>Step 6 of 6</p>
+<h1>Putting it together: an inventory</h1>
+<p>Real programs are built from structs that contain other structs, and from lists of structs. Nothing new is needed: a field can have a struct type, and an array, a <code>Vec</code> or a slice can hold structs.</p>
+<pre><code class="language-rust">struct Location {
+    aisle: u32,
+    shelf: u32,
+}
+
+struct Item {
+    name: String,
+    quantity: u32,
+    location: Location,
+}
+
+fn print_low_stock(items: &amp;[Item], threshold: u32) {
+    for item in items {
+        if item.quantity &lt; threshold {
+            println!(&quot;restock {} (aisle {}, shelf {})&quot;, item.name, item.location.aisle, item.location.shelf);
+        }
+    }
+}
+
+fn total_units(items: &amp;[Item]) -&gt; u32 {
+    let mut total = 0;
+    for item in items {
+        total += item.quantity;
+    }
+    total
+}
+
+fn main() {
+    let items = [
+        Item { name: String::from(&quot;bolts&quot;), quantity: 120, location: Location { aisle: 1, shelf: 2 } },
+        Item { name: String::from(&quot;nuts&quot;), quantity: 8, location: Location { aisle: 1, shelf: 3 } },
+        Item { name: String::from(&quot;hinges&quot;), quantity: 3, location: Location { aisle: 4, shelf: 1 } },
+    ];
+    print_low_stock(&amp;items, 10);
+    println!(&quot;units in stock: {}&quot;, total_units(&amp;items));
+}
+</code></pre>
+<pre><code class="language-text">restock nuts (aisle 1, shelf 3)
+restock hinges (aisle 4, shelf 1)
+units in stock: 131
+</code></pre>
+<ul>
+<li><code>item.location.aisle</code> chains field access: the <code>location</code> field of <code>item</code>, then its <code>aisle</code>.</li>
+<li>The functions take a slice, <code>&amp;[Item]</code>, just like the <code>&amp;[i32]</code> slices from the last module. <code>for item in items</code> gives a reference to each item (<code>&amp;Item</code>), so nothing is moved or copied.</li>
+<li>Because they take a slice, the same functions work with an array (<code>&amp;items</code>) or a <code>Vec&lt;Item&gt;</code> (<code>&amp;inventory</code>), which coerces to a slice automatically.</li>
+</ul>
+<p>You can also grow a list of structs at run time with a <code>Vec</code>:</p>
+<pre><code class="language-rust">struct Score {
+    player: String,
+    points: u32,
+}
+
+fn main() {
+    let mut scores = Vec::new();
+    scores.push(Score { player: String::from(&quot;Ferris&quot;), points: 40 });
+    scores.push(Score { player: String::from(&quot;Corro&quot;), points: 55 });
+    for s in &amp;scores {
+        println!(&quot;{}: {}&quot;, s.player, s.points);
+    }
+    println!(&quot;{} players&quot;, scores.len());
+}
+</code></pre>
+<pre><code class="language-text">Ferris: 40
+Corro: 55
+2 players
+</code></pre>
+<h2>Designing structs at work</h2>
+<ul>
+<li><strong>One struct per concept</strong> in your domain: <code>Customer</code>, <code>Order</code>, <code>Item</code>, <code>Address</code>. If a group of fields always travels together (<code>aisle</code> and <code>shelf</code>), it probably wants its own struct.</li>
+<li><strong>Pick field types that rule out nonsense</strong>: <code>u32</code> for a quantity that can&#39;t be negative, <code>bool</code> for yes/no, integer cents for money (never <code>f64</code>: <code>0.1 + 0.2</code> isn&#39;t exactly <code>0.3</code>).</li>
+<li><strong>Derive Debug</strong> on nearly everything, so you can always <code>dbg!</code> or log a value.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn total_value(items: &amp;[Item]) -&gt; u32</code> that returns the value of the whole stock: for each item, <code>price_cents * quantity</code>, all added up. An empty slice is worth 0.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn count_low_stock(items: &amp;[Item], threshold: u32) -&gt; usize</code> that counts how many items have a <code>quantity</code> <strong>below</strong> <code>threshold</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a whole inventory program. Each line of input is an item: a name, a price in cents and a quantity, separated by spaces, like <code>tea 450 3</code>. The starter reads the lines and splits each one into words for you.</p>
+<p>For each line, build an <code>Item</code> and push it onto <code>items</code>. After reading everything, print one line per item with its stock value (<code>price_cents * quantity</code>), then the total:</p>
+<pre><code class="language-text">tea: 1350
+mug: 1200
+pen: 1500
+total: 4050
+</code></pre>
+
+<p><a href="/RustArena/learn/structs/tuple-structs-newtypes-and-unit-structs">Previous: Tuple structs, newtypes and unit structs</a> </p></main></div>
+  </body>
+</html>

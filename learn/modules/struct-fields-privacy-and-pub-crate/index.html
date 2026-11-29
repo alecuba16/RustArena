@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Struct fields, privacy and pub(crate) · Modules, Crates and Cargo (Rust) | RustArena</title>
+    <meta name="description" content="Privacy also applies to the fields of a struct. pub struct makes the type usable outside its module, but each field stays private unless it's marked pub…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/modules/struct-fields-privacy-and-pub-crate/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Struct fields, privacy and pub(crate) · Modules, Crates and Cargo (Rust) | RustArena" />
+    <meta property="og:description" content="Privacy also applies to the fields of a struct. pub struct makes the type usable outside its module, but each field stays private unless it's marked pub…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/modules/struct-fields-privacy-and-pub-crate/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Struct fields, privacy and pub(crate)","description":"Privacy also applies to the fields of a struct. pub struct makes the type usable outside its module, but each field stays private unless it's marked pub…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/modules/struct-fields-privacy-and-pub-crate/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Modules, Crates and Cargo</nav>
+<p>Step 4 of 7</p>
+<h1>Struct fields, privacy and pub(crate)</h1>
+<p>Privacy also applies to the fields of a struct. <code>pub struct</code> makes the <em>type</em> usable outside its module, but each field stays private unless it&#39;s marked <code>pub</code> too. That&#39;s how Rust protects <strong>invariants</strong>: rules that must always hold, like &quot;a balance never goes below zero&quot;. If only the module&#39;s own methods can touch the field, the rule is checked in exactly one place.</p>
+<pre><code class="language-rust">mod bank {
+    pub struct Account {
+        pub owner: String,
+        balance: u64,
+    }
+
+    impl Account {
+        pub fn new(owner: &amp;str) -&gt; Account {
+            Account { owner: owner.to_string(), balance: 0 }
+        }
+
+        pub fn deposit(&amp;mut self, amount: u64) {
+            self.balance += amount;
+        }
+
+        pub fn withdraw(&amp;mut self, amount: u64) -&gt; Result&lt;(), String&gt; {
+            if amount &gt; self.balance {
+                return Err(format!(&quot;insufficient funds: have {}, need {amount}&quot;, self.balance));
+            }
+            self.balance -= amount;
+            Ok(())
+        }
+
+        pub fn balance(&amp;self) -&gt; u64 {
+            self.balance
+        }
+    }
+}
+
+fn main() {
+    let mut acct = bank::Account::new(&quot;Ann&quot;);
+    acct.deposit(100);
+    println!(&quot;{:?}&quot;, acct.withdraw(30));
+    println!(&quot;{:?}&quot;, acct.withdraw(500));
+    println!(&quot;{} has {}&quot;, acct.owner, acct.balance());
+}
+</code></pre>
+<pre><code class="language-text">Ok(())
+Err(&quot;insufficient funds: have 70, need 500&quot;)
+Ann has 70
+</code></pre>
+<ul>
+<li>Outside <code>bank</code>, code can read and change <code>owner</code> (it&#39;s <code>pub</code>) but can&#39;t touch <code>balance</code>. The only ways to change the balance are <code>deposit</code> and <code>withdraw</code>, which keep it valid.</li>
+<li>The <strong>getter</strong> <code>balance()</code> gives read-only access. Naming it like the field (<code>balance</code>, not <code>get_balance</code>) is the Rust convention.</li>
+<li>Because a field is private, code outside the module can&#39;t build an <code>Account</code> with a struct literal. It has to go through <code>new</code>: the <strong>constructor</strong> pattern.</li>
+</ul>
+<h2>The errors you&#39;ll see</h2>
+<p>Reading a private field:</p>
+<pre><code class="language-rust-error">mod bank {
+    pub struct Account {
+        pub owner: String,
+        balance: u64,
+    }
+
+    impl Account {
+        pub fn new(owner: &amp;str) -&gt; Account {
+            Account { owner: owner.to_string(), balance: 0 }
+        }
+    }
+}
+
+fn main() {
+    let acct = bank::Account::new(&quot;Ann&quot;);
+    println!(&quot;{} has {}&quot;, acct.owner, acct.balance);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0616]: field `balance` of struct `Account` is private
+</code></pre>
+<p>Building the struct directly, skipping the constructor:</p>
+<pre><code class="language-rust-error">mod bank {
+    pub struct Account {
+        pub owner: String,
+        balance: u64,
+    }
+}
+
+fn main() {
+    let acct = bank::Account { owner: String::from(&quot;Ann&quot;), balance: 1_000_000 };
+    println!(&quot;{}&quot;, acct.owner);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0451]: field `balance` of struct `Account` is private
+</code></pre>
+<p>Nice try, Ann.</p>
+<h2>Enums are different</h2>
+<p>When an enum is <code>pub</code>, all its variants (and their data) are public too. An enum with hidden variants would be useless: you couldn&#39;t <code>match</code> on it.</p>
+<h2>Finer control: pub(crate) and pub(super)</h2>
+<table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Visible to</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pub</code></td>
+<td>everyone who can see the parent module; in a library, other crates too</td>
+</tr>
+<tr>
+<td><code>pub(crate)</code></td>
+<td>the whole crate, but never other crates</td>
+</tr>
+<tr>
+<td><code>pub(super)</code></td>
+<td>the parent module (and the parent&#39;s other children)</td>
+</tr>
+<tr>
+<td>nothing</td>
+<td>this module and the modules inside it</td>
+</tr>
+</tbody></table>
+<pre><code class="language-rust">mod app {
+    pub(crate) fn version() -&gt; &amp;&#39;static str {
+        &quot;1.4.0&quot;
+    }
+
+    pub mod ui {
+        pub(super) fn theme() -&gt; &amp;&#39;static str {
+            &quot;dark&quot;
+        }
+    }
+
+    pub fn banner() -&gt; String {
+        format!(&quot;v{} ({})&quot;, version(), ui::theme())
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, app::banner());
+    println!(&quot;{}&quot;, app::version());
+}
+</code></pre>
+<pre><code class="language-text">v1.4.0 (dark)
+1.4.0
+</code></pre>
+<p><code>main</code> may call <code>app::version()</code> (it&#39;s <code>pub(crate)</code>), but <code>app::ui::theme()</code> would fail with <code>error[E0603]: function `theme` is private</code>: only <code>app</code> can see it. In a program (a binary crate), <code>pub</code> and <code>pub(crate)</code> behave the same. The difference matters in <strong>libraries</strong>, where every <code>pub</code> item is part of your public API, a promise other crates rely on. <code>pub(crate)</code> lets modules share helpers without making that promise.</p>
+
+<h2>Your task</h2>
+<p>Finish the <code>inventory</code> module. <code>Item</code> has a public <code>name</code> and a private <code>qty</code>, so the quantity can never go negative. Implement:</p>
+<ul>
+<li><code>Item::new(name: &amp;str, qty: u32) -&gt; Item</code></li>
+<li><code>qty(&amp;self) -&gt; u32</code>, the getter</li>
+<li><code>add(&amp;mut self, amount: u32)</code></li>
+<li><code>remove(&amp;mut self, amount: u32) -&gt; Result&lt;(), String&gt;</code>: if there aren&#39;t enough, return <code>Err(format!(&quot;only {} left&quot;, qty))</code> and change nothing.</li>
+</ul>
+<p>The tests use the item through <code>inventory::Item</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>A thermostat must always target a temperature between <code>10.0</code> and <code>30.0</code>. Finish the module so that invariant can&#39;t be broken: <code>new</code> and <code>set</code> <strong>clamp</strong> the value into that range (<code>t.clamp(10.0, 30.0)</code> does exactly that), and <code>target()</code> is the getter. The field stays private.</p>
+
+<h3>Challenge 3</h3>
+<p><code>main</code> doesn&#39;t compile: it reaches into <code>Queue</code>&#39;s private fields. Rewrite <strong>only <code>main</code></strong> so it uses the public methods <code>Queue::new</code>, <code>open</code>, <code>count</code> and <code>list</code> (don&#39;t change the module, and don&#39;t make fields public). The program should print:</p>
+<pre><code>opened #1
+opened #2
+2 tickets
+#1 Login fails
+#2 Slow search
+</code></pre>
+
+<p><a href="/RustArena/learn/modules/use-shortcuts-for-long-paths">Previous: use: shortcuts for long paths</a> <a href="/RustArena/learn/modules/re-exports-with-pub-use">Next: Re-exports with pub use</a></p></main></div>
+  </body>
+</html>

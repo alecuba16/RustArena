@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Topological sort: ordering tasks with dependencies · Graphs and Trees (Rust) | RustArena</title>
+    <meta name="description" content="A build system must compile a library before the code that uses it; a course plan must schedule prerequisites first; a deploy pipeline runs tests before…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/graphs/topological-sort-ordering-tasks-with-dependencies/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Topological sort: ordering tasks with dependencies · Graphs and Trees (Rust) | RustArena" />
+    <meta property="og:description" content="A build system must compile a library before the code that uses it; a course plan must schedule prerequisites first; a deploy pipeline runs tests before…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/graphs/topological-sort-ordering-tasks-with-dependencies/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Topological sort: ordering tasks with dependencies","description":"A build system must compile a library before the code that uses it; a course plan must schedule prerequisites first; a deploy pipeline runs tests before…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/graphs/topological-sort-ordering-tasks-with-dependencies/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Graphs and Trees</nav>
+<p>Step 4 of 7</p>
+<h1>Topological sort: ordering tasks with dependencies</h1>
+<p>A build system must compile a library before the code that uses it; a course plan must schedule prerequisites first; a deploy pipeline runs tests before packaging. Draw each task as a node and each &quot;must happen before&quot; rule as a directed edge, and you get a <strong>DAG</strong>: a <strong>directed acyclic graph</strong> (no cycles, since a task can&#39;t depend on itself, even indirectly).</p>
+<p>A <strong>topological order</strong> lists the nodes so that every edge <code>u -&gt; v</code> has <code>u</code> before <code>v</code>. <strong>Kahn&#39;s algorithm</strong> finds one:</p>
+<ol>
+<li>Count each node&#39;s <strong>in-degree</strong>: how many tasks must happen before it.</li>
+<li>Every node with in-degree 0 is ready. Put those in a queue.</li>
+<li>Take a ready node, append it to the order, and for each node that depended on it, lower its in-degree by one. Anything that reaches 0 becomes ready.</li>
+<li>When nothing is ready any more: if the order holds every node, you&#39;re done. If it doesn&#39;t, the remaining nodes are stuck in (or behind) a <strong>cycle</strong>.</li>
+</ol>
+<pre><code class="language-rust">use std::collections::VecDeque;
+
+fn main() {
+    let tasks = [&quot;fetch&quot;, &quot;compile&quot;, &quot;test&quot;, &quot;lint&quot;, &quot;package&quot;];
+    // (before, after): fetch must happen before compile, ...
+    let deps = [(0, 1), (1, 2), (0, 3), (2, 4), (3, 4)];
+    let n = tasks.len();
+    let mut next: Vec&lt;Vec&lt;usize&gt;&gt; = vec![Vec::new(); n];
+    let mut indegree = vec![0; n];
+    for &amp;(before, after) in &amp;deps {
+        next[before].push(after);
+        indegree[after] += 1;
+    }
+    let mut ready: VecDeque&lt;usize&gt; = (0..n).filter(|&amp;t| indegree[t] == 0).collect();
+    let mut order = Vec::new();
+    while let Some(t) = ready.pop_front() {
+        order.push(tasks[t]);
+        for &amp;u in &amp;next[t] {
+            indegree[u] -= 1;
+            if indegree[u] == 0 {
+                ready.push_back(u);
+            }
+        }
+    }
+    if order.len() == n {
+        println!(&quot;{}&quot;, order.join(&quot; -&gt; &quot;));
+    } else {
+        println!(&quot;cycle!&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-text">fetch -&gt; compile -&gt; lint -&gt; test -&gt; package
+</code></pre>
+<p>Every node and edge is handled once: O(V + E).</p>
+<h2>Which ready task first?</h2>
+<p>Often several tasks are ready at once (<code>compile</code> and <code>lint</code> above), and any choice gives a valid order. If you need <strong>one specific, repeatable</strong> order (for reproducible builds, or so tests can check the output), always take the smallest ready task: keep the ready set in a <code>BinaryHeap&lt;Reverse&lt;usize&gt;&gt;</code> (a min-heap) or a <code>BTreeSet</code>. That costs O(log V) per task.</p>
+<p>A topological order can also be built with DFS: a node is finished after all its descendants, so the reverse of the finishing order is a topological order. Kahn&#39;s version is easier to make deterministic and detects cycles for free.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Edge direction.</strong> &quot;A depends on B&quot; means B must come first: the edge is <code>B -&gt; A</code>. Getting it backwards produces the exact reverse order.</li>
+<li><strong>Ignoring cycles.</strong> If you don&#39;t check <code>order.len() == n</code>, the tasks in a cycle silently vanish from the plan.</li>
+<li><strong>Iterating a HashMap of task names.</strong> The order of the ready tasks then changes from run to run. Use a BTreeMap/BTreeSet or sort.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn build_order(n: usize, deps: &amp;[(usize, usize)]) -&gt; Option&lt;Vec&lt;usize&gt;&gt;</code> for tasks <code>0..n</code>, where each <code>(a, b)</code> means task <code>a</code> must run before task <code>b</code>. Return the order (always taking the <strong>smallest-numbered</strong> ready task next), or <code>None</code> if there&#39;s a cycle. The tests include a chain of 200,000 tasks, so rescanning all tasks for a ready one each time is too slow.</p>
+
+<h3>Challenge 2</h3>
+<p>The CI system reads its pipeline from standard input. Each line is a job, a colon, and the jobs it depends on: <code>test: build lint</code> means <code>test</code> runs after <code>build</code> and <code>lint</code>. A job may have no dependencies (<code>fetch:</code>), and a job that only appears as a dependency is a job too. Skip blank lines.</p>
+<p>Print the run order, one job per line numbered from 1 (<code>1. fetch</code>), always running the <strong>alphabetically first</strong> ready job next. If some jobs can never run because of a dependency cycle, print only <code>cycle: </code> followed by those jobs in alphabetical order, separated by <code>, </code>, and exit with code 1 (<code>std::process::exit(1)</code>).</p>
+<p>Work with names directly: a <code>BTreeMap&lt;String, usize&gt;</code> of in-degrees, a <code>BTreeMap&lt;String, Vec&lt;String&gt;&gt;</code> of who waits for each job, and a <code>BTreeSet&lt;String&gt;</code> of ready jobs (<code>pop_first</code> gives the alphabetically first).</p>
+
+<h3>Challenge 3</h3>
+<p>A university wants to know the <strong>minimum number of semesters</strong> to finish <code>n</code> courses (<code>0..n</code>) when each <code>(a, b)</code> means course <code>a</code> must be passed in an earlier semester than course <code>b</code>, and students can take any number of courses per semester. Write <code>fn min_semesters(n: usize, prereqs: &amp;[(usize, usize)]) -&gt; Option&lt;usize&gt;</code> (<code>None</code> if a cycle makes it impossible; 0 for no courses).</p>
+<p>Run Kahn&#39;s algorithm in <strong>layers</strong>: all courses ready now form one semester; taking them makes the next layer ready. Count the layers. The tests include a chain of 100,000 courses.</p>
+
+<p><a href="/RustArena/learn/graphs/depth-first-search-recursion-and-an-explicit-stack">Previous: Depth-first search: recursion and an explicit stack</a> <a href="/RustArena/learn/graphs/dijkstras-shortest-paths-with-binaryheap">Next: Dijkstra's shortest paths with BinaryHeap</a></p></main></div>
+  </body>
+</html>

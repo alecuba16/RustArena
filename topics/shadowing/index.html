@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Shadowing in Rust: reusing a variable name with let | RustArena</title>
+    <meta name="description" content="What shadowing is in Rust, how let x = x + 1 differs from mut, changing a value's type under the same name, and shadowing in inner blocks." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/topics/shadowing/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Shadowing in Rust: reusing a variable name with let | RustArena" />
+    <meta property="og:description" content="What shadowing is in Rust, how let x = x + 1 differs from mut, changing a value's type under the same name, and shadowing in inner blocks." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/topics/shadowing/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Shadowing in Rust: reusing a variable name with let","description":"What shadowing is in Rust, how let x = x + 1 differs from mut, changing a value's type under the same name, and shadowing in inner blocks.","proficiencyLevel":"Beginner","programmingLanguage":"Rust","inLanguage":"en","isAccessibleForFree":true,"url":"https://alecuba16.github.io/RustArena/topics/shadowing/","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"}}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/topics">Topics</a> › Rust</nav>
+<h1>Shadowing in Rust: reusing a variable name with let</h1>
+<p>What shadowing is in Rust, how let x = x + 1 differs from mut, changing a value's type under the same name, and shadowing in inner blocks.</p>
+<p><strong>Shadowing</strong> means declaring a new variable with the same name as an existing one. The new variable hides (shadows) the old one from that point on:</p>
+<pre><code class="language-rust">fn main() {
+    let level = 1;
+    let level = level + 1;
+    let level = level * 10;
+    println!(&quot;level {level}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">level 20
+</code></pre>
+<p>Each <code>let</code> creates a brand new variable. Nothing is modified, so <code>level</code> doesn&#39;t need <code>mut</code>.</p>
+<h2>Shadowing vs mut</h2>
+<p>Two differences matter:</p>
+<ol>
+<li><strong>The type can change.</strong> A shadowing <code>let</code> can give the name a value of a different type. This is the idiomatic way to convert input: read a <code>String</code>, then shadow it with the parsed number. You don&#39;t need two names like <code>age_str</code> and <code>age</code>.</li>
+<li><strong>The result is still immutable.</strong> After <code>let total = total + tax;</code> the new <code>total</code> can&#39;t be changed by accident later.</li>
+</ol>
+<p>With <code>mut</code>, the type is fixed forever, so this fails:</p>
+<pre><code class="language-rust-error">fn main() {
+    let mut spaces = &quot;   &quot;;
+    spaces = spaces.len();
+    println!(&quot;{spaces}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+ --&gt; src/main.rs:3:14
+  |
+2 |     let mut spaces = &quot;   &quot;;
+  |                      ----- expected due to this value
+3 |     spaces = spaces.len();
+  |              ^^^^^^^^^^^^ expected `&amp;str`, found `usize`
+</code></pre>
+<p>Writing <code>let spaces = spaces.len();</code> instead compiles: it&#39;s a new variable of type <code>usize</code>.</p>
+<h2>Shadowing in an inner block</h2>
+<p>A shadow only lasts until the end of the block (<code>{ ... }</code>) it was declared in. When the block ends, the outer variable is visible again, unchanged:</p>
+<pre><code class="language-rust">fn main() {
+    let temp = 20;
+    {
+        let temp = temp + 15;
+        println!(&quot;inside: {temp}&quot;);
+    }
+    println!(&quot;outside: {temp}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">inside: 35
+outside: 20
+</code></pre>
+<p>This surprises people who expected the inner <code>let</code> to change the outer value. If that&#39;s what you want, use <code>let mut temp</code> outside and assign with <code>temp = temp + 15;</code> (no <code>let</code>) inside.</p>
+<h2>When to use it at work</h2>
+<p>Shadowing is idiomatic for <strong>transforming the same value step by step</strong>: trimming then parsing input, unwrapping an <code>Option</code> into a plain value (<code>let config = config.unwrap_or_default();</code>), or turning a <code>Vec</code> into a sorted version. It keeps one good name for one concept.</p>
+<p>Avoid shadowing a name with something <strong>unrelated</strong> (<code>let count = &quot;hello&quot;;</code> far from the first <code>count</code>), because readers have to work out which one is live. Clippy has opt-in lints (<code>shadow_unrelated</code>, <code>shadow_reuse</code>) for teams that want to restrict it, but the default style accepts shadowing.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Writing <code>let</code> inside a loop to update a total.</strong> <code>let total = total + x;</code> inside a <code>for</code> body shadows only for that one pass; after the loop, the outer <code>total</code> is unchanged. Use <code>let mut total</code> outside and <code>total += x;</code> inside.</li>
+<li><strong>Forgetting <code>let</code>.</strong> <code>level = level + 1;</code> without <code>let</code> is an assignment, which needs <code>mut</code> (error E0384).</li>
+</ul>
+
+<h2>Example</h2>
+<pre><code>fn main() {
+    let input = &quot;  42  &quot;;
+    let input = input.trim();
+    let input: u32 = input.parse().expect(&quot;not a number&quot;);
+    println!(&quot;parsed {input}, doubled {}&quot;, input * 2);
+
+    let mut total = 0;
+    for price in [5, 10, 20] {
+        let price = price * 2; // a new `price` for this pass only
+        total += price;
+    }
+    println!(&quot;total {total}&quot;);
+
+    let name = &quot;ferris&quot;;
+    {
+        let name = name.to_uppercase();
+        println!(&quot;shouting: {name}&quot;);
+    }
+    println!(&quot;back to: {name}&quot;);
+}
+</code></pre>
+<p>Output:</p>
+<pre><code>parsed 42, doubled 84
+total 70
+shouting: FERRIS
+back to: ferris
+</code></pre>
+<h2>Practice it</h2><ul><li><a href="/RustArena/learn/variables/storing-values-with-let">Lesson: Variables and Mutability</a></li></ul></main></div>
+  </body>
+</html>

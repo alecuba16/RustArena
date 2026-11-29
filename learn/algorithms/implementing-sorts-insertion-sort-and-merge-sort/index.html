@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Implementing sorts: insertion sort and merge sort · Searching, Sorting and Classic Techniques (Rust) | RustArena</title>
+    <meta name="description" content="You'll almost never write a sort at work, since sort and sortunstable are excellent. You'll write one in interviews, though, and the ideas behind these…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/algorithms/implementing-sorts-insertion-sort-and-merge-sort/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Implementing sorts: insertion sort and merge sort · Searching, Sorting and Classic Techniques (Rust) | RustArena" />
+    <meta property="og:description" content="You'll almost never write a sort at work, since sort and sortunstable are excellent. You'll write one in interviews, though, and the ideas behind these…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/algorithms/implementing-sorts-insertion-sort-and-merge-sort/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Implementing sorts: insertion sort and merge sort","description":"You'll almost never write a sort at work, since sort and sortunstable are excellent. You'll write one in interviews, though, and the ideas behind these…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/algorithms/implementing-sorts-insertion-sort-and-merge-sort/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Searching, Sorting and Classic Techniques</nav>
+<p>Step 4 of 7</p>
+<h1>Implementing sorts: insertion sort and merge sort</h1>
+<p>You&#39;ll almost never write a sort at work, since <code>sort</code> and <code>sort_unstable</code> are excellent. You&#39;ll write one in interviews, though, and the ideas behind these two show up everywhere: growing a sorted region, and <strong>divide and conquer</strong>.</p>
+<h2>Insertion sort</h2>
+<p>Keep the front of the slice sorted. Take the next item and swap it left until the item before it is not bigger. Like sorting a hand of cards.</p>
+<pre><code class="language-rust">fn insertion_sort(v: &amp;mut [i32]) {
+    for i in 1..v.len() {
+        let mut j = i;
+        while j &gt; 0 &amp;&amp; v[j - 1] &gt; v[j] {
+            v.swap(j - 1, j);
+            j -= 1;
+        }
+        println!(&quot;after pass {i}: {v:?}&quot;);
+    }
+}
+
+fn main() {
+    let mut v = [5, 2, 4, 6, 1, 3];
+    insertion_sort(&amp;mut v);
+}
+</code></pre>
+<pre><code class="language-text">after pass 1: [2, 5, 4, 6, 1, 3]
+after pass 2: [2, 4, 5, 6, 1, 3]
+after pass 3: [2, 4, 5, 6, 1, 3]
+after pass 4: [1, 2, 4, 5, 6, 3]
+after pass 5: [1, 2, 3, 4, 5, 6]
+</code></pre>
+<p>Worst case O(n²) (reverse-sorted input: every item travels all the way left), but only O(n) on data that&#39;s already nearly sorted, and very fast for tiny slices. It&#39;s <strong>stable</strong> (equal items never swap past each other) and <strong>in place</strong> (no extra memory). The standard library&#39;s sorts switch to insertion sort for small pieces.</p>
+<h2>Merge sort</h2>
+<p><strong>Divide and conquer</strong>: split the problem in half, solve each half (recursively), combine the results.</p>
+<ol>
+<li>A slice of 0 or 1 items is already sorted (the <strong>base case</strong>).</li>
+<li>Otherwise split it in the middle with <code>split_at</code>, merge sort each half.</li>
+<li><strong>Merge</strong> the two sorted halves: repeatedly take the smaller front item.</li>
+</ol>
+<p>The merge is the heart of it, and it&#39;s useful on its own. Here it combines two log files that are each sorted by timestamp:</p>
+<pre><code class="language-rust">fn merge(a: &amp;[u32], b: &amp;[u32]) -&gt; Vec&lt;u32&gt; {
+    let mut out = Vec::with_capacity(a.len() + b.len());
+    let (mut i, mut j) = (0, 0);
+    while i &lt; a.len() &amp;&amp; j &lt; b.len() {
+        if a[i] &lt;= b[j] {
+            out.push(a[i]);
+            i += 1;
+        } else {
+            out.push(b[j]);
+            j += 1;
+        }
+    }
+    out.extend_from_slice(&amp;a[i..]); // whatever is left over
+    out.extend_from_slice(&amp;b[j..]);
+    out
+}
+
+fn main() {
+    let web = [3, 8, 15, 21];
+    let db = [1, 8, 9, 30, 31];
+    println!(&quot;{:?}&quot;, merge(&amp;web, &amp;db));
+}
+</code></pre>
+<pre><code class="language-text">[1, 3, 8, 8, 9, 15, 21, 30, 31]
+</code></pre>
+<p>Why O(n log n)? Halving n items until pieces have size 1 takes log₂ n levels, and each level merges all n items once. Merge sort is stable and always O(n log n), but needs O(n) extra memory for the merged output.</p>
+<p><strong>Quicksort</strong> is the other famous one: pick a <strong>pivot</strong>, move smaller items left of it and bigger ones right, then sort both sides. It works in place and is very fast on average, but O(n²) if the pivots are chosen badly. Rust&#39;s <code>sort_unstable</code> is a modern quicksort variant that guards against the bad cases.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>A missing or unreachable base case.</strong> If a 1-item slice still gets split, <code>split_at(0)</code> gives an empty half and the same 1-item half again, forever, until the program aborts with <code>thread &#39;main&#39; (4242) has overflowed its stack</code>.</li>
+<li><strong>Forgetting the leftovers</strong> after the merge loop: one of the two slices still has items.</li>
+<li><strong><code>&lt;</code> instead of <code>&lt;=</code></strong> in the merge. Taking from the right half on ties still sorts, but it&#39;s no longer stable.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn merge_sort(v: &amp;[i32]) -&gt; Vec&lt;i32&gt;</code> that returns a sorted copy, using recursion, <code>split_at</code> and a <code>merge</code> function you write (adapt the one above to <code>i32</code>). No <code>sort</code> methods. The tests sort 200,000 numbers, which insertion sort would take minutes for.</p>
+
+<h3>Challenge 2</h3>
+<p>Make insertion sort <strong>generic</strong>: <code>fn insertion_sort&lt;T: PartialOrd&gt;(v: &amp;mut [T])</code> sorts any slice whose items can be compared, in place, using <code>swap</code>. It should work on numbers, floats and strings alike. No <code>sort</code> methods.</p>
+
+<h3>Challenge 3</h3>
+<p>A music app compares your ranking of songs with a friend&#39;s by counting <strong>inversions</strong>: pairs <code>i &lt; j</code> where <code>v[i] &gt; v[j]</code>. A sorted list has 0; a reversed list of n items has n(n-1)/2.</p>
+<p>Write <code>fn count_inversions(v: &amp;[i32]) -&gt; u64</code>. Checking every pair is O(n²), and the tests use 100,000 numbers. Modify merge sort: while merging, every time you take an item from the <strong>right</strong> half, it&#39;s smaller than everything still waiting in the left half, so it forms one inversion with each of them (<code>left.len() - i</code> inversions at once). Have a recursive helper return both the sorted Vec and the count.</p>
+
+<p><a href="/RustArena/learn/algorithms/sorting-and-custom-orderings">Previous: Sorting and custom orderings</a> <a href="/RustArena/learn/algorithms/two-pointers">Next: Two pointers</a></p></main></div>
+  </body>
+</html>

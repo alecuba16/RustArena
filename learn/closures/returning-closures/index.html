@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Returning closures · Closures (Rust) | RustArena</title>
+    <meta name="description" content="A function can also build a closure and return it: a little factory that makes customized behavior. A closure's type has no name, so you describe the…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/closures/returning-closures/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Returning closures · Closures (Rust) | RustArena" />
+    <meta property="og:description" content="A function can also build a closure and return it: a little factory that makes customized behavior. A closure's type has no name, so you describe the…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/closures/returning-closures/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Returning closures","description":"A function can also build a closure and return it: a little factory that makes customized behavior. A closure's type has no name, so you describe the…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/closures/returning-closures/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Closures</nav>
+<p>Step 5 of 6</p>
+<h1>Returning closures</h1>
+<p>A function can also <strong>build</strong> a closure and return it: a little factory that makes customized behavior. A closure&#39;s type has no name, so you describe the return type by its trait, with <code>impl</code>:</p>
+<pre><code class="language-rust">fn make_adder(n: i32) -&gt; impl Fn(i32) -&gt; i32 {
+    move |x| x + n
+}
+
+fn make_greeter(greeting: &amp;str) -&gt; impl Fn(&amp;str) -&gt; String {
+    let greeting = greeting.to_string();
+    move |name| format!(&quot;{greeting}, {name}!&quot;)
+}
+
+fn main() {
+    let add_five = make_adder(5);
+    let add_ten = make_adder(10);
+    println!(&quot;{} {}&quot;, add_five(1), add_ten(1));
+
+    let hello = make_greeter(&quot;Hello&quot;);
+    println!(&quot;{}&quot;, hello(&quot;Ferris&quot;));
+}
+</code></pre>
+<pre><code class="language-text">6 11
+Hello, Ferris!
+</code></pre>
+<ul>
+<li><code>impl Fn(i32) -&gt; i32</code> in the return position means &quot;some type that implements <code>Fn(i32) -&gt; i32</code>; callers don&#39;t need to know which&quot;. It&#39;s the <code>impl Trait</code> you met in the traits module.</li>
+<li><code>move</code> is required: <code>n</code> is a parameter of <code>make_adder</code>, so it&#39;s gone when the function returns. The closure needs its own copy.</li>
+<li>Each call of <code>make_adder</code> creates a separate closure with its own <code>n</code>: <code>add_five</code> and <code>add_ten</code> don&#39;t share anything.</li>
+<li><code>make_greeter</code> turns the borrowed <code>&amp;str</code> into an owned <code>String</code> first, so the returned closure doesn&#39;t borrow anything from the caller. (A closure that kept the <code>&amp;str</code> would only be usable while the caller&#39;s string lives; owning the data makes it independent.)</li>
+</ul>
+<h2>Without move</h2>
+<pre><code class="language-rust-error">fn make_adder(n: i32) -&gt; impl Fn(i32) -&gt; i32 {
+    |x| x + n
+}
+
+fn main() {
+    println!(&quot;{}&quot;, make_adder(2)(3));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0373]: closure may outlive the current function, but it borrows `n`, which is owned by the current function
+</code></pre>
+<p>The closure would hold a reference to <code>n</code>, which dies when <code>make_adder</code> returns. The compiler suggests the fix itself: <code>help: to force the closure to take ownership of `n` (and any other referenced variables), use the `move` keyword</code>.</p>
+<h2>Different closures: Box<dyn Fn></h2>
+<p><code>impl Fn</code> stands for <strong>one</strong> concrete type. Two closures always have two different types, even when they look the same, so you can&#39;t return one closure from the <code>if</code> branch and another from the <code>else</code> branch:</p>
+<pre><code class="language-rust-error">fn make_greeter(formal: bool, name: String) -&gt; impl Fn() -&gt; String {
+    if formal {
+        move || format!(&quot;Good day, {name}.&quot;)
+    } else {
+        move || format!(&quot;Hey {name}!&quot;)
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, make_greeter(true, String::from(&quot;Ann&quot;))());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: `if` and `else` have incompatible types
+</code></pre>
+<p>(The full message adds: <code>no two closures, even if identical, have the same type</code>. Closures that capture <em>nothing</em> are the exception: they can turn into plain function pointers, <code>fn(i32) -&gt; i32</code>, so two of them in an <code>if</code> can work.) The fix is a trait object, from the trait objects module: put each closure in a <code>Box</code> and return <code>Box&lt;dyn Fn() -&gt; String&gt;</code>. Now every branch has the same type. The same trick lets you keep different closures in one <code>Vec</code>:</p>
+<pre><code class="language-rust">fn make_rule(name: &amp;str) -&gt; Box&lt;dyn Fn(f64) -&gt; f64&gt; {
+    match name {
+        &quot;double&quot; =&gt; Box::new(|x| x * 2.0),
+        &quot;half&quot; =&gt; Box::new(|x| x / 2.0),
+        _ =&gt; Box::new(|x| x),
+    }
+}
+
+fn main() {
+    let shipping = 4.5;
+    let pipeline: Vec&lt;Box&lt;dyn Fn(f64) -&gt; f64&gt;&gt; = vec![
+        make_rule(&quot;double&quot;),
+        Box::new(move |x| x + shipping),
+        make_rule(&quot;unknown&quot;),
+    ];
+
+    let mut price = 10.0;
+    for step in &amp;pipeline {
+        price = step(price);
+    }
+    println!(&quot;final price: {price:.2}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">final price: 24.50
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Return type</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>impl Fn(...)</code></td>
+<td>you always return the same closure (the usual case). No allocation, static dispatch: as fast as a normal function.</td>
+</tr>
+<tr>
+<td><code>Box&lt;dyn Fn(...)&gt;</code></td>
+<td>you choose between different closures at run time, or store different closures together. Costs an allocation and a dynamic call.</td>
+</tr>
+</tbody></table>
+
+<h2>Your task</h2>
+<p>Write <code>fn make_multiplier(factor: i32) -&gt; impl Fn(i32) -&gt; i32</code> that returns a closure multiplying its argument by <code>factor</code>. For example, <code>make_multiplier(3)(7)</code> is <code>21</code>. (The starter returns a closure that ignores <code>factor</code>, so it compiles but gives wrong answers.)</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn make_counter() -&gt; impl FnMut() -&gt; u32</code>. Each call of the returned closure gives the next number: <code>1</code>, then <code>2</code>, then <code>3</code>, and so on. Two counters made by two calls of <code>make_counter</code> count separately.</p>
+
+<h3>Challenge 3</h3>
+<p>A shop applies discount codes. Write <code>fn make_discount(code: &amp;str) -&gt; Box&lt;dyn Fn(f64) -&gt; f64&gt;</code> that returns the pricing rule for a code:</p>
+<ul>
+<li><code>&quot;HALF&quot;</code>: half price</li>
+<li><code>&quot;TENOFF&quot;</code>: 10.0 off, but never below <code>0.0</code></li>
+<li>any other code: the price unchanged</li>
+</ul>
+<p>Each branch returns a different closure, so you need the <code>Box&lt;dyn Fn&gt;</code> return type.</p>
+
+<p><a href="/RustArena/learn/closures/fn-fnmut-and-fnonce">Previous: Fn, FnMut and FnOnce</a> <a href="/RustArena/learn/closures/closures-at-work-sorting-filtering-defaults">Next: Closures at work: sorting, filtering, defaults</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Union-find (disjoint sets) · Graphs and Trees (Rust) | RustArena</title>
+    <meta name="description" content="Some questions come up while edges are still arriving one at a time: &quot;after these cables were plugged in, are servers 3 and 8 connected?&quot;, &quot;does this new…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/graphs/union-find-disjoint-sets/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Union-find (disjoint sets) · Graphs and Trees (Rust) | RustArena" />
+    <meta property="og:description" content="Some questions come up while edges are still arriving one at a time: &quot;after these cables were plugged in, are servers 3 and 8 connected?&quot;, &quot;does this new…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/graphs/union-find-disjoint-sets/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Union-find (disjoint sets)","description":"Some questions come up while edges are still arriving one at a time: \"after these cables were plugged in, are servers 3 and 8 connected?\", \"does this new…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/graphs/union-find-disjoint-sets/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Graphs and Trees</nav>
+<p>Step 7 of 7</p>
+<h1>Union-find (disjoint sets)</h1>
+<p>Some questions come up while edges are still arriving one at a time: &quot;after these cables were plugged in, are servers 3 and 8 connected?&quot;, &quot;does this new road create a loop?&quot;, &quot;how many separate friend groups are there now?&quot;. Running a fresh BFS after every edge would be O(V + E) each time. <strong>Union-find</strong> (also called <strong>disjoint set union</strong>) answers them in nearly O(1) per operation.</p>
+<p>Every element points to a <strong>parent</strong> in its group; the element that points to itself is the group&#39;s <strong>root</strong>, its representative. Two operations:</p>
+<ul>
+<li><code>find(x)</code>: follow parents up to the root. Two elements are in the same group exactly when they have the same root.</li>
+<li><code>union(a, b)</code>: find both roots; if they differ, make one root point to the other. The groups merge.</li>
+</ul>
+<pre><code class="language-rust">struct Groups {
+    parent: Vec&lt;usize&gt;,
+}
+
+impl Groups {
+    fn new(n: usize) -&gt; Self {
+        Groups { parent: (0..n).collect() } // everyone starts alone
+    }
+
+    fn find(&amp;self, mut x: usize) -&gt; usize {
+        while self.parent[x] != x {
+            x = self.parent[x];
+        }
+        x
+    }
+
+    fn union(&amp;mut self, a: usize, b: usize) -&gt; bool {
+        let (ra, rb) = (self.find(a), self.find(b));
+        if ra == rb {
+            return false; // already in the same group
+        }
+        self.parent[ra] = rb;
+        true
+    }
+}
+
+fn main() {
+    // ana = 0, ben = 1, cy = 2, dee = 3, eve = 4
+    let mut g = Groups::new(5);
+    g.union(0, 1); // ana and ben become friends
+    g.union(3, 4);
+    g.union(1, 2);
+    println!(&quot;ana and cy: {}&quot;, g.find(0) == g.find(2));
+    println!(&quot;ana and eve: {}&quot;, g.find(0) == g.find(4));
+    println!(&quot;ben-cy again merged something: {}&quot;, g.union(1, 2));
+}
+</code></pre>
+<pre><code class="language-text">ana and cy: true
+ana and eve: false
+ben-cy again merged something: false
+</code></pre>
+<h2>Two tricks that make it fast</h2>
+<p>This simple version can build long chains of parents (each union hangs one root under another), and then <code>find</code> is O(n). Two small changes fix that:</p>
+<ul>
+<li><strong>Union by size</strong>: keep a <code>size</code> for each root and always hang the <strong>smaller</strong> group under the bigger one. Trees then stay at most log₂ n deep.</li>
+<li><strong>Path compression</strong>: after <code>find(x)</code> has found the root, go up the path a second time and point every node on it <strong>directly</strong> at the root. The next <code>find</code> on any of them is one step. Because it changes <code>parent</code>, <code>find</code> now takes <code>&amp;mut self</code>.</li>
+</ul>
+<p>With both, a sequence of operations costs O(α(n)) each on average, where α is the inverse Ackermann function: at most 4 for any input that fits in the universe. In practice, constant.</p>
+<p>Union-find shows up in <strong>Kruskal&#39;s algorithm</strong> for minimum spanning trees (connect everything as cheaply as possible), detecting a cycle as edges arrive, merging duplicate customer accounts that share an email or phone number, and grouping pixels in image processing.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Linking the elements instead of their roots.</strong> <code>parent[a] = b</code> only moves <code>a</code>, and breaks the group <code>a</code> was in. Always link <code>find(a)</code> and <code>find(b)</code>.</li>
+<li><strong>Forgetting to check <code>ra == rb</code>.</strong> Linking a root to itself is harmless, but then your &quot;groups&quot; counter and your &quot;this edge made a cycle&quot; logic are wrong.</li>
+<li><strong>Keeping sizes for non-roots.</strong> Only a root&#39;s <code>size</code> entry is meaningful; update the new root&#39;s size when merging.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write a <code>UnionFind</code> with union by size and path compression:</p>
+<ul>
+<li><code>fn new(n: usize) -&gt; Self</code>: elements <code>0..n</code>, each alone</li>
+<li><code>fn find(&amp;mut self, x: usize) -&gt; usize</code>: the root, compressing the path</li>
+<li><code>fn union(&amp;mut self, a: usize, b: usize) -&gt; bool</code>: merge; <code>false</code> if they were already together</li>
+<li><code>fn group_count(&amp;self) -&gt; usize</code>: how many separate groups there are</li>
+<li><code>fn group_size(&amp;mut self, x: usize) -&gt; usize</code>: the size of <code>x</code>&#39;s group</li>
+</ul>
+<p>The tests merge 200,000 elements in a pattern that builds a 200,000-long chain without the two tricks.</p>
+
+<h3>Challenge 2</h3>
+<p>A network engineer plugs in cables one by one between <code>n</code> offices (<code>0..n</code>). The design was supposed to be a tree (no loops), but someone added an extra cable. Write <code>fn first_redundant(n: usize, cables: &amp;[(usize, usize)]) -&gt; Option&lt;(usize, usize)&gt;</code> that returns the <strong>first</strong> cable (in the given order) that connects two offices that were already connected through earlier cables, or <code>None</code> if no cable is redundant.</p>
+<p>Write a small union-find inside (a <code>parent</code> Vec and a <code>find</code> function are enough here, though union by size and path compression don&#39;t hurt): for each cable, if both ends already have the same root, that&#39;s the one.</p>
+
+<h3>Challenge 3</h3>
+<p><strong>Kruskal&#39;s algorithm.</strong> The company has <code>n</code> offices and a list of possible cable routes <code>(a, b, cost)</code>. Find the cheapest set of cables that connects <strong>all</strong> offices (a <strong>minimum spanning tree</strong>). Write <code>fn min_cable_cost(n: usize, options: &amp;[(usize, usize, u64)]) -&gt; Option&lt;u64&gt;</code>: the total cost, or <code>None</code> if the offices can&#39;t all be connected. With one office (or none), the cost is 0.</p>
+<p>Kruskal is short with union-find: sort the options by cost, cheapest first, and take each cable whose ends are <strong>not yet connected</strong> (union returns true), skipping the rest. You&#39;re done when <code>n - 1</code> cables are taken. The tests include 100,000 offices and 200,000 options.</p>
+
+<p><a href="/RustArena/learn/graphs/binary-trees-with-option-box-node">Previous: Binary trees with Option&lt;Box&lt;Node&gt;&gt;</a> </p></main></div>
+  </body>
+</html>

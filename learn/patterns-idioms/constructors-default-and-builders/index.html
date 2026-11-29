@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Constructors, Default and builders · Design Patterns and Idioms (Rust) | RustArena</title>
+    <meta name="description" content="Rust has no constructors in the language, no default arguments and no function overloading. Instead there are a few conventions every Rust developer…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/patterns-idioms/constructors-default-and-builders/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Constructors, Default and builders · Design Patterns and Idioms (Rust) | RustArena" />
+    <meta property="og:description" content="Rust has no constructors in the language, no default arguments and no function overloading. Instead there are a few conventions every Rust developer…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/patterns-idioms/constructors-default-and-builders/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Constructors, Default and builders","description":"Rust has no constructors in the language, no default arguments and no function overloading. Instead there are a few conventions every Rust developer…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/patterns-idioms/constructors-default-and-builders/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Design Patterns and Idioms</nav>
+<p>Step 1 of 7</p>
+<h1>Constructors, Default and builders</h1>
+<p>Rust has no constructors in the language, no default arguments and no function overloading. Instead there are a few <strong>conventions</strong> every Rust developer recognizes, and following them makes your types feel familiar to your teammates.</p>
+<ul>
+<li><code>fn new(...) -&gt; Self</code> for the obvious way to create a value.</li>
+<li>The <code>Default</code> trait for &quot;a sensible starting value&quot;, combined with <strong>struct update syntax</strong> to change just a few fields.</li>
+<li>The <strong>builder pattern</strong> when there are many optional settings, or when building can fail.</li>
+</ul>
+<h2>Default and struct update</h2>
+<pre><code class="language-rust">struct Settings {
+    volume: u8,
+    fullscreen: bool,
+    name: String,
+    fps_limit: Option&lt;u32&gt;,
+}
+
+impl Default for Settings {
+    fn default() -&gt; Self {
+        Settings { volume: 80, fullscreen: true, name: String::from(&quot;player&quot;), fps_limit: None }
+    }
+}
+
+fn main() {
+    let s = Settings { volume: 30, fps_limit: Some(60), ..Default::default() };
+    println!(&quot;{} {} {} {:?}&quot;, s.volume, s.fullscreen, s.name, s.fps_limit);
+    let zeroes: (u32, String, Vec&lt;i32&gt;, bool, Option&lt;u8&gt;) = Default::default();
+    println!(&quot;{zeroes:?}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">30 true player Some(60)
+(0, &quot;&quot;, [], false, None)
+</code></pre>
+<p><code>..Default::default()</code> fills every field you didn&#39;t write from <code>Settings::default()</code>. Most std types implement <code>Default</code> (0, empty string, empty collections, <code>false</code>, <code>None</code>), so <code>#[derive(Default)]</code> works whenever those zero values are right; write the impl by hand when they aren&#39;t. Clippy&#39;s <code>new_without_default</code> lint asks for a <code>Default</code> impl whenever you write a public <code>new()</code> without arguments, because generic code (and <code>..Default::default()</code>) can use it.</p>
+<h2>Builders</h2>
+<p>An HTTP request has a URL and maybe a method, a timeout, headers, a body... A <code>new</code> with seven parameters is unreadable at the call site (<code>new(url, &quot;GET&quot;, 30, true, None, ...)</code>: which <code>true</code> is which?). A <strong>builder</strong> gives every option a named method:</p>
+<pre><code class="language-rust">struct Request {
+    url: String,
+    method: String,
+    timeout_secs: u32,
+    headers: Vec&lt;(String, String)&gt;,
+}
+
+struct RequestBuilder {
+    url: String,
+    method: String,
+    timeout_secs: u32,
+    headers: Vec&lt;(String, String)&gt;,
+}
+
+impl RequestBuilder {
+    fn new(url: &amp;str) -&gt; Self {
+        RequestBuilder { url: url.to_string(), method: String::from(&quot;GET&quot;), timeout_secs: 30, headers: Vec::new() }
+    }
+
+    fn method(mut self, method: &amp;str) -&gt; Self {
+        self.method = method.to_string();
+        self
+    }
+
+    fn timeout(mut self, secs: u32) -&gt; Self {
+        self.timeout_secs = secs;
+        self
+    }
+
+    fn header(mut self, name: &amp;str, value: &amp;str) -&gt; Self {
+        self.headers.push((name.to_string(), value.to_string()));
+        self
+    }
+
+    fn build(self) -&gt; Result&lt;Request, String&gt; {
+        if !self.url.starts_with(&quot;https://&quot;) {
+            return Err(format!(&quot;url must use https: {}&quot;, self.url));
+        }
+        if self.timeout_secs == 0 {
+            return Err(String::from(&quot;timeout must be positive&quot;));
+        }
+        Ok(Request { url: self.url, method: self.method, timeout_secs: self.timeout_secs, headers: self.headers })
+    }
+}
+
+fn main() {
+    let req = RequestBuilder::new(&quot;https://api.arena.dev/scores&quot;)
+        .method(&quot;POST&quot;)
+        .timeout(5)
+        .header(&quot;Accept&quot;, &quot;application/json&quot;)
+        .build()
+        .expect(&quot;valid request&quot;);
+    println!(&quot;{} {} ({}s, {} header)&quot;, req.method, req.url, req.timeout_secs, req.headers.len());
+
+    match RequestBuilder::new(&quot;http://insecure.example&quot;).build() {
+        Ok(_) =&gt; println!(&quot;built&quot;),
+        Err(e) =&gt; println!(&quot;error: {e}&quot;),
+    }
+}
+</code></pre>
+<pre><code class="language-text">POST https://api.arena.dev/scores (5s, 1 header)
+error: url must use https: http://insecure.example
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li>Each setter takes <code>mut self</code> <strong>by value</strong> and returns <code>Self</code>, so calls chain: <code>new(..).method(..).timeout(..)</code>. This is the <strong>consuming builder</strong>, the most common style.</li>
+<li><code>build(self)</code> checks the combination and returns <code>Result</code>, so an invalid <code>Request</code> can never exist. Validation lives in one place.</li>
+<li>Defaults (<code>GET</code>, 30 seconds) live in <code>new</code>, and the call site only mentions what differs.</li>
+<li>The standard library has builders too. <code>std::thread::Builder</code> is consuming, like this one. <code>std::process::Command::new(&quot;ls&quot;).arg(&quot;-l&quot;)</code> and <code>OpenOptions::new().append(true).open(..)</code> use the <strong><code>&amp;mut self</code> style</strong> (<code>fn arg(&amp;mut self, ..) -&gt; &amp;mut Self</code>), which also lets you configure conditionally: <code>if verbose { cmd.arg(&quot;-v&quot;); }</code>.</li>
+</ul>
+<h2>Common mistakes</h2>
+<p><strong>Forgetting <code>.build()</code></strong>: you&#39;re holding a builder, not the thing you wanted.</p>
+<pre><code class="language-rust-error">struct Request {
+    url: String,
+}
+
+struct RequestBuilder {
+    url: String,
+}
+
+impl RequestBuilder {
+    fn new(url: &amp;str) -&gt; Self {
+        RequestBuilder { url: url.to_string() }
+    }
+
+    fn build(self) -&gt; Request {
+        Request { url: self.url }
+    }
+}
+
+fn send(req: Request) {
+    println!(&quot;sending to {}&quot;, req.url);
+}
+
+fn main() {
+    send(RequestBuilder::new(&quot;https://arena.dev&quot;));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+</code></pre>
+<ul>
+<li><strong>A builder for a two-field struct</strong> is ceremony. Use one when there are several optional settings or building needs validation.</li>
+<li><strong>Setters that take <code>self</code> but forget to return it</strong>: the chain breaks with <code>no method named `timeout` found for unit type `()` </code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write a builder for <code>Server</code>. <code>Server::builder()</code> returns a <code>ServerBuilder</code> with defaults host <code>127.0.0.1</code>, port <code>8080</code>, workers <code>4</code>, tls <code>false</code>. Add consuming setters <code>host</code>, <code>port</code>, <code>workers</code> and <code>tls</code>, and <code>build()</code> returning <code>Result&lt;Server, String&gt;</code> with the errors <code>port must not be 0</code> and <code>workers must be 1 to 64</code> (check the port first).</p>
+
+<h3>Challenge 2</h3>
+<p>Implement <code>Default</code> for <code>LogConfig</code> (level <code>&quot;info&quot;</code>, color <code>true</code>, max_files <code>5</code>, path <code>&quot;app.log&quot;</code>), then write <code>fn debug_config() -&gt; LogConfig</code> that returns the defaults with only <code>level</code> set to <code>&quot;debug&quot;</code> and <code>max_files</code> to <code>20</code>, using struct update syntax.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a consuming builder that produces SQL text. <code>QueryBuilder::new(&quot;users&quot;)</code> starts a query; <code>.filter(cond)</code> can be called several times (conditions are joined with <code>AND</code>), <code>.order_by(column)</code> and <code>.limit(n)</code> are optional. <code>.build()</code> returns the query string, for example <code>SELECT * FROM users WHERE age &gt; 18 AND active ORDER BY name LIMIT 10</code>. Leave out the parts that weren&#39;t set.</p>
+
+<p> <a href="/RustArena/learn/patterns-idioms/newtypes-give-plain-values-a-meaning">Next: Newtypes: give plain values a meaning</a></p></main></div>
+  </body>
+</html>

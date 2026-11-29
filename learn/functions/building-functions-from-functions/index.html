@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Building functions from functions · Functions (Rust) | RustArena</title>
+    <meta name="description" content="Real programs are built from small functions that call each other. Each one does one job and has a clear name; bigger functions combine them. Each call…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/functions/building-functions-from-functions/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Building functions from functions · Functions (Rust) | RustArena" />
+    <meta property="og:description" content="Real programs are built from small functions that call each other. Each one does one job and has a clear name; bigger functions combine them. Each call…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/functions/building-functions-from-functions/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Building functions from functions","description":"Real programs are built from small functions that call each other. Each one does one job and has a clear name; bigger functions combine them. Each call…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/functions/building-functions-from-functions/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Functions</nav>
+<p>Step 6 of 6</p>
+<h1>Building functions from functions</h1>
+<p>Real programs are built from small functions that call each other. Each one does one job and has a clear name; bigger functions combine them.</p>
+<pre><code class="language-rust">fn square(x: i32) -&gt; i32 {
+    x * x
+}
+
+fn sum_of_squares(a: i32, b: i32) -&gt; i32 {
+    square(a) + square(b)
+}
+
+fn is_right_triangle(a: i32, b: i32, c: i32) -&gt; bool {
+    sum_of_squares(a, b) == square(c)
+}
+
+fn main() {
+    println!(&quot;{}&quot;, sum_of_squares(3, 4));
+    println!(&quot;{}&quot;, is_right_triangle(3, 4, 5));
+    println!(&quot;{}&quot;, is_right_triangle(2, 3, 4));
+}
+</code></pre>
+<pre><code class="language-text">25
+true
+false
+</code></pre>
+<p>Each call runs to completion and its value takes the place of the call. <code>is_right_triangle(3, 4, 5)</code> calls <code>sum_of_squares(3, 4)</code>, which calls <code>square(3)</code> and <code>square(4)</code> and adds 9 and 16; then <code>square(5)</code> gives 25, and <code>25 == 25</code> is <code>true</code>.</p>
+<p>Behind the scenes, Rust keeps a <strong>call stack</strong>: the list of functions currently running, each with its own parameters and variables. A call adds an entry; a return removes it, and that function&#39;s variables are gone. When a program panics, the backtrace you can ask for is a printout of this stack.</p>
+<p><code>is_right_triangle</code> returns a <code>bool</code>: a comparison is an expression, so it can be the final expression. Functions that answer a yes/no question are usually named <code>is_...</code>, <code>has_...</code> or <code>can_...</code>.</p>
+<h2>Each function has its own variables</h2>
+<p>A variable in one function isn&#39;t visible in another. Pass the value as an argument instead:</p>
+<pre><code class="language-rust-error">fn show_bonus() {
+    println!(&quot;bonus: {}&quot;, score * 2);
+}
+
+fn main() {
+    let score = 10;
+    show_bonus();
+    println!(&quot;{score}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0425]: cannot find value `score` in this scope
+ --&gt; src/main.rs:2:27
+  |
+2 |     println!(&quot;bonus: {}&quot;, score * 2);
+  |                           ^^^^^ not found in this scope
+</code></pre>
+<p>The fix is <code>fn show_bonus(score: i32)</code> and calling <code>show_bonus(score)</code>. Constants are the exception: a <code>const</code> at the top of the file is visible in every function.</p>
+<h2>At work</h2>
+<ul>
+<li>Write the small helper first, check that it works, then build on it.</li>
+<li>A function&#39;s name, parameter names and types are its first documentation: <code>fn net_price(gross_cents: u32, tax_percent: u32) -&gt; u32</code> says far more than <code>fn calc(a: u32, b: u32) -&gt; u32</code>.</li>
+<li>Comments starting with <code>///</code> above a function are <strong>doc comments</strong>: <code>cargo doc</code> turns them into documentation pages, and editors show them when you hover over a call.</li>
+</ul>
+<pre><code class="language-rust">/// Returns the area of a rectangle, in square meters.
+fn area(width: u32, height: u32) -&gt; u32 {
+    width * height
+}
+</code></pre>
+
+<h2>Your task</h2>
+<p>A game scores each round from two parts. Write three functions:</p>
+<ul>
+<li><code>fn kill_points(kills: u32) -&gt; u32</code>: 100 points per kill.</li>
+<li><code>fn time_bonus(seconds_left: u32) -&gt; u32</code>: 2 points per second left.</li>
+<li><code>fn total_score(kills: u32, seconds_left: u32) -&gt; u32</code>: the sum of the two, computed by <strong>calling</strong> the other two functions.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn is_even(n: i32) -&gt; bool</code>, then <code>fn is_odd(n: i32) -&gt; bool</code> that answers by calling <code>is_even</code> and flipping the result with <code>!</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>fn max_of_two(a: i32, b: i32) -&gt; i32</code> that returns the larger number (use an early <code>return</code>), and then <code>fn max_of_three(a: i32, b: i32, c: i32) -&gt; i32</code> that finds the largest of three by calling <code>max_of_two</code> twice.</p>
+
+<p><a href="/RustArena/learn/functions/returning-early">Previous: Returning early</a> </p></main></div>
+  </body>
+</html>

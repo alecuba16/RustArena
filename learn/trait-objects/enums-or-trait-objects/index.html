@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Enums or trait objects? · Trait Objects (Rust) | RustArena</title>
+    <meta name="description" content="You've now seen two ways to handle &quot;one of several kinds of thing&quot;: an enum with a match (enums module), and a trait with dyn. Here are the same shapes…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/trait-objects/enums-or-trait-objects/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Enums or trait objects? · Trait Objects (Rust) | RustArena" />
+    <meta property="og:description" content="You've now seen two ways to handle &quot;one of several kinds of thing&quot;: an enum with a match (enums module), and a trait with dyn. Here are the same shapes…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/trait-objects/enums-or-trait-objects/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Enums or trait objects?","description":"You've now seen two ways to handle \"one of several kinds of thing\": an enum with a match (enums module), and a trait with dyn. Here are the same shapes…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/trait-objects/enums-or-trait-objects/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Trait Objects</nav>
+<p>Step 6 of 7</p>
+<h1>Enums or trait objects?</h1>
+<p>You&#39;ve now seen two ways to handle &quot;one of several kinds of thing&quot;: an <strong>enum</strong> with a <code>match</code> (enums module), and a <strong>trait</strong> with <code>dyn</code>. Here are the same shapes as an enum:</p>
+<pre><code class="language-rust">enum Shape {
+    Circle { radius: f64 },
+    Rect { w: f64, h: f64 },
+}
+
+impl Shape {
+    fn area(&amp;self) -&gt; f64 {
+        match self {
+            Shape::Circle { radius } =&gt; 3.0 * radius * radius,
+            Shape::Rect { w, h } =&gt; w * h,
+        }
+    }
+
+    fn name(&amp;self) -&gt; &amp;&#39;static str {
+        match self {
+            Shape::Circle { .. } =&gt; &quot;circle&quot;,
+            Shape::Rect { .. } =&gt; &quot;rect&quot;,
+        }
+    }
+}
+
+fn main() {
+    let shapes = vec![Shape::Circle { radius: 1.0 }, Shape::Rect { w: 2.0, h: 3.0 }];
+    for s in &amp;shapes {
+        println!(&quot;{} {}&quot;, s.name(), s.area());
+    }
+}
+</code></pre>
+<pre><code class="language-text">circle 3
+rect 6
+</code></pre>
+<p>No <code>Box</code>, no trait, and <code>Vec&lt;Shape&gt;</code> holds both kinds. So which should you use? It depends on <strong>what will change</strong>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Enum</th>
+<th>Trait objects</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The set of kinds</td>
+<td><strong>closed</strong>: all variants are listed in one place</td>
+<td><strong>open</strong>: anyone can add a type, even in another crate</td>
+</tr>
+<tr>
+<td>Add a new kind</td>
+<td>add a variant, then fix every <code>match</code> (the compiler lists them)</td>
+<td>write one new <code>impl</code>; nothing else changes</td>
+</tr>
+<tr>
+<td>Add a new operation</td>
+<td>write one new method with a <code>match</code></td>
+<td>add a method to the trait, then implement it for every type</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>stored inline, no allocation</td>
+<td>one <code>Box</code> per value (heap)</td>
+</tr>
+<tr>
+<td>Extras</td>
+<td><code>derive(Debug, Clone, PartialEq)</code>, pattern matching on the data</td>
+<td>needs a dyn-compatible trait; can&#39;t easily inspect the concrete type</td>
+</tr>
+</tbody></table>
+<p>(Computer scientists call this trade-off the <strong>expression problem</strong>: one design makes new kinds easy, the other makes new operations easy.)</p>
+<h2>Rules of thumb</h2>
+<ul>
+<li><strong>You know all the cases and you own the code</strong>: use an enum. Commands in a CLI, messages in a protocol, tokens in a parser, states of an order, events in your app. This covers most application code, and the compiler&#39;s exhaustiveness check is a huge help when the cases change.</li>
+<li><strong>Other people (or other crates) need to add cases without editing your code</strong>: use a trait. Plugins, middleware, storage backends, notification channels, a library&#39;s extension points.</li>
+<li>Not sure? Start with the enum. It&#39;s simpler, and switching later is straightforward.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>A catch-all <code>_ =&gt;</code> arm in a <code>match</code> on your own enum.</strong> It switches off the exhaustiveness check: add a variant later and that <code>match</code> silently takes the default branch. List the variants instead.</li>
+<li><strong>Trait objects for a fixed set, out of habit from other languages.</strong> One struct and one impl per case, a <code>Box</code> per value, and no pattern matching, for no gain.</li>
+<li><strong>An enum as a library&#39;s extension point.</strong> Users of your crate can&#39;t add variants, and adding one yourself breaks every <code>match</code> they wrote. That&#39;s what traits are for.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>A checkout used to model payment methods as three structs behind a <code>Payment</code> trait. The set of methods is fixed and owned by the team, so it&#39;s being rewritten as an <strong>enum</strong>. Implement <code>label</code> and <code>fee_cents</code> with one <code>match</code> each:</p>
+<ul>
+<li><code>Card { last4 }</code>: label <code>card ending &lt;last4&gt;</code>, fee 2% of the amount (<code>amount * 2 / 100</code>)</li>
+<li><code>Cash</code>: label <code>cash</code>, no fee</li>
+<li><code>Voucher { code }</code>: label <code>voucher &lt;code&gt;</code>, a flat fee of 50 cents</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>A chat app&#39;s <code>Message</code> enum needs a new kind: <code>Video { url: String, seconds: u32 }</code>. Add the variant, then let the compiler&#39;s <code>non-exhaustive patterns</code> errors guide you to every <code>match</code> to update:</p>
+<ul>
+<li><code>preview</code>: <code>video: &lt;url&gt; (&lt;m&gt;:&lt;ss&gt;)</code>, for example <code>video: cat.mp4 (1:05)</code></li>
+<li><code>size_hint</code>: <code>seconds * 500</code></li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>The other side: an <strong>open</strong> set. A web framework (pretend you can&#39;t edit it) checks every request path against a list of <code>Box&lt;dyn Filter&gt;</code>. Without changing <code>Filter</code> or <code>check</code>, add two filters of your own:</p>
+<ul>
+<li><code>BlockPrefix(String)</code>: rejects paths that start with its prefix</li>
+<li><code>MaxLength(usize)</code>: rejects paths longer than its limit (in bytes)</li>
+</ul>
+
+<p><a href="/RustArena/learn/trait-objects/dyn-compatibility-object-safety">Previous: Dyn compatibility (object safety)</a> <a href="/RustArena/learn/trait-objects/downcasting-with-any-briefly">Next: Downcasting with Any (briefly)</a></p></main></div>
+  </body>
+</html>

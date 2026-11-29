@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Putting it together: a bank account program · Methods (Rust) | RustArena</title>
+    <meta name="description" content="Time to design a type from scratch and drive it from a real program. A good recipe: Data: which fields does the value need? Which types rule out nonsense…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/methods/putting-it-together-a-bank-account-program/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Putting it together: a bank account program · Methods (Rust) | RustArena" />
+    <meta property="og:description" content="Time to design a type from scratch and drive it from a real program. A good recipe: Data: which fields does the value need? Which types rule out nonsense…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/methods/putting-it-together-a-bank-account-program/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Putting it together: a bank account program","description":"Time to design a type from scratch and drive it from a real program. A good recipe: Data: which fields does the value need? Which types rule out nonsense…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/methods/putting-it-together-a-bank-account-program/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Methods</nav>
+<p>Step 7 of 7</p>
+<h1>Putting it together: a bank account program</h1>
+<p>Time to design a type from scratch and drive it from a real program. A good recipe:</p>
+<ol>
+<li><strong>Data</strong>: which fields does the value need? Which types rule out nonsense (a <code>u64</code> balance can&#39;t be negative)?</li>
+<li><strong>Operations</strong>: what can you do with it? Each becomes a method, with the weakest receiver that works.</li>
+<li><strong>Construction</strong>: a <code>new</code> that sets sensible starting values.</li>
+<li><strong>Rules</strong>: which invariants must always hold, and which methods enforce them?</li>
+</ol>
+<p>Then keep <code>main</code> thin: it reads input, calls methods and prints results. The rules live in the type.</p>
+<pre><code class="language-rust">struct Scoreboard {
+    home: u32,
+    away: u32,
+}
+
+impl Scoreboard {
+    fn new() -&gt; Self {
+        Self { home: 0, away: 0 }
+    }
+
+    fn score(&amp;mut self, team: &amp;str, points: u32) -&gt; bool {
+        if team == &quot;home&quot; {
+            self.home += points;
+        } else if team == &quot;away&quot; {
+            self.away += points;
+        } else {
+            return false;
+        }
+        true
+    }
+
+    fn summary(&amp;self) -&gt; String {
+        format!(&quot;home {} - {} away&quot;, self.home, self.away)
+    }
+}
+
+fn main() {
+    let events = [(&quot;home&quot;, 3), (&quot;away&quot;, 2), (&quot;visitors&quot;, 1), (&quot;home&quot;, 1)];
+    let mut board = Scoreboard::new();
+    for (team, points) in events {
+        if !board.score(team, points) {
+            println!(&quot;ignored unknown team: {}&quot;, team);
+        }
+    }
+    println!(&quot;{}&quot;, board.summary());
+}
+</code></pre>
+<pre><code class="language-text">ignored unknown team: visitors
+home 4 - 2 away
+</code></pre>
+<p>Why this split pays off at work: the <code>Scoreboard</code> logic can be tested by calling its methods directly (exactly what the hidden tests on this site have been doing to your code), without typing input or reading printed text. And when the input format changes (a file, a web request), only <code>main</code> changes.</p>
+
+<h2>Your task</h2>
+<p>Write a bank account program. Each line of input is a command:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>What happens</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>deposit N</code></td>
+<td>adds N to the balance</td>
+<td><code>deposited N</code></td>
+</tr>
+<tr>
+<td><code>withdraw N</code></td>
+<td>takes N out if the balance is big enough</td>
+<td><code>withdrew N</code>, or <code>insufficient funds</code> (balance unchanged)</td>
+</tr>
+<tr>
+<td><code>balance</code></td>
+<td>nothing changes</td>
+<td><code>balance: N</code></td>
+</tr>
+<tr>
+<td>anything else</td>
+<td>nothing changes</td>
+<td><code>unknown command: </code> followed by the whole line</td>
+</tr>
+</tbody></table>
+<p>The account starts at 0. Every <code>deposit</code> and <code>withdraw</code> line has a valid whole number. Implement the <code>Account</code> methods, then call them from <code>main</code>. For example, this input:</p>
+<pre><code class="language-text">deposit 500
+withdraw 200
+withdraw 900
+balance
+</code></pre>
+<p>prints:</p>
+<pre><code class="language-text">deposited 500
+withdrew 200
+insufficient funds
+balance: 300
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Same idea, different domain: a parking garage. The first line of input is the garage&#39;s capacity. Every following line is a command:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>enter</code></td>
+<td><code>car in (N/C)</code> with the new count N and capacity C, or <code>full</code> if there&#39;s no room</td>
+</tr>
+<tr>
+<td><code>leave</code></td>
+<td><code>car out (N/C)</code>, or <code>empty</code> if no car is parked</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>N/C parked</code></td>
+</tr>
+</tbody></table>
+<p>The starter reads the capacity for you. Give <code>Garage</code> a constructor and methods (<code>enter</code> and <code>leave</code> return whether they worked), then handle the commands in <code>main</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a to-do list program from scratch. Model it with two structs: a <code>Task</code> (its text and whether it&#39;s done) and a <code>TodoList</code> holding a <code>Vec&lt;Task&gt;</code>, with methods for each command. Commands, one per line:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>What happens</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>add TEXT</code></td>
+<td>adds a task (TEXT is everything after <code>add </code>)</td>
+<td><code>added #N</code>, where N is its number, starting at 1</td>
+</tr>
+<tr>
+<td><code>done N</code></td>
+<td>marks task N as done</td>
+<td><code>completed #N</code>, or <code>no task N</code> if there&#39;s no such task</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td></td>
+<td>each task as <code>N. [x] TEXT</code> (done) or <code>N. [ ] TEXT</code>; <code>nothing to do</code> if the list is empty</td>
+</tr>
+</tbody></table>
+<p>Tip: <code>&amp;line[4..]</code> is the part of the line after <code>add </code> (4 bytes), and <code>for i in 0..self.tasks.len()</code> gives you each task&#39;s index.</p>
+
+<p><a href="/RustArena/learn/methods/method-chaining">Previous: Method chaining</a> </p></main></div>
+  </body>
+</html>

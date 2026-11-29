@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Returning slices: first_word · Slices (Rust) | RustArena</title>
+    <meta name="description" content="Suppose you need the first word of a command. Without slices, you might return the index where the word ends. But that number knows nothing about the…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/slices/returning-slices-first-word/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Returning slices: first_word · Slices (Rust) | RustArena" />
+    <meta property="og:description" content="Suppose you need the first word of a command. Without slices, you might return the index where the word ends. But that number knows nothing about the…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/slices/returning-slices-first-word/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Returning slices: first_word","description":"Suppose you need the first word of a command. Without slices, you might return the index where the word ends. But that number knows nothing about the…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/slices/returning-slices-first-word/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Ownership › Slices</nav>
+<p>Step 3 of 6</p>
+<h1>Returning slices: first_word</h1>
+<p>Suppose you need the first word of a command. Without slices, you might return the index where the word ends. But that number knows nothing about the string it came from. If the string changes later, the index is stale and silently wrong:</p>
+<pre><code class="language-rust">fn first_word_end(s: &amp;str) -&gt; usize {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b&#39; &#39; {
+            return i;
+        }
+    }
+    s.len()
+}
+
+fn main() {
+    let mut command = String::from(&quot;move north&quot;);
+    let end = first_word_end(&amp;command);
+    command.clear();                          // the string is now empty...
+    println!(&quot;first word ends at {}&quot;, end);   // ...but end still says 4
+}
+</code></pre>
+<pre><code class="language-text">first word ends at 4
+</code></pre>
+<p>Two new pieces here: <code>s.as_bytes()</code> views the text as a slice of bytes (<code>&amp;[u8]</code>), and <code>b&#39; &#39;</code> is the byte value of a space. Looking at bytes is safe for this job: a space is one byte in UTF-8, and no multi-byte character contains that byte. <code>command.clear()</code> empties a <code>String</code>.</p>
+<p>Now return a <strong>slice</strong> instead of an index:</p>
+<pre><code class="language-rust">fn first_word(s: &amp;str) -&gt; &amp;str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b&#39; &#39; {
+            return &amp;s[..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    let command = String::from(&quot;move north&quot;);
+    let word = first_word(&amp;command);
+    println!(&quot;command: {}&quot;, word);
+    println!(&quot;single: {}&quot;, first_word(&quot;look&quot;));
+}
+</code></pre>
+<pre><code class="language-text">command: move
+single: look
+</code></pre>
+<p>If there&#39;s no space, the whole string is the first word, and <code>s</code> is already a <code>&amp;str</code>, so it&#39;s returned as is.</p>
+<p>The returned <code>&amp;str</code> borrows from the argument. Rust works this out without being told: when a function has exactly one reference parameter, Rust treats any reference it returns as borrowing from that parameter. (The lifetimes module covers the rules.) So the borrow checker ties <code>word</code> to <code>command</code>, and the stale-index bug becomes a compile error:</p>
+<pre><code class="language-rust-error">fn first_word(s: &amp;str) -&gt; &amp;str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b&#39; &#39; {
+            return &amp;s[..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    let mut command = String::from(&quot;move north&quot;);
+    let word = first_word(&amp;command);
+    command.clear();
+    println!(&quot;{}&quot;, word);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0502]: cannot borrow `command` as mutable because it is also borrowed as immutable
+  --&gt; src/main.rs:14:5
+   |
+13 |     let word = first_word(&amp;command);
+   |                           -------- immutable borrow occurs here
+14 |     command.clear();
+   |     ^^^^^^^^^^^^^^^ mutable borrow occurs here
+15 |     println!(&quot;{}&quot;, word);
+   |                    ---- immutable borrow later used here
+</code></pre>
+<p><code>clear</code> needs a <code>&amp;mut</code> borrow of <code>command</code> while <code>word</code> still borrows it: &quot;many readers or one writer&quot;. Use the word first, or copy it with <code>word.to_string()</code> if you really need it after changing the string.</p>
+<h2>Cutting at an index: split_at</h2>
+<p><code>s.split_at(i)</code> gives you both halves at once, as two slices: <code>(&amp;s[..i], &amp;s[i..])</code>.</p>
+<pre><code class="language-rust">fn main() {
+    let code = &quot;EU-4417&quot;;
+    let (region, rest) = code.split_at(2);
+    println!(&quot;region {} / number {}&quot;, region, &amp;rest[1..]);
+}
+</code></pre>
+<pre><code class="language-text">region EU / number 4417
+</code></pre>
+<p><strong>Workplace note:</strong> functions that <em>find</em> something in their input return a slice of it, which costs no allocation at all. The standard library works this way everywhere (<code>trim</code>, <code>split_whitespace</code>, <code>lines</code>). Callers who need to keep the result after the original changes call <code>.to_string()</code> on it. And clippy will suggest writing the index loop above with <code>.iter().enumerate()</code>, which you&#39;ll learn in the iterators module; the loop with an index does the same thing.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting the &quot;no space&quot; case.</strong> Without the final <code>s</code>, the function has nothing to return when there&#39;s no space, so it doesn&#39;t compile: <code>error[E0308]: mismatched types</code> (<code>expected `&amp;str`, found `()` </code>).</li>
+<li><strong>Changing the string while a slice of it is in use</strong> (E0502). Use the slice first.</li>
+<li><strong>Returning a slice of a <code>String</code> built inside the function</strong> (E0515). Return the <code>String</code> instead.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>last_word</code>, which returns the part of <code>s</code> after its <strong>last</strong> space (or the whole of <code>s</code> if there&#39;s no space): <code>last_word(&quot;pick up the key&quot;)</code> returns <code>&quot;key&quot;</code>. Walk the bytes backwards with <code>for i in (0..bytes.len()).rev()</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>extension</code>, which returns a file name&#39;s extension: the part after its <strong>last</strong> <code>.</code>. If there&#39;s no dot, return <code>&quot;&quot;</code> (an empty literal is a fine <code>&amp;str</code> to return). Examples: <code>&quot;report.pdf&quot;</code> gives <code>&quot;pdf&quot;</code>, <code>&quot;archive.tar.gz&quot;</code> gives <code>&quot;gz&quot;</code>, <code>&quot;README&quot;</code> gives <code>&quot;&quot;</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>split_command</code>, which splits a text-adventure command into its verb and the rest, both as slices of the input: <code>&quot;take rusty key&quot;</code> gives <code>(&quot;take&quot;, &quot;rusty key&quot;)</code>. If there&#39;s no space, the rest is <code>&quot;&quot;</code>. Use <code>split_at</code>, or two slices.</p>
+
+<p><a href="/RustArena/learn/slices/and-str-the-type-for-text-parameters">Previous: &amp;str: the type for text parameters</a> <a href="/RustArena/learn/slices/array-and-vec-slices-and-t">Next: Array and Vec slices: &amp;[T]</a></p></main></div>
+  </body>
+</html>

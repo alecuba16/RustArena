@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>The never type and Sized · Advanced Traits (Rust) | RustArena</title>
+    <meta name="description" content="Two special corners of the type system explain things you've already been doing. !, the never type Some expressions never produce a value: panic!,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/advanced-traits/the-never-type-and-sized/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="The never type and Sized · Advanced Traits (Rust) | RustArena" />
+    <meta property="og:description" content="Two special corners of the type system explain things you've already been doing. !, the never type Some expressions never produce a value: panic!,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/advanced-traits/the-never-type-and-sized/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The never type and Sized","description":"Two special corners of the type system explain things you've already been doing. !, the never type Some expressions never produce a value: panic!,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/advanced-traits/the-never-type-and-sized/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Advanced Rust › Advanced Traits</nav>
+<p>Step 7 of 7</p>
+<h1>The never type and Sized</h1>
+<p>Two special corners of the type system explain things you&#39;ve already been doing.</p>
+<h2><code>!</code>, the never type</h2>
+<p>Some expressions never produce a value: <code>panic!</code>, <code>return</code>, <code>break</code>, <code>continue</code>, an endless <code>loop {}</code>, <code>std::process::exit</code>. Their type is <strong><code>!</code></strong>, the <strong>never type</strong>. Because a value of type <code>!</code> can never exist, Rust lets it stand in for <strong>any</strong> type. That&#39;s why this works:</p>
+<pre><code class="language-rust">fn fail(code: u32, msg: &amp;str) -&gt; ! {
+    panic!(&quot;error {code}: {msg}&quot;);
+}
+
+fn parse_scores(lines: &amp;[&amp;str]) -&gt; Vec&lt;u32&gt; {
+    let mut out = Vec::new();
+    for line in lines {
+        let n: u32 = match line.trim().parse() {
+            Ok(n) =&gt; n,
+            Err(_) =&gt; continue, // type `!`, fits where a u32 is expected
+        };
+        out.push(n);
+    }
+    out
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, parse_scores(&amp;[&quot;10&quot;, &quot;oops&quot;, &quot; 7&quot;]));
+    let mode = &quot;fast&quot;;
+    let speed = match mode {
+        &quot;fast&quot; =&gt; 3,
+        &quot;slow&quot; =&gt; 1,
+        _ =&gt; fail(2, &quot;unknown mode&quot;),
+    };
+    println!(&quot;speed {speed}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">[10, 7]
+speed 3
+</code></pre>
+<ul>
+<li>Both <code>match</code>es need every arm to have the same type. <code>continue</code> and <code>fail(...)</code> have type <code>!</code>, which fits anywhere.</li>
+<li><code>fn fail(...) -&gt; !</code> promises the function never returns. The compiler checks it: the body must end in something that diverges, like <code>panic!</code>.</li>
+<li><code>todo!()</code> and <code>unimplemented!()</code> have type <code>!</code> too. That&#39;s why <code>todo!()</code> compiles as the body of a function returning anything.</li>
+<li><code>let ... else</code> requires its <code>else</code> block to have type <code>!</code> (return, break, continue or panic), because there&#39;s no value to bind if the pattern fails.</li>
+</ul>
+<p>You&#39;ll also meet <strong><code>std::convert::Infallible</code></strong>, an enum with no variants: an error type for operations that can&#39;t fail. <code>&quot;crab&quot;.parse::&lt;String&gt;()</code> returns <code>Result&lt;String, Infallible&gt;</code>.</p>
+<h2><code>Sized</code> and <code>?Sized</code></h2>
+<p>Most types have a size known at compile time (<code>i32</code> is 4 bytes, <code>String</code> is 24 on a 64-bit machine). A few don&#39;t: <strong><code>str</code></strong>, slices <strong><code>[T]</code></strong> and trait objects <strong><code>dyn Trait</code></strong> can be any length. These are <strong>dynamically sized types</strong> (DSTs), and they can only live behind a pointer: <code>&amp;str</code>, <code>&amp;[T]</code>, <code>Box&lt;dyn Trait&gt;</code>. Such a pointer is &quot;fat&quot;: it stores the address <strong>plus</strong> the length or a vtable pointer.</p>
+<p>Every generic parameter has an invisible bound <code>T: Sized</code>. Usually that&#39;s what you want, but it means this rejects <code>str</code>:</p>
+<pre><code class="language-rust-error">use std::fmt::Display;
+
+fn show&lt;T: Display&gt;(x: &amp;T) {
+    println!(&quot;{x}&quot;);
+}
+
+fn main() {
+    let s: &amp;str = &quot;hi&quot;;
+    show(s);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: the size for values of type `str` cannot be known at compilation time
+</code></pre>
+<p><code>show(s)</code> asks for <code>T = str</code>, which isn&#39;t <code>Sized</code>. Since <code>show</code> only uses <code>T</code> behind a reference, it can relax the bound with <strong><code>?Sized</code></strong> (&quot;may or may not be sized&quot;):</p>
+<pre><code class="language-rust">use std::fmt::Display;
+use std::mem::size_of;
+
+fn show&lt;T: ?Sized + Display&gt;(label: &amp;str, value: &amp;T) {
+    println!(&quot;{label}: {value}&quot;);
+}
+
+fn main() {
+    show(&quot;str&quot;, &quot;crab&quot;); // T = str
+    show(&quot;i32&quot;, &amp;5);
+    let boxed: Box&lt;dyn Display&gt; = Box::new(2.5);
+    show(&quot;dyn&quot;, boxed.as_ref()); // T = dyn Display
+    println!(&quot;{} {} {}&quot;, size_of::&lt;&amp;u8&gt;(), size_of::&lt;&amp;str&gt;(), size_of::&lt;&amp;dyn Display&gt;());
+}
+</code></pre>
+<pre><code class="language-text">str: crab
+i32: 5
+dyn: 2.5
+8 16 16
+</code></pre>
+<p>The last line shows the fat pointers: a plain reference is 8 bytes, while <code>&amp;str</code> and <code>&amp;dyn Display</code> are 16 (address plus length or vtable). std uses <code>?Sized</code> wherever it only needs a reference: <code>impl&lt;T: Display + ?Sized&gt; ToString for T</code>, <code>Box&lt;T: ?Sized&gt;</code>, and <code>AsRef&lt;T: ?Sized&gt;</code> (which is why <code>AsRef&lt;str&gt;</code> is possible).</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>?Sized</code> on a by-value parameter</strong>: <code>fn f&lt;T: ?Sized&gt;(x: T)</code> fails, because a value on the stack needs a known size. <code>?Sized</code> only works for things behind <code>&amp;</code>, <code>Box</code>, <code>Rc</code> and friends.</li>
+<li><strong>Writing <code>-&gt; !</code> for a function that can return</strong>: the compiler checks the body diverges on every path.</li>
+</ul>
+
+<h2>Your task</h2>
+<p><code>describe</code> builds <code>&quot;label = value&quot;</code> from any <code>Debug</code> value, but it can&#39;t be called with a <code>str</code>, a slice or a <code>dyn Debug</code> directly. Relax its bound so all of these work: <code>describe(&quot;name&quot;, &quot;Ferris&quot;)</code> gives <code>name = &quot;Ferris&quot;</code>, and <code>describe(&quot;scores&quot;, &amp;v[..])</code> gives <code>scores = [3, 9]</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>parse_settings</code>, which turns <code>&quot;key=value&quot;</code> lines into <code>(key, number)</code> pairs. Skip blank lines, lines starting with <code>#</code>, lines without <code>=</code>, and lines whose value isn&#39;t a <code>u32</code>. Trim the key and the value. Use <code>let ... else { continue; }</code> for the two parsing steps: it works because <code>continue</code> has type <code>!</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>fn join_all&lt;T: ?Sized + Display&gt;(items: &amp;[&amp;T], sep: &amp;str) -&gt; String</code>, which displays every item and joins them with <code>sep</code>. Thanks to <code>?Sized</code>, it works on a list of <code>&amp;str</code> (<code>T = str</code>), on numbers, and on a mixed list of <code>&amp;dyn Display</code>.</p>
+
+<p><a href="/RustArena/learn/advanced-traits/phantomdata-and-typestate">Previous: PhantomData and typestate</a> </p></main></div>
+  </body>
+</html>

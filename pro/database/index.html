@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Persistence with SQLx and SQLite | Pro Track | RustArena</title>
+    <meta name="description" content="Store data for real. Migrations, typed queries, transactions and a repository layer, tested against an in-memory database." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/pro/database/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Persistence with SQLx and SQLite | Pro Track | RustArena" />
+    <meta property="og:description" content="Store data for real. Migrations, typed queries, transactions and a repository layer, tested against an in-memory database." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/pro/database/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><h1>Persistence with SQLx and SQLite</h1><p>Until now your programs forgot everything when they stopped. Real services keep their data in a database, and the code that talks to it is some of the most important code a team owns: a bug there loses or corrupts data, and that can&#39;t be fixed by redeploying.</p>
+<p>You&#39;ll finish a small warehouse <strong>inventory</strong>: products, warehouses, and how much stock each warehouse holds, stored in SQLite with <strong>SQLx</strong>. The schema, the error type and the repository trait are written; you write a migration and the SQL behind the trait.</p>
+<p><strong>You&#39;ll practice:</strong> migrations, parameterized queries, mapping rows to structs, transactions, translating database errors into domain errors, and the repository pattern.</p>
+<h2>Background</h2>
+<h3>SQLite and SQLx</h3>
+<p><strong>SQLite</strong> is a whole SQL database in a library: the data is one file, there&#39;s no server to run, and it&#39;s the most deployed database in the world (every phone has dozens). It&#39;s a great fit for tools, small services and tests. <strong>SQLx</strong> is the most popular async SQL toolkit for Rust. It speaks SQLite, PostgreSQL and MySQL with the same API, so what you learn here carries over to a Postgres job.</p>
+<p>SQLx can check queries at compile time with <code>sqlx::query!</code>, but that needs a live database (or saved query data) while compiling. This project uses the <strong>runtime-checked</strong> functions instead, which compile anywhere, including CI:</p>
+<pre><code class="language-rust">let product = sqlx::query_as::&lt;_, Product&gt;(
+    &quot;SELECT id, sku, name, price_cents FROM products WHERE sku = ?&quot;,
+)
+.bind(sku)                       // fills the ?: never format! values into SQL
+.fetch_optional(&amp;self.pool)      // Option&lt;Product&gt;; also fetch_one, fetch_all
+.await?;
+</code></pre>
+<ul>
+<li><code>query</code> runs a statement (<code>.execute()</code> returns how many rows changed), <code>query_as::&lt;_, T&gt;</code> builds a <code>T</code> that derives <code>FromRow</code>, and <code>query_scalar</code> returns a single column (<code>COUNT(*)</code>, a quantity...).</li>
+<li><code>.bind()</code> sends values separately from the SQL text. Building SQL with <code>format!(&quot;... WHERE sku = &#39;{sku}&#39;&quot;)</code> is how SQL injection happens; binding makes it impossible.</li>
+<li>SQLite supports <code>INSERT ... RETURNING id, ...</code>, so an insert can hand back the stored row in one round trip.</li>
+</ul>
+<h3>Migrations</h3>
+<p>The schema changes over a project&#39;s life, and every copy of the database (your laptop, CI, production) has to follow the same steps. A <strong>migration</strong> is one numbered SQL file. <code>sqlx::migrate!(&quot;./migrations&quot;)</code> embeds them all into the program, and <code>MIGRATOR.run(&amp;pool)</code> (in <code>src/db.rs</code>) applies those the database hasn&#39;t seen yet, recording each one with a checksum in the <code>_sqlx_migrations</code> table.</p>
+<p>Two rules teams live by:</p>
+<ol>
+<li><strong>Never edit a migration that has shipped.</strong> Databases that already applied it won&#39;t run it again, and SQLx refuses to start when a checksum changed. To change the schema, add a new file.</li>
+<li><strong>Let the database enforce the rules it can.</strong> <code>NOT NULL</code>, <code>UNIQUE</code>, <code>REFERENCES</code> (foreign keys) and <code>CHECK</code> constraints protect the data even from buggy code or someone typing in the <code>sqlite3</code> shell.</li>
+</ol>
+<p><code>build.rs</code> tells Cargo to recompile when <code>migrations/</code> changes, because the files are read at compile time.</p>
+<h3>Turning database errors into domain errors</h3>
+<p>When an insert breaks a <code>UNIQUE</code> constraint, SQLx returns <code>sqlx::Error::Database(e)</code> where <code>e.is_unique_violation()</code> is true (there&#39;s also <code>is_foreign_key_violation()</code> and <code>is_check_violation()</code>). Callers shouldn&#39;t have to know that, let alone parse error messages. The repository translates it into <code>InventoryError::DuplicateSku(sku)</code>, which a web handler can turn into HTTP 409 without knowing SQL exists.</p>
+<p>Notice that the database does the checking: &quot;look first, then insert&quot; has a race (two requests can both look, see nothing, and both insert). The constraint can&#39;t be raced.</p>
+<h3>Transactions</h3>
+<p>Moving stock is two writes: take from one warehouse, add to another. If the program crashes or the second write fails between them, stock disappears. A <strong>transaction</strong> makes them one unit:</p>
+<pre><code class="language-rust">let mut tx = self.pool.begin().await?;
+sqlx::query(&quot;UPDATE ...&quot;).bind(...).execute(&amp;mut *tx).await?;   // note &amp;mut *tx
+sqlx::query(&quot;INSERT ...&quot;).bind(...).execute(&amp;mut *tx).await?;
+tx.commit().await?;   // dropping tx without commit (an early return, a `?`) rolls back
+</code></pre>
+<p>Checking stock and then updating it in two statements has the same race as above. Do the check inside the update: <code>UPDATE stock SET quantity = quantity - ? WHERE ... AND quantity &gt;= ?</code>, then look at <code>rows_affected()</code>.</p>
+<h3>The repository pattern</h3>
+<p><code>src/repo.rs</code> defines <code>InventoryRepo</code>, a trait listing everything the program may do with stored inventory. The rest of the code depends on the trait, never on SQL. That keeps the SQL in one file, lets you add a PostgreSQL implementation later, and lets you test business logic with a fake. The provided tests call it through <code>&amp;impl InventoryRepo</code>.</p>
+<h3>One gotcha: in-memory databases</h3>
+<p>The tests use <code>sqlite::memory:</code>, a fresh database per test that never touches the disk. But each connection to <code>:memory:</code> gets its <strong>own</strong> empty database, so <code>db::connect</code> limits the pool to one connection that&#39;s never closed. Read <code>src/db.rs</code> to see how.</p>
+<h2>Your tasks</h2>
+<ol>
+<li>Read <code>src/models.rs</code>, <code>src/error.rs</code>, <code>src/repo.rs</code> and <code>tests/inventory.rs</code>. The tests are the spec.</li>
+<li>Write <code>migrations/0002_create_warehouses_and_stock.sql</code>:<ul>
+<li><code>warehouses</code>: an integer primary key <code>id</code> and a unique, non-null <code>name</code>.</li>
+<li><code>stock</code>: <code>warehouse_id</code> and <code>product_id</code> referencing the other tables, a <code>quantity</code> that can never be negative (<code>CHECK</code>), and the pair <code>(warehouse_id, product_id)</code> as the primary key.</li>
+</ul>
+</li>
+<li>In <code>src/sqlite.rs</code>, implement the products and warehouses methods. Map unique violations to <code>DuplicateSku</code> and <code>DuplicateWarehouse</code>.</li>
+<li>Implement <code>add_stock</code> as an upsert: <code>INSERT ... ON CONFLICT (warehouse_id, product_id) DO UPDATE SET quantity = quantity + excluded.quantity RETURNING quantity</code>. A foreign key violation means the product or warehouse doesn&#39;t exist: <code>NotFound</code>.</li>
+<li>Implement <code>transfer</code> in one transaction, and <code>stock_report</code> as a <code>JOIN</code> (<code>SELECT w.name AS warehouse, ...</code> so the column names match <code>StockLevel</code>).</li>
+<li>Try the CLI, then look inside the file yourself:</li>
+</ol>
+<pre><code class="language-bash">cargo test
+cargo run -- add-product KB-01 &quot;Mechanical keyboard&quot; 4999
+cargo run -- add-warehouse Lyon
+cargo run -- receive Lyon KB-01 25
+cargo run -- report
+sqlite3 inventory.db &#39;.schema stock&#39; &#39;SELECT * FROM _sqlx_migrations;&#39;
+bash ../../tools/grade.sh 09-database
+</code></pre>
+<p><code>*.db</code> files are in <code>.gitignore</code>: databases don&#39;t belong in Git.</p>
+<h2>What the grader checks</h2>
+<ul>
+<li><code>cargo fmt --check</code> and <code>cargo clippy --all-targets -- -D warnings</code> are clean.</li>
+<li><code>tests/inventory.rs</code> and <code>migrations/0001_create_products.sql</code> are unchanged, and you added a migration.</li>
+<li>Every test passes.</li>
+<li>The CLI, run against a fresh database file, stores and reports the right stock, and the <code>sqlite3</code> shell finds it in the file.</li>
+</ul>
+<h2>Hints</h2>
+<ul>
+<li><code>transfer_is_all_or_nothing</code> sends stock to a warehouse that doesn&#39;t exist. Without a transaction, the stock leaves Lyon and never arrives.</li>
+<li>When the conditional <code>UPDATE</code> changes no rows, query the available quantity (still inside the transaction) to build <code>InsufficientStock { available, requested }</code>. A missing row means 0.</li>
+<li>A helper <code>fn is_unique_violation(err: &amp;sqlx::Error) -&gt; bool</code> keeps the <code>map_err</code> closures short.</li>
+<li>If a migration fails to apply, the test output shows SQLite&#39;s message. Try the SQL in <code>sqlite3 :memory:</code> first.</li>
+</ul>
+<h2>Going further</h2>
+<ul>
+<li>Install <code>sqlx-cli</code> (<code>cargo install sqlx-cli --no-default-features --features sqlite</code>) and use <code>sqlx migrate add</code> and <code>sqlx migrate run</code>.</li>
+<li>Add a <code>place_order</code> method that takes several lines (SKU and quantity) and reserves all of them or none.</li>
+<li>Write an <code>InMemoryInventory</code> that implements the trait with a <code>Mutex&lt;HashMap&gt;</code>, and run the same tests against both.</li>
+<li>Port it to PostgreSQL with <code>sqlx::PgPool</code>: what changes in the SQL (<code>$1</code> placeholders, <code>SERIAL</code>/<code>IDENTITY</code>)?</li>
+<li>Try <code>sqlx::query!</code> with offline mode (<code>cargo sqlx prepare</code>) and compare the experience.</li>
+</ul>
+</main></div>
+  </body>
+</html>

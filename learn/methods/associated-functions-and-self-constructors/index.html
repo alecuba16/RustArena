@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Associated functions and Self: constructors · Methods (Rust) | RustArena</title>
+    <meta name="description" content="A function inside an impl block that does not take self is an associated function: it belongs to the type, but isn't called on a value. (Strictly, every…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/methods/associated-functions-and-self-constructors/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Associated functions and Self: constructors · Methods (Rust) | RustArena" />
+    <meta property="og:description" content="A function inside an impl block that does not take self is an associated function: it belongs to the type, but isn't called on a value. (Strictly, every…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/methods/associated-functions-and-self-constructors/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Associated functions and Self: constructors","description":"A function inside an impl block that does not take self is an associated function: it belongs to the type, but isn't called on a value. (Strictly, every…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/methods/associated-functions-and-self-constructors/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Methods</nav>
+<p>Step 3 of 7</p>
+<h1>Associated functions and Self: constructors</h1>
+<p>A function inside an impl block that does <strong>not</strong> take <code>self</code> is an <strong>associated function</strong>: it belongs to the type, but isn&#39;t called on a value. (Strictly, every function in an impl block is an associated function and methods are the ones that take <code>self</code>, but in everyday speech &quot;associated function&quot; means one without <code>self</code>.) You call it with the type&#39;s name and <code>::</code>. You&#39;ve used them since the first modules: <code>String::from(&quot;hi&quot;)</code>, <code>String::new()</code>, <code>Vec::new()</code>.</p>
+<p>Their most common job is building values. By convention, the main one is called <strong><code>new</code></strong>:</p>
+<pre><code class="language-rust">struct Item {
+    name: String,
+    price_cents: u32,
+    quantity: u32,
+}
+
+impl Item {
+    fn new(name: &amp;str, price_cents: u32) -&gt; Self {
+        Self {
+            name: name.to_string(),
+            price_cents,
+            quantity: 0,
+        }
+    }
+
+    fn free_sample(name: &amp;str) -&gt; Self {
+        Self::new(name, 0)
+    }
+
+    fn summary(&amp;self) -&gt; String {
+        format!(&quot;{} x{} at {} cents&quot;, self.name, self.quantity, self.price_cents)
+    }
+}
+
+fn main() {
+    let mut tea = Item::new(&quot;Tea&quot;, 450);
+    tea.quantity = 12;
+    let sticker = Item::free_sample(&quot;Sticker&quot;);
+    println!(&quot;{}&quot;, tea.summary());
+    println!(&quot;{}&quot;, sticker.summary());
+}
+</code></pre>
+<pre><code class="language-text">Tea x12 at 450 cents
+Sticker x0 at 0 cents
+</code></pre>
+<ul>
+<li><code>fn new(...) -&gt; Self</code> returns a new <code>Item</code>. Inside an impl, <strong><code>Self</code></strong> is the type (<code>Item</code>), so <code>Self { ... }</code> builds one. Writing <code>Item</code> works too, but <code>Self</code> keeps working if you rename the type.</li>
+<li><code>Item::new(&quot;Tea&quot;, 450)</code> calls it with <code>::</code>, because there&#39;s no value yet to put before a dot.</li>
+<li>A type can have several constructors with descriptive names. <code>free_sample</code> calls <code>Self::new</code> so the defaults live in one place.</li>
+</ul>
+<h2>Why constructors?</h2>
+<p><code>new</code> is not special syntax: Rust has no built-in constructors, just this convention. It&#39;s still worth it. Callers don&#39;t need to know every field (<code>quantity</code> starts at 0 without them thinking about it), the defaults live in one place, and later, with private fields (the modules module), a constructor becomes the only way to create a value, so it can enforce rules like &quot;a name is never empty&quot;. Clippy even checks the convention: a <code>new</code> that doesn&#39;t return <code>Self</code> gets a <code>new_ret_no_self</code> warning.</p>
+<h2><code>::</code> or <code>.</code>?</h2>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Item::new(&quot;Tea&quot;, 450)</code></td>
+<td>associated function, called on the <strong>type</strong></td>
+</tr>
+<tr>
+<td><code>tea.summary()</code></td>
+<td>method, called on a <strong>value</strong></td>
+</tr>
+<tr>
+<td><code>Item::summary(&amp;tea)</code></td>
+<td>the same method, called the long way</td>
+</tr>
+</tbody></table>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>A dot after the type name</strong>:</li>
+</ul>
+<pre><code class="language-rust-error">struct Rect {
+    width: u32,
+    height: u32,
+}
+
+impl Rect {
+    fn new(width: u32, height: u32) -&gt; Self {
+        Self { width, height }
+    }
+
+    fn area(&amp;self) -&gt; u32 {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    let r = Rect.new(2, 3);
+    println!(&quot;{}&quot;, r.area());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0423]: cannot find value `Rect` in this scope
+</code></pre>
+<ul>
+<li><strong>Calling a method like an associated function</strong>: <code>Rect::area()</code> has no rectangle to measure: <code>error[E0061]: this function takes 1 argument but 0 arguments were supplied</code>. Call it on a value: <code>r.area()</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>Player::new(name: &amp;str) -&gt; Self</code>. A new player has the given name, level 1, 100 hp and a score of 0. Build the value with <code>Self { ... }</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Give <code>Rect</code> two constructors and a method:</p>
+<ul>
+<li><code>fn new(width: u32, height: u32) -&gt; Self</code></li>
+<li><code>fn square(size: u32) -&gt; Self</code>: a rectangle with equal sides. Build it by calling <code>Self::new</code>.</li>
+<li><code>fn area(&amp;self) -&gt; u32</code></li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>Write an impl block for <code>Timer</code>, which stores a duration in seconds, with:</p>
+<ul>
+<li><code>fn from_minutes(minutes: u32) -&gt; Self</code></li>
+<li><code>fn from_hms(hours: u32, minutes: u32, seconds: u32) -&gt; Self</code></li>
+<li><code>fn whole_minutes(&amp;self) -&gt; u32</code>: the number of complete minutes (<code>125</code> seconds is <code>2</code>).</li>
+</ul>
+
+<p><a href="/RustArena/learn/methods/and-mut-self-methods-that-change-the-value">Previous: &amp;mut self: methods that change the value</a> <a href="/RustArena/learn/methods/self-methods-that-take-ownership">Next: self: methods that take ownership</a></p></main></div>
+  </body>
+</html>

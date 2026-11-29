@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Looking things up with HashMap · HashMaps and sets (Rust) | RustArena</title>
+    <meta name="description" content="A HashMap&lt;K, V&gt; stores key-value pairs: you file a value under a key, then ask for the value by its key. A price list (item to price), a phone book (name…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/hashmaps/looking-things-up-with-hashmap/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Looking things up with HashMap · HashMaps and sets (Rust) | RustArena" />
+    <meta property="og:description" content="A HashMap&lt;K, V&gt; stores key-value pairs: you file a value under a key, then ask for the value by its key. A price list (item to price), a phone book (name…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/hashmaps/looking-things-up-with-hashmap/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Looking things up with HashMap","description":"A HashMap\u003cK, V> stores key-value pairs: you file a value under a key, then ask for the value by its key. A price list (item to price), a phone book (name…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/hashmaps/looking-things-up-with-hashmap/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › HashMaps and sets</nav>
+<p>Step 1 of 6</p>
+<h1>Looking things up with HashMap</h1>
+<p>A <strong>HashMap&lt;K, V&gt;</strong> stores <strong>key-value pairs</strong>: you file a value under a key, then ask for the value by its key. A price list (item to price), a phone book (name to number), an inventory (product to quantity). To find <code>&quot;kiwi&quot;</code> in a vector you&#39;d check every element; a HashMap computes a number from the key, its <strong>hash</strong>, and uses it to jump almost straight to the right slot. A lookup takes about the same time with ten entries or ten million.</p>
+<pre><code class="language-rust">use std::collections::HashMap;
+
+fn main() {
+    let mut stock: HashMap&lt;String, u32&gt; = HashMap::new();
+    stock.insert(String::from(&quot;apple&quot;), 12);
+    stock.insert(String::from(&quot;pear&quot;), 0);
+    stock.insert(String::from(&quot;kiwi&quot;), 7);
+
+    println!(&quot;{} kinds&quot;, stock.len());
+    println!(&quot;apples: {:?}&quot;, stock.get(&quot;apple&quot;));
+    println!(&quot;mangos: {:?}&quot;, stock.get(&quot;mango&quot;));
+    println!(&quot;kiwi listed? {}&quot;, stock.contains_key(&quot;kiwi&quot;));
+
+    let old = stock.insert(String::from(&quot;apple&quot;), 20);
+    println!(&quot;apples were {:?}, now {:?}&quot;, old, stock.get(&quot;apple&quot;));
+
+    let removed = stock.remove(&quot;pear&quot;);
+    println!(&quot;removed {:?}, {} kinds left&quot;, removed, stock.len());
+}
+</code></pre>
+<pre><code class="language-text">3 kinds
+apples: Some(12)
+mangos: None
+kiwi listed? true
+apples were Some(12), now Some(20)
+removed Some(0), 2 kinds left
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>use std::collections::HashMap;</code> HashMap isn&#39;t in the <strong>prelude</strong> (the short list of names every Rust file gets automatically), so you import it.</li>
+<li><code>HashMap&lt;String, u32&gt;</code>: every key is a <code>String</code>, every value a <code>u32</code>.</li>
+<li><code>insert(key, value)</code> adds a pair. Keys are unique: inserting an existing key <strong>replaces</strong> its value and returns the old one as <code>Some(old)</code> (or <code>None</code> for a new key).</li>
+<li><code>get(key)</code> returns <code>Option&lt;&amp;V&gt;</code>, because the key might not be there. A map with <code>String</code> keys can be searched with a plain <code>&amp;str</code> like <code>&quot;apple&quot;</code>: you don&#39;t have to build a <code>String</code> just to look something up.</li>
+<li><code>contains_key</code> answers yes or no, <code>len</code> counts the pairs, and <code>remove</code> takes a pair out and returns its value as an <code>Option</code>.</li>
+</ul>
+<h2>Getting values out and changing them</h2>
+<p><code>get</code> hands you a reference inside an <code>Option</code>. To get a plain number, with a default for missing keys, match on it; the pattern <code>Some(&amp;n)</code> matches the reference and copies the number out of it (the same <code>&amp;</code> trick as <code>retain(|&amp;r| ...)</code> in the vectors module):</p>
+<pre><code class="language-rust">use std::collections::HashMap;
+
+fn main() {
+    let mut stock: HashMap&lt;&amp;str, u32&gt; = HashMap::new();
+    stock.insert(&quot;kiwi&quot;, 7);
+
+    let mangos = match stock.get(&quot;mango&quot;) {
+        Some(&amp;n) =&gt; n,
+        None =&gt; 0,
+    };
+    println!(&quot;mangos: {mangos}&quot;);
+
+    if let Some(qty) = stock.get_mut(&quot;kiwi&quot;) {
+        *qty -= 1;
+    }
+    println!(&quot;kiwis: {}&quot;, stock[&quot;kiwi&quot;]);
+}
+</code></pre>
+<pre><code class="language-text">mangos: 0
+kiwis: 6
+</code></pre>
+<ul>
+<li>The one-liner <code>stock.get(&quot;mango&quot;).copied().unwrap_or(0)</code> does the same as that <code>match</code>; module 19 covers <code>unwrap_or</code> and friends.</li>
+<li><code>get_mut</code> returns <code>Option&lt;&amp;mut V&gt;</code>, a mutable reference you can write through with <code>*</code>.</li>
+<li><code>stock[&quot;kiwi&quot;]</code> reads a value directly, but <strong>panics</strong> if the key is missing. Use it only when you know the key is there.</li>
+<li>This map uses <code>&amp;str</code> keys. That&#39;s fine when the keys are string literals or text that outlives the map; for text you read at run time, use <code>String</code> keys.</li>
+</ul>
+<p><code>insert</code> takes <strong>ownership</strong> of the key and the value: after <code>stock.insert(name, 3)</code> with a <code>String</code> <code>name</code>, the map owns it and <code>name</code> can&#39;t be used any more.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><p><strong>Assigning through an index:</strong></p>
+<pre><code class="language-rust-error">use std::collections::HashMap;
+
+fn main() {
+    let mut stock: HashMap&lt;&amp;str, i32&gt; = HashMap::new();
+    stock.insert(&quot;apple&quot;, 3);
+    stock[&quot;apple&quot;] = 5;
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0594]: cannot assign to data in an index of `HashMap&lt;&amp;str, i32&gt;`
+</code></pre>
+<p>Use <code>insert(&quot;apple&quot;, 5)</code> to replace, or <code>get_mut</code> to change the value in place.</p>
+</li>
+<li><p><strong>Printing the whole map with <code>{:?}</code>.</strong> It compiles, but the order of the pairs changes from run to run. The next step explains why and what to do instead.</p>
+</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write a price checker. Create a <code>HashMap&lt;&amp;str, u32&gt;</code> and <code>insert</code> these prices in cents: <code>apple</code> 125, <code>bread</code> 349, <code>milk</code> 99, <code>eggs</code> 450. Then, for each input line (an item name), look it up with <code>get</code> and print <code>ITEM: PRICE cents</code>, or <code>ITEM: not sold here</code> if the item isn&#39;t in the map.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn restock(stock: &amp;mut HashMap&lt;String, u32&gt;, item: &amp;str, amount: u32)</code>: if the item is already in the map, add <code>amount</code> to its quantity; if not, insert it with <code>amount</code>. Use <code>get_mut</code> and <code>insert</code> (the next steps show a shortcut).</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>fn sell(stock: &amp;mut HashMap&lt;String, u32&gt;, item: &amp;str, qty: u32) -&gt; bool</code>. If the item is missing or there aren&#39;t at least <code>qty</code> of it, return <code>false</code> and change nothing. Otherwise subtract <code>qty</code> and return <code>true</code>; if that leaves 0, remove the item from the map entirely.</p>
+
+<p> <a href="/RustArena/learn/hashmaps/iteration-order-and-btreemap">Next: Iteration order and BTreeMap</a></p></main></div>
+  </body>
+</html>

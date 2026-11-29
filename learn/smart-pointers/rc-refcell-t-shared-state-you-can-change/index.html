@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Rc&lt;RefCell&lt;T&gt;&gt;: shared state you can change · Smart Pointers (Rust) | RustArena</title>
+    <meta name="description" content="Rc&lt;T&gt; gives you many owners, but read-only. RefCell&lt;T&gt; gives you mutation through a shared reference. Put them together, Rc&lt;RefCell&lt;T&gt;&gt;, and you get many…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/smart-pointers/rc-refcell-t-shared-state-you-can-change/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Rc&lt;RefCell&lt;T&gt;&gt;: shared state you can change · Smart Pointers (Rust) | RustArena" />
+    <meta property="og:description" content="Rc&lt;T&gt; gives you many owners, but read-only. RefCell&lt;T&gt; gives you mutation through a shared reference. Put them together, Rc&lt;RefCell&lt;T&gt;&gt;, and you get many…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/smart-pointers/rc-refcell-t-shared-state-you-can-change/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Rc\u003cRefCell\u003cT>>: shared state you can change","description":"Rc\u003cT> gives you many owners, but read-only. RefCell\u003cT> gives you mutation through a shared reference. Put them together, Rc\u003cRefCell\u003cT>>, and you get many…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/smart-pointers/rc-refcell-t-shared-state-you-can-change/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Smart Pointers</nav>
+<p>Step 6 of 7</p>
+<h1>Rc&lt;RefCell&lt;T&gt;&gt;: shared state you can change</h1>
+<p><code>Rc&lt;T&gt;</code> gives you many owners, but read-only. <code>RefCell&lt;T&gt;</code> gives you mutation through a shared reference. Put them together, <code>Rc&lt;RefCell&lt;T&gt;&gt;</code>, and you get <strong>many owners who can all change the value</strong>. It&#39;s the standard way to share mutable state in single-threaded Rust (in threaded code the same idea is <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>).</p>
+<h2>A shared ledger</h2>
+<p>Every account records its transactions in one bank-wide ledger. Each <code>Account</code> holds its own <code>Rc</code> to the ledger:</p>
+<pre><code class="language-rust">use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Account {
+    name: String,
+    balance: i64,
+    ledger: Rc&lt;RefCell&lt;Vec&lt;String&gt;&gt;&gt;,
+}
+
+impl Account {
+    fn new(name: &amp;str, ledger: &amp;Rc&lt;RefCell&lt;Vec&lt;String&gt;&gt;&gt;) -&gt; Account {
+        Account { name: name.to_string(), balance: 0, ledger: Rc::clone(ledger) }
+    }
+
+    fn deposit(&amp;mut self, amount: i64) {
+        self.balance += amount;
+        self.ledger.borrow_mut().push(format!(&quot;{} +{}&quot;, self.name, amount));
+    }
+}
+
+fn main() {
+    let ledger = Rc::new(RefCell::new(Vec::new()));
+    let mut alice = Account::new(&quot;alice&quot;, &amp;ledger);
+    let mut bob = Account::new(&quot;bob&quot;, &amp;ledger);
+    alice.deposit(100);
+    bob.deposit(40);
+    alice.deposit(5);
+
+    println!(&quot;alice {}, bob {}&quot;, alice.balance, bob.balance);
+    for entry in ledger.borrow().iter() {
+        println!(&quot;{entry}&quot;);
+    }
+    println!(&quot;ledger owners: {}&quot;, Rc::strong_count(&amp;ledger));
+}
+</code></pre>
+<pre><code class="language-text">alice 105, bob 40
+alice +100
+bob +40
+alice +5
+ledger owners: 3
+</code></pre>
+<ul>
+<li><code>self.ledger.borrow_mut()</code>: the method call looks through the <code>Rc</code> (Deref) to the <code>RefCell</code>, then borrows it mutably for this one statement.</li>
+<li>All three owners (<code>ledger</code>, <code>alice.ledger</code>, <code>bob.ledger</code>) see the same three entries.</li>
+</ul>
+<h2>A graph of nodes</h2>
+<p>Graphs are the other classic: a node can be the target of many edges, so no single edge owns it.</p>
+<pre><code class="language-rust">use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Room {
+    name: String,
+    exits: Vec&lt;Rc&lt;RefCell&lt;Room&gt;&gt;&gt;,
+}
+
+type RoomRef = Rc&lt;RefCell&lt;Room&gt;&gt;;
+
+fn room(name: &amp;str) -&gt; RoomRef {
+    Rc::new(RefCell::new(Room { name: name.to_string(), exits: Vec::new() }))
+}
+
+fn connect(from: &amp;RoomRef, to: &amp;RoomRef) {
+    from.borrow_mut().exits.push(Rc::clone(to));
+}
+
+fn main() {
+    let gate = room(&quot;gate&quot;);
+    let hall = room(&quot;hall&quot;);
+    let arena = room(&quot;arena&quot;);
+    connect(&amp;gate, &amp;hall);
+    connect(&amp;hall, &amp;arena);
+    connect(&amp;gate, &amp;arena);
+
+    // Rename through one handle: every edge sees the change.
+    arena.borrow_mut().name = String::from(&quot;grand arena&quot;);
+
+    for r in [&amp;gate, &amp;hall, &amp;arena] {
+        let r = r.borrow();
+        let exits: Vec&lt;String&gt; = r.exits.iter().map(|e| e.borrow().name.clone()).collect();
+        println!(&quot;{} -&gt; {:?}&quot;, r.name, exits);
+    }
+}
+</code></pre>
+<pre><code class="language-text">gate -&gt; [&quot;hall&quot;, &quot;grand arena&quot;]
+hall -&gt; [&quot;grand arena&quot;]
+grand arena -&gt; []
+</code></pre>
+<p>A <strong>type alias</strong> (<code>type RoomRef = Rc&lt;RefCell&lt;Room&gt;&gt;;</code>) gives the long type a short name. This graph only has edges going &quot;forward&quot;. If two rooms pointed at each other, the counts would never reach zero: that&#39;s the last step&#39;s topic.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Borrowing the same RefCell twice in one operation.</strong> A <code>transfer(&amp;acct, &amp;acct, 10)</code> that calls <code>from.borrow_mut()</code> and <code>to.borrow_mut()</code> panics when both are the same account. Check <code>Rc::ptr_eq(from, to)</code> first.</li>
+<li><strong>Holding a borrow across a call</strong> that borrows again, as in the previous step.</li>
+<li><strong><code>Rc&lt;RefCell&lt;T&gt;&gt;</code> everywhere.</strong> In code review it&#39;s often a sign that ownership wasn&#39;t thought through. Many designs are simpler with one owner (say, a <code>Vec&lt;Room&gt;</code>) and indexes instead of pointers. Use shared mutable state when the problem really has it.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Players share one scoreboard. Implement:</p>
+<ul>
+<li><code>Player::join(name, board) -&gt; Player</code>: keeps an <code>Rc</code> to the board and adds the name to it with 0 points.</li>
+<li><code>Player::score(&amp;self, points)</code>: adds the points to this player&#39;s entry on the shared board.</li>
+<li><code>points_of(board, name) -&gt; u32</code>: the player&#39;s points, or 0 if they never joined.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn transfer(from: &amp;AccountRef, to: &amp;AccountRef, amount: u64) -&gt; Result&lt;(), String&gt;</code> for shared accounts:</p>
+<ul>
+<li>If <code>from</code> and <code>to</code> are the same account (<code>Rc::ptr_eq</code>), return <code>Err(&quot;same account&quot;.to_string())</code>. Without this check, borrowing it mutably twice would panic.</li>
+<li>If <code>from</code> has less than <code>amount</code>, return <code>Err(&quot;insufficient funds&quot;.to_string())</code> and change nothing.</li>
+<li>Otherwise move the money and return <code>Ok(())</code>.</li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>A tiny social network: users follow each other. Each <code>User</code> has a name, a list of users they follow, and a follower count. Write:</p>
+<ul>
+<li><code>fn user(name: &amp;str) -&gt; UserRef</code>: a new user with no follows and 0 followers.</li>
+<li><code>fn follow(who: &amp;UserRef, target: &amp;UserRef)</code>: <code>who</code> follows <code>target</code> (push a clone of <code>target</code> into <code>who</code>&#39;s <code>following</code>, add 1 to <code>target</code>&#39;s <code>followers</code>). Following yourself or someone you already follow does nothing.</li>
+<li><code>fn most_followed(users: &amp;[UserRef]) -&gt; Option&lt;String&gt;</code>: the name of the user with the most followers (the first one listed wins a tie), <code>None</code> for an empty slice.</li>
+</ul>
+
+<p><a href="/RustArena/learn/smart-pointers/refcell-and-cell-changing-data-behind-and">Previous: RefCell and Cell: changing data behind &amp;</a> <a href="/RustArena/learn/smart-pointers/weak-t-parent-links-without-leaks">Next: Weak&lt;T&gt;: parent links without leaks</a></p></main></div>
+  </body>
+</html>

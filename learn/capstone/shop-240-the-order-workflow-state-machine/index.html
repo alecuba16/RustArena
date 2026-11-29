@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>SHOP-240: the order workflow state machine · Capstone: Real Tickets (Rust) | RustArena</title>
+    <meta name="description" content="&gt; SHOP-240: Enforce the order lifecycle &gt; &gt; Orders have been shipped without payment and refunded after delivery, because any code could set order.status…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/capstone/shop-240-the-order-workflow-state-machine/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="SHOP-240: the order workflow state machine · Capstone: Real Tickets (Rust) | RustArena" />
+    <meta property="og:description" content="&gt; SHOP-240: Enforce the order lifecycle &gt; &gt; Orders have been shipped without payment and refunded after delivery, because any code could set order.status…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/capstone/shop-240-the-order-workflow-state-machine/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SHOP-240: the order workflow state machine","description":"> SHOP-240: Enforce the order lifecycle > > Orders have been shipped without payment and refunded after delivery, because any code could set order.status…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/capstone/shop-240-the-order-workflow-state-machine/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Capstone › Capstone: Real Tickets</nav>
+<p>Step 5 of 6</p>
+<h1>SHOP-240: the order workflow state machine</h1>
+<blockquote>
+<p><strong>SHOP-240: Enforce the order lifecycle</strong></p>
+<p>Orders have been shipped without payment and refunded after delivery, because any code could set <code>order.status = &quot;shipped&quot;</code>. Model the workflow so that only legal transitions are possible, and every illegal one gets a clear error.</p>
+</blockquote>
+<p>An <strong>enum state machine</strong> (module 42) makes illegal states unrepresentable: each state is a variant that carries exactly the data that exists in that state (a tracking number only once shipped), and one function decides every transition. Matching on the <code>(state, event)</code> <strong>tuple</strong> lists the legal moves explicitly, and a final catch-all arm rejects everything else:</p>
+<pre><code class="language-rust">#[derive(Debug)]
+enum Door {
+    Open,
+    Closed,
+    Locked { code: u32 },
+}
+
+#[derive(Debug)]
+enum Action {
+    Close,
+    Lock(u32),
+    Unlock(u32),
+    Open,
+}
+
+fn step(door: Door, action: &amp;Action) -&gt; Result&lt;Door, (Door, String)&gt; {
+    match (door, action) {
+        (Door::Open, Action::Close) =&gt; Ok(Door::Closed),
+        (Door::Closed, Action::Open) =&gt; Ok(Door::Open),
+        (Door::Closed, Action::Lock(code)) =&gt; Ok(Door::Locked { code: *code }),
+        (Door::Locked { code }, Action::Unlock(attempt)) if *attempt == code =&gt; Ok(Door::Closed),
+        (door @ Door::Locked { .. }, Action::Unlock(_)) =&gt; Err((door, &quot;wrong code&quot;.to_string())),
+        (door, action) =&gt; {
+            let why = format!(&quot;cannot {action:?} while {door:?}&quot;);
+            Err((door, why))
+        }
+    }
+}
+
+fn main() {
+    let actions = [Action::Close, Action::Lock(1234), Action::Open, Action::Unlock(1111), Action::Unlock(1234), Action::Open];
+    let mut door = Door::Open;
+    for action in &amp;actions {
+        door = match step(door, action) {
+            Ok(next) =&gt; next,
+            Err((unchanged, why)) =&gt; {
+                println!(&quot;rejected {action:?}: {why}&quot;);
+                unchanged
+            }
+        };
+    }
+    println!(&quot;final: {door:?}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">rejected Open: cannot Open while Locked { code: 1234 }
+rejected Unlock(1111): wrong code
+final: Open
+</code></pre>
+<ul>
+<li><code>step</code> takes the state <strong>by value</strong> and returns the next one, so nobody can keep using the old state by accident.</li>
+<li>When an action is rejected, the error hands the unchanged state back (<code>Err((door, why))</code>), so the caller can carry on. That&#39;s a useful pattern for any function that consumes a value and might fail.</li>
+<li><code>door @ Door::Locked { .. }</code> matches a locked door and binds the whole value to <code>door</code> at the same time.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>A catch-all arm too early.</strong> Arms are tried top to bottom; <code>(state, _) =&gt; Err(...)</code> above the legal transitions makes them unreachable (the compiler warns about it).</li>
+<li><strong>Status strings plus separate optional fields</strong> (<code>status: String</code>, <code>tracking: Option&lt;String&gt;</code>): nothing stops <code>&quot;shipped&quot;</code> without a tracking number. Put the data inside the variant.</li>
+<li><strong>Validating data in the wrong place.</strong> &quot;Payment must be positive&quot; belongs to the transition that takes the payment, so it&#39;s checked exactly when it matters.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Implement the order workflow. The seed defines <code>OrderState</code>, <code>Event</code> and <code>TransitionError</code> (with thiserror). Write:</p>
+<ul>
+<li><code>OrderState::name()</code>: <code>created</code>, <code>paid</code>, <code>shipped</code>, <code>delivered</code>, <code>cancelled</code>; and <code>Event::name()</code>: <code>pay</code>, <code>ship</code>, <code>deliver</code>, <code>cancel</code></li>
+<li><code>OrderState::describe()</code>: <code>created</code>, <code>paid 25.00</code> (the amount in cents shown with two decimals), <code>shipped, tracking TRK123</code>, <code>delivered</code>, <code>cancelled: REASON</code></li>
+<li><code>fn apply(state: OrderState, event: Event) -&gt; Result&lt;OrderState, TransitionError&gt;</code> with these legal transitions: Created + Pay becomes Paid (a payment of 0 is <code>ZeroPayment</code>); Paid + Ship becomes Shipped (an empty or all-spaces tracking number is <code>EmptyTracking</code>); Shipped + Deliver becomes Delivered; Created or Paid + Cancel becomes Cancelled. Anything else is <code>NotAllowed { state: state.name(), event: event.name() }</code>.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<blockquote>
+<p><strong>SUP-118: Replay the support ticket log</strong></p>
+<p>The helpdesk exports every action as a line of text. We need the final state of every ticket, plus a list of actions the old system wrongly accepted.</p>
+</blockquote>
+<p>Standard input has one action per line: <code>TICKET ACTION [NAME]</code>. A ticket that appears for the first time starts <strong>open</strong>. The actions and their legal transitions:</p>
+<ul>
+<li><code>assign NAME</code>: open becomes <strong>in progress (NAME)</strong>; in progress becomes in progress with the new name</li>
+<li><code>resolve</code>: in progress becomes <strong>resolved</strong></li>
+<li><code>reopen</code>: resolved becomes <strong>open</strong></li>
+<li><code>close</code>: resolved becomes <strong>closed</strong></li>
+</ul>
+<p>For every illegal action, print <code>rejected: TICKET ACTION (ticket is STATE)</code> as you go, and leave the ticket unchanged. At the end, print every ticket in order of its id with <code>TICKET: STATE</code>, where STATE is <code>open</code>, <code>in progress (NAME)</code>, <code>resolved</code> or <code>closed</code>. Ignore lines that don&#39;t have a known action or are missing the name for <code>assign</code> (they don&#39;t create a ticket either).</p>
+<p>Model the state as an enum with a <code>describe()</code> method, and keep the tickets in a <code>BTreeMap&lt;String, TicketState&gt;</code>.</p>
+
+<h3>Challenge 3</h3>
+<blockquote>
+<p><strong>CMS-77: Articles must be reviewed before publishing</strong></p>
+<p>An intern published a draft by calling <code>publish()</code> directly. Make that impossible at compile time.</p>
+</blockquote>
+<p>Use the <strong>typestate pattern</strong> (module 34): a separate type per state, where each method consumes <code>self</code> and returns the next state&#39;s type, so calling a method in the wrong state doesn&#39;t compile. Write:</p>
+<ul>
+<li><code>Draft::new(title: &amp;str) -&gt; Draft</code> (empty body), <code>Draft::write(self, text: &amp;str) -&gt; Draft</code> (appends <code>text</code> to the body, with a space between pieces), <code>Draft::submit(self) -&gt; InReview</code></li>
+<li><code>InReview::approve(self, reviewer: &amp;str) -&gt; Published</code> and <code>InReview::reject(self) -&gt; Draft</code> (back to editing, body kept)</li>
+<li><code>Published::headline(&amp;self) -&gt; String</code> returning <code>TITLE (approved by REVIEWER)</code>, and <code>Published::body(&amp;self) -&gt; &amp;str</code></li>
+</ul>
+<p>There&#39;s no <code>publish</code> on <code>Draft</code> at all: the only way to a <code>Published</code> is through review.</p>
+
+<p><a href="/RustArena/learn/capstone/ops-330-validate-the-deploy-config">Previous: OPS-330: validate the deploy config</a> <a href="/RustArena/learn/capstone/review-9-refactor-for-code-review">Next: REVIEW-9: refactor for code review</a></p></main></div>
+  </body>
+</html>

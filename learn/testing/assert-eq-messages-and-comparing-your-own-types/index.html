@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>assert_eq!, messages, and comparing your own types · Testing (Rust) | RustArena</title>
+    <meta name="description" content="When a test fails, the first thing you read is its message. Good messages save real time. What a failure looks like asserteq! and assertne! print both…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/testing/assert-eq-messages-and-comparing-your-own-types/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="assert_eq!, messages, and comparing your own types · Testing (Rust) | RustArena" />
+    <meta property="og:description" content="When a test fails, the first thing you read is its message. Good messages save real time. What a failure looks like asserteq! and assertne! print both…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/testing/assert-eq-messages-and-comparing-your-own-types/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"assert_eq!, messages, and comparing your own types","description":"When a test fails, the first thing you read is its message. Good messages save real time. What a failure looks like asserteq! and assertne! print both…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/testing/assert-eq-messages-and-comparing-your-own-types/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Testing</nav>
+<p>Step 2 of 6</p>
+<h1>assert_eq!, messages, and comparing your own types</h1>
+<p>When a test fails, the first thing you read is its message. Good messages save real time.</p>
+<h2>What a failure looks like</h2>
+<p><code>assert_eq!</code> and <code>assert_ne!</code> print both values when they fail. By convention the first argument is the value your code produced and the second is the one you expected, though Rust only calls them <code>left</code> and <code>right</code>. Any extra arguments after the two values are a <strong>custom message</strong>, written like a <code>format!</code> string:</p>
+<pre><code class="language-rust">fn add_vat(cents: u32) -&gt; u32 {
+    cents + cents / 5
+}
+
+fn main() {
+    assert_eq!(add_vat(100), 120);
+    println!(&quot;100 is fine&quot;);
+    let price = 7;
+    assert_eq!(add_vat(price), 9, &quot;add_vat({price}) should round up&quot;);
+    println!(&quot;7 is fine&quot;);
+}
+</code></pre>
+<pre><code class="language-text">100 is fine
+</code></pre>
+<p>The second assert fails (<code>7 / 5</code> is 1, so the result is 8) and the program stops with:</p>
+<pre><code class="language-text">thread &#39;main&#39; (4242) panicked at src/main.rs:9:5:
+assertion `left == right` failed: add_vat(7) should round up
+  left: 8
+ right: 9
+</code></pre>
+<p>The message names the input, so you know which case failed without opening the test. That matters most in tests that check many inputs.</p>
+<h2>Comparing your own types</h2>
+<p><code>assert_eq!</code> needs two things from the values: <code>PartialEq</code> (to compare them with <code>==</code>) and <code>Debug</code> (to print them when they differ). For your own structs and enums, derive both:</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq)]
+struct Order {
+    qty: u32,
+    item: String,
+}
+
+fn parse_order(line: &amp;str) -&gt; Option&lt;Order&gt; {
+    let (qty, item) = line.split_once(&quot; x &quot;)?;
+    let qty: u32 = qty.trim().parse().ok()?;
+    Some(Order { qty, item: item.trim().to_string() })
+}
+
+fn main() {
+    assert_eq!(parse_order(&quot;3 x apple&quot;), Some(Order { qty: 3, item: String::from(&quot;apple&quot;) }));
+    assert_eq!(parse_order(&quot;lots of apples&quot;), None);
+    println!(&quot;{:?}&quot;, parse_order(&quot;2 x pear&quot;));
+}
+</code></pre>
+<pre><code class="language-text">Some(Order { qty: 2, item: &quot;pear&quot; })
+</code></pre>
+<p>Comparing the whole <code>Option&lt;Order&gt;</code> in one assert checks every field at once, and if it fails you see both complete values.</p>
+<h2>Floating point</h2>
+<p><code>0.1 + 0.2 == 0.3</code> is <code>false</code> with floats (try it), so don&#39;t <code>assert_eq!</code> computed <code>f64</code>s. Check they&#39;re close instead: <code>assert!((actual - expected).abs() &lt; 1e-9, &quot;got {actual}&quot;)</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Missing <code>Debug</code></strong>: <code>assert_eq!</code> on a struct without it is <code>error[E0277]: `Order` doesn&#39;t implement `Debug`</code>. Missing <code>PartialEq</code> gives <code>error[E0369]: binary operation `==` cannot be applied to type `Order`</code>.</li>
+<li><strong>Only checking the happy path.</strong> A test with a typical input catches typos; bugs live in the unusual inputs.</li>
+<li><strong><code>assert!(a == b)</code> instead of <code>assert_eq!(a, b)</code></strong>: it works, but a failure only says the condition was false, without showing the two values.</li>
+</ul>
+
+<h2>Your task</h2>
+<p><code>apply_discount</code> takes an order total in cents and a discount code: <code>SAVE10</code> takes 10% off, <code>HALF</code> halves the total (rounding down, so an odd number of cents loses the half cent), and any other code changes nothing. Write at least <strong>3 tests</strong>, and give at least one <code>assert_eq!</code> a custom message. Your tests must catch every planted bug.</p>
+
+<h3>Challenge 2</h3>
+<p><code>parse_order</code> turns a line like <code>3 x apple</code> into an <code>Order</code>. Quantities must be whole numbers of at least 1, and spaces around the item name are ignored. Anything else gives <code>None</code>. Write at least <strong>3 tests</strong> that compare whole <code>Option&lt;Order&gt;</code> values with <code>assert_eq!</code>.</p>
+
+<h3>Challenge 3</h3>
+<p><code>to_fahrenheit</code> converts Celsius to Fahrenheit (<code>F = C * 9 / 5 + 32</code>). Float results shouldn&#39;t be compared with <code>==</code>, so write a helper <code>fn close(a: f64, b: f64) -&gt; bool</code> (true when they differ by less than <code>1e-9</code>) and use it in at least <strong>2 tests</strong> with <code>assert!</code>, including a custom message that shows the actual value.</p>
+
+<p><a href="/RustArena/learn/testing/your-first-test">Previous: Your first test</a> <a href="/RustArena/learn/testing/tests-that-catch-bugs">Next: Tests that catch bugs</a></p></main></div>
+  </body>
+</html>

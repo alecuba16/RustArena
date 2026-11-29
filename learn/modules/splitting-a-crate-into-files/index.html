@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Splitting a crate into files · Modules, Crates and Cargo (Rust) | RustArena</title>
+    <meta name="description" content="So far every module was an inline mod name { ... } block in one file (this site compiles a single main.rs). In a real project, each module usually gets…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/modules/splitting-a-crate-into-files/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Splitting a crate into files · Modules, Crates and Cargo (Rust) | RustArena" />
+    <meta property="og:description" content="So far every module was an inline mod name { ... } block in one file (this site compiles a single main.rs). In a real project, each module usually gets…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/modules/splitting-a-crate-into-files/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Splitting a crate into files","description":"So far every module was an inline mod name { ... } block in one file (this site compiles a single main.rs). In a real project, each module usually gets…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/modules/splitting-a-crate-into-files/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Modules, Crates and Cargo</nav>
+<p>Step 6 of 7</p>
+<h1>Splitting a crate into files</h1>
+<p>So far every module was an inline <code>mod name { ... }</code> block in one file (this site compiles a single <code>main.rs</code>). In a real project, each module usually gets its own file. The <strong>module tree stays exactly the same</strong>; only where the code is stored changes.</p>
+<p>First, two words people mix up:</p>
+<ul>
+<li>A <strong>crate</strong> is what the compiler builds in one go: a tree of modules starting at a <strong>crate root</strong> file. A <strong>binary crate</strong> has a <code>fn main</code> and becomes a program (root: <code>src/main.rs</code>). A <strong>library crate</strong> has no <code>main</code>; it&#39;s code for other crates to use (root: <code>src/lib.rs</code>).</li>
+<li>A <strong>package</strong> is what <code>cargo new</code> creates: a <code>Cargo.toml</code> plus one or more crates (at most one library, any number of binaries).</li>
+</ul>
+<p>The garden from the first step, split into files:</p>
+<pre><code class="language-text">garden-app/
+├── Cargo.toml
+└── src/
+    ├── main.rs             crate root: declares `mod garden;`
+    ├── garden.rs           the module garden
+    └── garden/
+        └── vegetables.rs   the module garden::vegetables
+</code></pre>
+<p><code>src/main.rs</code>:</p>
+<pre><code class="language-rust">mod garden; // &quot;the module garden&#39;s code is in garden.rs&quot;
+
+fn main() {
+    garden::report();
+}
+</code></pre>
+<p><code>src/garden.rs</code>:</p>
+<pre><code class="language-rust">pub mod vegetables; // &quot;its child vegetables is in garden/vegetables.rs&quot;
+
+pub fn report() {
+    println!(&quot;harvested {} carrots&quot;, vegetables::harvest());
+}
+</code></pre>
+<p><code>src/garden/vegetables.rs</code>:</p>
+<pre><code class="language-rust">pub fn harvest() -&gt; u32 {
+    12
+}
+</code></pre>
+<p>And the one-file version, which compiles to exactly the same program:</p>
+<pre><code class="language-rust">mod garden {
+    pub mod vegetables {
+        pub fn harvest() -&gt; u32 {
+            12
+        }
+    }
+
+    pub fn report() {
+        println!(&quot;harvested {} carrots&quot;, vegetables::harvest());
+    }
+}
+
+fn main() {
+    garden::report();
+}
+</code></pre>
+<pre><code class="language-text">harvested 12 carrots
+</code></pre>
+<p>The rules:</p>
+<ul>
+<li><code>mod garden;</code> with a <strong>semicolon</strong> instead of a block means &quot;the body is in another file&quot;. The compiler looks for <code>src/garden.rs</code>, or the older style <code>src/garden/mod.rs</code>.</li>
+<li>Inside <code>garden.rs</code>, <code>pub mod vegetables;</code> looks in a folder named after the parent: <code>src/garden/vegetables.rs</code> (or <code>src/garden/vegetables/mod.rs</code>).</li>
+<li>A file does <strong>not</strong> become a module just by existing. Only a <code>mod</code> line in its parent includes it; a forgotten file is silently ignored (rust-analyzer shows &quot;file not included in module tree&quot;).</li>
+<li><code>mod</code> is not an import. Each module is declared <strong>once</strong>, in its parent. Everywhere else, refer to it with paths and <code>use</code>.</li>
+<li><code>garden.rs</code> or <code>garden/mod.rs</code>? Both work. The newer <code>garden.rs</code> style (Rust 2018 and later) avoids an editor full of tabs named <code>mod.rs</code>; some older projects still use <code>mod.rs</code>. Don&#39;t create both for the same module: that&#39;s <code>error[E0761]</code>.</li>
+</ul>
+<p>Privacy, paths and <code>use</code> work exactly as in the inline version: inside <code>vegetables.rs</code>, <code>super::</code> is <code>garden</code>, and <code>crate::</code> is still the root.</p>
+<h2>A library and a binary in one package</h2>
+<p>A very common layout puts the logic in a library crate and keeps the binary thin. Tests, benchmarks and other programs can then use the library too.</p>
+<pre><code class="language-text">inventory/
+├── Cargo.toml          [package] name = &quot;inventory&quot;
+└── src/
+    ├── lib.rs          library crate root
+    ├── stock.rs        the library&#39;s module stock
+    └── main.rs         binary crate root
+</code></pre>
+<p><code>src/lib.rs</code>:</p>
+<pre><code class="language-rust">mod stock;
+
+pub use stock::Item;
+</code></pre>
+<p><code>src/main.rs</code>:</p>
+<pre><code class="language-rust">use inventory::Item; // the library crate, named after the package
+
+fn main() {
+    let bolts = Item::new(&quot;bolt&quot;, 40);
+    println!(&quot;{}: {}&quot;, bolts.name, bolts.qty());
+}
+</code></pre>
+<p>The binary is a <em>separate crate</em> that depends on the library: it refers to it by the package name (<code>inventory::</code>), and it can only use the library&#39;s <code>pub</code> items. Inside the library, paths start with <code>crate::</code> as usual. (Dashes in a package name become underscores in code: package <code>my-tool</code> is <code>my_tool::</code>.)</p>
+<p>More binaries go in <code>src/bin/name.rs</code> (run with <code>cargo run --bin name</code>), examples in <code>examples/</code> (<code>cargo run --example name</code>), and integration tests in <code>tests/</code> (the testing module).</p>
+
+<h2>Your task</h2>
+<p>Here is a project split into three files. Write the same program as <strong>one file</strong>, replacing each <code>mod name;</code> line with an inline <code>mod name { ... }</code> block that holds that file&#39;s code. It should print <code>Ferris enters with 3 wins</code>.</p>
+<p><code>src/main.rs</code>:</p>
+<pre><code class="language-rust">mod arena;
+
+fn main() {
+    let fighter = arena::fighters::Fighter::new(&quot;Ferris&quot;, 3);
+    println!(&quot;{}&quot;, arena::announce(&amp;fighter));
+}
+</code></pre>
+<p><code>src/arena.rs</code>:</p>
+<pre><code class="language-rust">pub mod fighters;
+
+use fighters::Fighter;
+
+pub fn announce(f: &amp;Fighter) -&gt; String {
+    format!(&quot;{} enters with {} wins&quot;, f.name, f.wins())
+}
+</code></pre>
+<p><code>src/arena/fighters.rs</code>:</p>
+<pre><code class="language-rust">pub struct Fighter {
+    pub name: String,
+    wins: u32,
+}
+
+impl Fighter {
+    pub fn new(name: &amp;str, wins: u32) -&gt; Fighter {
+        Fighter { name: name.to_string(), wins }
+    }
+
+    pub fn wins(&amp;self) -&gt; u32 {
+        self.wins
+    }
+}
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Here&#39;s the library-plus-binary package from the lesson. Write it as one file: an inline <code>mod inventory { ... }</code> stands in for the library crate (<code>src/lib.rs</code>, with its private module <code>stock</code> inside), so that <code>main.rs</code>&#39;s line <code>use inventory::Item;</code> works unchanged. It should print <code>bolt: 40</code>.</p>
+<p><code>src/lib.rs</code>:</p>
+<pre><code class="language-rust">mod stock;
+
+pub use stock::Item;
+</code></pre>
+<p><code>src/stock.rs</code>:</p>
+<pre><code class="language-rust">pub struct Item {
+    pub name: String,
+    qty: u32,
+}
+
+impl Item {
+    pub fn new(name: &amp;str, qty: u32) -&gt; Item {
+        Item { name: name.to_string(), qty }
+    }
+
+    pub fn qty(&amp;self) -&gt; u32 {
+        self.qty
+    }
+}
+</code></pre>
+<p><code>src/main.rs</code>:</p>
+<pre><code class="language-rust">use inventory::Item;
+
+fn main() {
+    let bolts = Item::new(&quot;bolt&quot;, 40);
+    println!(&quot;{}: {}&quot;, bolts.name, bolts.qty());
+}
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Design it yourself. Write a one-file program whose inline modules match this file tree exactly:</p>
+<pre><code class="language-text">src/
+├── main.rs        fn main
+├── orders.rs      pub struct Order { pub id: u32, pub cents: u32 }
+│                  pub fn sample() -&gt; Vec&lt;Order&gt;
+│                      orders #1 (1000 cents) and #2 (250 cents)
+├── orders/
+│   └── tax.rs     pub fn with_vat(cents: u32) -&gt; u32
+│                      adds 20%: cents * 120 / 100
+└── report.rs      pub fn line(order: &amp;Order) -&gt; String
+                       uses orders::tax::with_vat through a crate:: path
+</code></pre>
+<p><code>main</code> prints the report line of every order from <code>orders::sample()</code>:</p>
+<pre><code>order #1: 1200 cents incl. VAT
+order #2: 300 cents incl. VAT
+</code></pre>
+
+<p><a href="/RustArena/learn/modules/re-exports-with-pub-use">Previous: Re-exports with pub use</a> <a href="/RustArena/learn/modules/cargo-dependencies-versions-features-workspaces">Next: Cargo: dependencies, versions, features, workspaces</a></p></main></div>
+  </body>
+</html>

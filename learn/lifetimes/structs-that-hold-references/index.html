@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Structs that hold references · Lifetimes (Rust) | RustArena</title>
+    <meta name="description" content="A struct can hold a reference instead of owning its data. That's how fast parsers work: instead of copying every piece of the input into new Strings,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/lifetimes/structs-that-hold-references/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Structs that hold references · Lifetimes (Rust) | RustArena" />
+    <meta property="og:description" content="A struct can hold a reference instead of owning its data. That's how fast parsers work: instead of copying every piece of the input into new Strings,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/lifetimes/structs-that-hold-references/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Structs that hold references","description":"A struct can hold a reference instead of owning its data. That's how fast parsers work: instead of copying every piece of the input into new Strings,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/lifetimes/structs-that-hold-references/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Lifetimes</nav>
+<p>Step 4 of 7</p>
+<h1>Structs that hold references</h1>
+<p>A struct can hold a reference instead of owning its data. That&#39;s how fast parsers work: instead of copying every piece of the input into new <code>String</code>s, they hand out slices of the original text. But a struct holding a reference must not outlive the data it points at, so the struct gets a <strong>lifetime parameter</strong>:</p>
+<pre><code class="language-rust-error">struct Tokenizer {
+    rest: &amp;str,
+}
+
+fn main() {}
+</code></pre>
+<pre><code class="language-compiler">error[E0106]: missing lifetime specifier
+</code></pre>
+<p>With the lifetime declared, here&#39;s a small tokenizer that splits a command into words, without copying a single byte:</p>
+<pre><code class="language-rust">struct Tokenizer&lt;&#39;a&gt; {
+    rest: &amp;&#39;a str,
+}
+
+impl&lt;&#39;a&gt; Tokenizer&lt;&#39;a&gt; {
+    fn new(input: &amp;&#39;a str) -&gt; Self {
+        Tokenizer { rest: input }
+    }
+
+    fn next_token(&amp;mut self) -&gt; Option&lt;&amp;&#39;a str&gt; {
+        let trimmed = self.rest.trim_start();
+        if trimmed.is_empty() {
+            return None;
+        }
+        let end = trimmed.find(&#39; &#39;).unwrap_or(trimmed.len());
+        let (token, rest) = trimmed.split_at(end);
+        self.rest = rest;
+        Some(token)
+    }
+}
+
+fn main() {
+    let command = String::from(&quot;move  north 3&quot;);
+    let mut t = Tokenizer::new(&amp;command);
+    let mut tokens = Vec::new();
+    while let Some(tok) = t.next_token() {
+        tokens.push(tok);
+    }
+    println!(&quot;{:?}&quot;, tokens);
+}
+</code></pre>
+<pre><code class="language-text">[&quot;move&quot;, &quot;north&quot;, &quot;3&quot;]
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>struct Tokenizer&lt;&#39;a&gt; { rest: &amp;&#39;a str }</code>: &quot;a Tokenizer borrows a string for some lifetime <code>&#39;a</code>, and can&#39;t outlive it&quot;.</li>
+<li><code>impl&lt;&#39;a&gt; Tokenizer&lt;&#39;a&gt;</code>: the impl block declares <code>&#39;a</code> before using it, exactly like <code>impl&lt;T&gt; Wrapper&lt;T&gt;</code> for generics.</li>
+<li><code>fn new(input: &amp;&#39;a str) -&gt; Self</code> ties the tokenizer to its input.</li>
+<li><code>fn next_token(&amp;mut self) -&gt; Option&lt;&amp;&#39;a str&gt;</code> is the important one. The tokens borrow from <strong>the input</strong> (<code>&#39;a</code>), not from the tokenizer.</li>
+</ul>
+<h2>Why <code>&amp;&#39;a str</code> and not just <code>&amp;str</code>?</h2>
+<p>With <code>-&gt; Option&lt;&amp;str&gt;</code>, elision rule 3 would tie each token to <code>&amp;mut self</code>: the tokenizer would stay mutably borrowed for as long as the token is used. Collecting tokens in a loop would then fail, because the next call needs <code>&amp;mut t</code> again while the earlier tokens (in <code>tokens</code>) still hold the borrow:</p>
+<pre><code class="language-compiler">error[E0499]: cannot borrow `t` as mutable more than once at a time
+   |
+   |     while let Some(tok) = t.next_token() {
+   |                           ^ `t` was mutably borrowed here in the previous iteration of the loop
+   |         tokens.push(tok);
+   |         ------ first borrow used here, in later iteration of loop
+</code></pre>
+<p>Writing <code>&#39;a</code> says the truth: a token is a slice of the original command, and stays valid as long as the command does, no matter what happens to the tokenizer.</p>
+<h2>The struct can&#39;t outlive its data</h2>
+<pre><code class="language-rust-error">struct Tokenizer&lt;&#39;a&gt; {
+    rest: &amp;&#39;a str,
+}
+
+fn main() {
+    let t;
+    {
+        let cmd = String::from(&quot;go north&quot;);
+        t = Tokenizer { rest: &amp;cmd };
+    }
+    println!(&quot;{}&quot;, t.rest);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0597]: `cmd` does not live long enough
+</code></pre>
+<p>Same error as in step 1, same fixes.</p>
+<h2>Returning a struct with a lifetime</h2>
+<p>A function that returns a borrowing struct can use elision, but write <code>&#39;_</code> so the reader sees that something is borrowed. Since Rust 1.89 the compiler warns if you hide it (<code>fn parse(line: &amp;str) -&gt; Entry</code> gives <code>warning: hiding a lifetime that&#39;s elided elsewhere is confusing</code>):</p>
+<pre><code class="language-rust">fn parse(line: &amp;str) -&gt; Entry&lt;&#39;_&gt; { ... }          // elided, but visible
+fn parse&lt;&#39;a&gt;(line: &amp;&#39;a str) -&gt; Entry&lt;&#39;a&gt; { ... }   // the same thing, spelled out
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>&lt;&#39;a&gt;</code> after <code>impl</code>.</strong> <code>impl Tokenizer&lt;&#39;a&gt;</code> gives <code>error[E0261]: use of undeclared lifetime name `&#39;a` </code>: a lifetime must be declared before it&#39;s used, so write <code>impl&lt;&#39;a&gt; Tokenizer&lt;&#39;a&gt;</code>.</li>
+<li><strong>Returning slices tied to <code>&amp;self</code> or <code>&amp;mut self</code></strong> when they really come from the input. The signature compiles, but callers hit E0499 or &quot;does not live long enough&quot; later. Return <code>&amp;&#39;a str</code>.</li>
+<li><strong>Using a borrowing struct for long-lived data.</strong> See the note below.</li>
+</ul>
+<h2>Workplace note</h2>
+<p>Borrowing structs are fast, but their lifetime spreads: anything that holds an <code>Entry&lt;&#39;a&gt;</code> needs a <code>&#39;a</code> too. Teams typically use them for short-lived <strong>views</strong> (parsers, iterators, a function that analyzes a buffer) and use owned <code>String</code> fields for data that&#39;s stored, returned through many layers, or sent to other threads. The last steps of this module come back to that choice.</p>
+
+<h2>Your task</h2>
+<p>Log lines look like <code>[WARN] disk almost full</code>. Give <code>LogLine</code> a lifetime so its fields can borrow from the line, and write <code>parse_log</code>: it returns <code>Some(LogLine)</code> with the text between the brackets as <code>level</code> and the rest (trimmed) as <code>message</code>, or <code>None</code> if the line doesn&#39;t start with <code>[</code> or has no <code>]</code>.</p>
+<p><code>line.strip_prefix(&#39;[&#39;)</code> returns the rest of the line after the <code>[</code>, or <code>None</code> if it doesn&#39;t start with one. Inside a function returning <code>Option</code>, <code>?</code> on an <code>Option</code> returns <code>None</code> early.</p>
+
+<h3>Challenge 2</h3>
+<p>Settings come as one string like <code>&quot;host=example.com; port=8080&quot;</code>. Write the method <code>get</code> on <code>KeyValues</code>: it splits the input on <code>;</code>, splits each pair at <code>=</code>, and returns the trimmed value for <code>key</code> (comparing the trimmed key), or <code>None</code>.</p>
+<p>The value must borrow from <strong>the input</strong> (<code>&#39;a</code>), not from the <code>KeyValues</code>: a hidden test drops the <code>KeyValues</code> and keeps using the value. Change the return type accordingly.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a whole program. The first line of stdin is a city; every following line is <code>name,city</code>. Read all of stdin into one <code>String</code>, parse the lines into a <code>Vec&lt;Person&gt;</code> where <code>struct Person&lt;&#39;a&gt; { name: &amp;&#39;a str, city: &amp;&#39;a str }</code> borrows (trimmed) slices of the input, and print the name of everyone in that city, one per line, followed by <code>&lt;n&gt; found</code>. Don&#39;t copy any names or cities into new <code>String</code>s.</p>
+
+<p><a href="/RustArena/learn/lifetimes/the-elision-rules">Previous: The elision rules</a> <a href="/RustArena/learn/lifetimes/static-references-that-live-forever">Next: 'static: references that live forever</a></p></main></div>
+  </body>
+</html>

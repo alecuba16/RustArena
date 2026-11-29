@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Multiple bounds, where clauses and returning impl Trait · Traits (Rust) | RustArena</title>
+    <meta name="description" content="A type parameter can need several traits at once. Join them with +: T: Display + PartialOrd means &quot;T can be printed with {} and compared with &lt; and &gt;&quot;.…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/traits/multiple-bounds-where-clauses-and-returning-impl-trait/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Multiple bounds, where clauses and returning impl Trait · Traits (Rust) | RustArena" />
+    <meta property="og:description" content="A type parameter can need several traits at once. Join them with +: T: Display + PartialOrd means &quot;T can be printed with {} and compared with &lt; and &gt;&quot;.…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/traits/multiple-bounds-where-clauses-and-returning-impl-trait/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Multiple bounds, where clauses and returning impl Trait","description":"A type parameter can need several traits at once. Join them with +: T: Display + PartialOrd means \"T can be printed with {} and compared with \u003c and >\".…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/traits/multiple-bounds-where-clauses-and-returning-impl-trait/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Traits</nav>
+<p>Step 5 of 6</p>
+<h1>Multiple bounds, where clauses and returning impl Trait</h1>
+<p>A type parameter can need several traits at once. Join them with <code>+</code>: <code>T: Display + PartialOrd</code> means &quot;T can be printed with <code>{}</code> <strong>and</strong> compared with <code>&lt;</code> and <code>&gt;</code>&quot;. When the bounds get long, move them into a <strong>where clause</strong> after the signature, so the function&#39;s name and parameters stay readable.</p>
+<pre><code class="language-rust">use std::fmt::Display;
+
+fn announce_max&lt;T&gt;(items: &amp;[T]) -&gt; String
+where
+    T: Display + PartialOrd,
+{
+    let mut best = &amp;items[0];
+    for item in items {
+        if item &gt; best {
+            best = item;
+        }
+    }
+    format!(&quot;winner: {best}&quot;)
+}
+
+fn main() {
+    println!(&quot;{}&quot;, announce_max(&amp;[3, 9, 4]));
+    println!(&quot;{}&quot;, announce_max(&amp;[&quot;pear&quot;, &quot;apple&quot;, &quot;plum&quot;]));
+    println!(&quot;{}&quot;, announce_max(&amp;[1.5, 0.25]));
+}
+</code></pre>
+<pre><code class="language-text">winner: 9
+winner: plum
+winner: 1.5
+</code></pre>
+<ul>
+<li><code>PartialOrd</code> makes <code>item &gt; best</code> legal; <code>Display</code> makes <code>{best}</code> legal. Remove either one and that line stops compiling.</li>
+<li>The <code>where</code> clause says the same as <code>fn announce_max&lt;T: Display + PartialOrd&gt;(items: &amp;[T])</code>. Pick whichever reads better. Teams usually switch to <code>where</code> once there are two or more type parameters or more than a couple of bounds, and <code>rustfmt</code> lays it out exactly as above.</li>
+<li>Strings compare alphabetically, so <code>&quot;plum&quot;</code> beats <code>&quot;pear&quot;</code> and <code>&quot;apple&quot;</code>.</li>
+</ul>
+<p>Several type parameters, each with its own bounds:</p>
+<pre><code class="language-rust">fn log_pair&lt;K, V&gt;(key: K, value: V) -&gt; String
+where
+    K: Display,
+    V: Debug + Clone,
+</code></pre>
+<h2>Returning impl Trait</h2>
+<p><code>impl Trait</code> also works in the <strong>return</strong> type: &quot;this function returns some type that implements the trait, and that&#39;s all you need to know&quot;.</p>
+<pre><code class="language-rust">use std::fmt::Display;
+
+fn badge(points: u32) -&gt; impl Display {
+    format!(&quot;[{points} pts]&quot;)
+}
+
+fn main() {
+    let b = badge(120);
+    println!(&quot;Ferris {b}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">Ferris [120 pts]
+</code></pre>
+<p>The caller can only use <code>b</code> as a <code>Display</code>: it can&#39;t call <code>String</code> methods on it, even though it really is a <code>String</code>. That&#39;s the point: the function is free to change the concrete type later without breaking callers. You&#39;ll use this most with iterators and closures, whose real types are long or can&#39;t even be written down.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Returning different types from <code>-&gt; impl Trait</code>.</strong> <code>impl Trait</code> stands for <strong>one</strong> concrete type, chosen by the function body. Two branches with different types don&#39;t compile:</li>
+</ul>
+<pre><code class="language-rust-error">use std::fmt::Display;
+
+fn label(n: u32) -&gt; impl Display {
+    if n == 0 { &quot;none&quot; } else { n }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, label(3));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: `if` and `else` have incompatible types
+</code></pre>
+<p>Here the fix is to return the same type from both branches (<code>n.to_string()</code> and <code>String::from(&quot;none&quot;)</code>). The compiler also suggests <code>Box&lt;dyn Display&gt;</code>; that&#39;s a trait object, coming up in a later module.</p>
+<ul>
+<li><strong>A missing bound.</strong> If you compare with <code>&gt;</code> but only wrote <code>T: Display</code>, you get <code>error[E0369]: binary operation `&gt;` cannot be applied to type `&amp;T` </code>, with a help line suggesting <code>T: PartialOrd</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn describe_range&lt;T&gt;(items: &amp;[T]) -&gt; String</code> that returns the smallest and largest item as <code>min..max</code>, for example <code>2..9</code>. An empty slice returns <code>empty</code>. Put the bounds (<code>Display</code> and <code>PartialOrd</code>) in a <code>where</code> clause.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn count_matches&lt;T&gt;(items: &amp;[T], target: &amp;T) -&gt; String</code> that counts how many items equal <code>target</code> and returns <code>&lt;count&gt; x &lt;target&gt;</code>, for example <code>3 x apple</code>. Use a <code>where</code> clause with the two bounds you need (one for <code>==</code>, one for printing).</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>fn breaking_news(headline: &amp;str) -&gt; impl Summary</code> that returns an <code>Article</code> with that title and the author <code>Newsroom</code>. Callers only know they get &quot;something that implements <code>Summary</code>&quot;, so the tests can only call <code>summarize()</code> on it.</p>
+
+<p><a href="/RustArena/learn/traits/implementing-display">Previous: Implementing Display</a> <a href="/RustArena/learn/traits/deriving-the-standard-traits">Next: Deriving the standard traits</a></p></main></div>
+  </body>
+</html>

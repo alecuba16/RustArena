@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Const generics: arrays of any length · Generics (Rust) | RustArena</title>
+    <meta name="description" content="An array's length is part of its type: [f64; 7] and [f64; 2] are different types. So how do you write one function for arrays of every length? With a…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/generics/const-generics-arrays-of-any-length/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Const generics: arrays of any length · Generics (Rust) | RustArena" />
+    <meta property="og:description" content="An array's length is part of its type: [f64; 7] and [f64; 2] are different types. So how do you write one function for arrays of every length? With a…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/generics/const-generics-arrays-of-any-length/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Const generics: arrays of any length","description":"An array's length is part of its type: [f64; 7] and [f64; 2] are different types. So how do you write one function for arrays of every length? With a…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/generics/const-generics-arrays-of-any-length/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Generics</nav>
+<p>Step 6 of 6</p>
+<h1>Const generics: arrays of any length</h1>
+<p>An array&#39;s length is part of its type: <code>[f64; 7]</code> and <code>[f64; 2]</code> are different types. So how do you write one function for arrays of every length? With a <strong>const generic parameter</strong>: a parameter that stands for a <em>value</em> known at compile time, instead of a type.</p>
+<pre><code class="language-rust">fn average&lt;const N: usize&gt;(readings: [f64; N]) -&gt; f64 {
+    let mut total = 0.0;
+    for r in readings {
+        total += r;
+    }
+    total / N as f64
+}
+
+fn main() {
+    let week = [12.0, 14.5, 13.0, 15.5, 16.0, 11.0, 12.5];
+    let weekend = [20.0, 22.0];
+    println!(&quot;week: {:.2}&quot;, average(week));
+    println!(&quot;weekend: {:.2}&quot;, average(weekend));
+}
+</code></pre>
+<pre><code class="language-text">week: 13.50
+weekend: 21.00
+</code></pre>
+<ul>
+<li><code>const N: usize</code> declares the parameter: <code>N</code> is a <code>usize</code> value, fixed at compile time.</li>
+<li><code>[f64; N]</code> uses it as the array length, and the body can use <code>N</code> like a constant (<code>N as f64</code>).</li>
+<li>Like type parameters, <code>N</code> is inferred from the argument: 7 for <code>week</code>, 2 for <code>weekend</code>. And like type parameters, each <code>N</code> gets its own compiled copy.</li>
+</ul>
+<p>Const parameters work on structs too, mixed freely with type parameters. Here&#39;s a game board whose size is part of its type:</p>
+<pre><code class="language-rust">struct Grid&lt;const W: usize, const H: usize&gt; {
+    cells: [[char; W]; H],
+}
+
+impl&lt;const W: usize, const H: usize&gt; Grid&lt;W, H&gt; {
+    fn new() -&gt; Self {
+        Grid { cells: [[&#39;.&#39;; W]; H] }
+    }
+
+    fn set(&amp;mut self, x: usize, y: usize, c: char) {
+        self.cells[y][x] = c;
+    }
+
+    fn print(&amp;self) {
+        for row in &amp;self.cells {
+            let mut line = String::new();
+            for c in row {
+                line.push(*c);
+            }
+            println!(&quot;{line}&quot;);
+        }
+    }
+}
+
+fn main() {
+    let mut board: Grid&lt;5, 3&gt; = Grid::new();
+    board.set(0, 0, &#39;@&#39;);
+    board.set(4, 2, &#39;<div id="root"></div>#39;);
+    board.print();
+}
+</code></pre>
+<pre><code class="language-text">@....
+.....
+....$
+</code></pre>
+<p><code>[[&#39;.&#39;; W]; H]</code> builds an array of <code>H</code> rows, each an array of <code>W</code> dots. <code>impl&lt;const W: usize, const H: usize&gt;</code> declares the parameters for the impl block, exactly like <code>impl&lt;T&gt;</code>.</p>
+<h2>Const generics or slices?</h2>
+<p>For &quot;a list of things&quot;, a slice <code>&amp;[T]</code> is usually the right parameter: it accepts arrays, <code>Vec</code>s and parts of them, of any length decided at run time. Reach for const generics when the length is part of the <em>meaning</em> and the compiler should enforce it:</p>
+<ul>
+<li>an RGB color is exactly <code>[u8; 3]</code>, a 3D position <code>[f64; 3]</code></li>
+<li>a key for a cipher is exactly 32 bytes: <code>[u8; 32]</code></li>
+<li>two vectors in a dot product must have the same length (this step&#39;s exercise)</li>
+<li>a matrix&#39;s shape: a 2x3 matrix transposed is a 3x2 matrix</li>
+</ul>
+<p>The standard library itself uses const generics: they&#39;re why <code>{:?}</code>, <code>==</code> and many other features work on arrays of any length.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>An array of the wrong length.</strong> The length is checked at compile time:</li>
+</ul>
+<pre><code class="language-rust-error">fn brightness(color: [u8; 3]) -&gt; u32 {
+    color[0] as u32 + color[1] as u32 + color[2] as u32
+}
+
+fn main() {
+    println!(&quot;{}&quot;, brightness([255, 128, 0, 255]));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+  |     println!(&quot;{}&quot;, brightness([255, 128, 0, 255]));
+  |                    ---------- ^^^^^^^^^^^^^^^^^^ expected an array with a size of 3, found one with a size of 4
+</code></pre>
+<ul>
+<li><strong>Using <code>N</code> without declaring it.</strong> <code>fn sum(values: [i32; N])</code> gives <code>cannot find value `N` in this scope</code>. Declare it: <code>fn sum&lt;const N: usize&gt;(values: [i32; N])</code>.</li>
+<li><strong>Const parameters of other types.</strong> Only integers, <code>bool</code> and <code>char</code> are allowed: <code>`f64` is forbidden as the type of a const generic parameter</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>The <strong>dot product</strong> of two vectors multiplies matching elements and adds the results: <code>[1, 2, 3]</code> and <code>[4, 5, 6]</code> give <code>1*4 + 2*5 + 3*6 = 32</code>. The starter only works for length 3. Make <code>dot</code> generic over the length, so the compiler guarantees both arrays have the same length, whatever it is.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn reversed&lt;T: Copy, const N: usize&gt;(arr: [T; N]) -&gt; [T; N]</code> that returns a reversed copy of the array. Don&#39;t use <code>.reverse()</code>: make a mutable copy (<code>let mut out = arr;</code>, allowed because <code>T: Copy</code> makes the array <code>Copy</code> too) and swap elements with <code>out.swap(i, j)</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>A <code>Matrix&lt;R, C&gt;</code> has <code>R</code> rows and <code>C</code> columns, both const parameters. Write the <code>transpose</code> method, which turns rows into columns: the result is a <code>Matrix&lt;C, R&gt;</code>, and the element at row <code>r</code>, column <code>c</code> moves to row <code>c</code>, column <code>r</code>. The type system guarantees the new shape.</p>
+<p>You&#39;ll need to start from a filled array of the new shape: <code>[[0; R]; C]</code>.</p>
+
+<p><a href="/RustArena/learn/generics/monomorphization-generics-cost-nothing-at-run-time">Previous: Monomorphization: generics cost nothing at run time</a> </p></main></div>
+  </body>
+</html>

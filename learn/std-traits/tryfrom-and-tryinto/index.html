@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>TryFrom and TryInto · Standard Library Traits (Rust) | RustArena</title>
+    <meta name="description" content="Some conversions can fail. An i32 might be a valid percentage (0 to 100) or not. For those, implement TryFrom: it returns a Result, so the caller has to…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/std-traits/tryfrom-and-tryinto/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="TryFrom and TryInto · Standard Library Traits (Rust) | RustArena" />
+    <meta property="og:description" content="Some conversions can fail. An i32 might be a valid percentage (0 to 100) or not. For those, implement TryFrom: it returns a Result, so the caller has to…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/std-traits/tryfrom-and-tryinto/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TryFrom and TryInto","description":"Some conversions can fail. An i32 might be a valid percentage (0 to 100) or not. For those, implement TryFrom: it returns a Result, so the caller has to…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/std-traits/tryfrom-and-tryinto/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Standard Library Traits</nav>
+<p>Step 2 of 7</p>
+<h1>TryFrom and TryInto</h1>
+<p>Some conversions can fail. An <code>i32</code> might be a valid percentage (0 to 100) or not. For those, implement <code>TryFrom</code>: it returns a <code>Result</code>, so the caller has to deal with the failure.</p>
+<pre><code class="language-rust">#[derive(Debug)]
+struct Percent(u8);
+
+impl TryFrom&lt;i32&gt; for Percent {
+    type Error = String;
+
+    fn try_from(value: i32) -&gt; Result&lt;Self, Self::Error&gt; {
+        if (0..=100).contains(&amp;value) {
+            Ok(Percent(value as u8))
+        } else {
+            Err(format!(&quot;{value} is not a percentage&quot;))
+        }
+    }
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, Percent::try_from(42));
+    println!(&quot;{:?}&quot;, Percent::try_from(150));
+
+    let p: Result&lt;Percent, _&gt; = 7.try_into();
+    if let Ok(percent) = p {
+        println!(&quot;{}%&quot;, percent.0);
+    }
+}
+</code></pre>
+<pre><code class="language-text">Ok(Percent(42))
+Err(&quot;150 is not a percentage&quot;)
+7%
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>type Error = String;</code> is an <strong>associated type</strong>: a type the impl chooses and the trait refers to as <code>Self::Error</code>. Each <code>TryFrom</code> impl picks its own error type: a <code>String</code>, your own error enum, anything. (The advanced traits module covers associated types in depth.)</li>
+<li><code>fn try_from(value: i32) -&gt; Result&lt;Self, Self::Error&gt;</code> does the check and returns <code>Ok</code> or <code>Err</code>.</li>
+<li>Just like <code>From</code> gives you <code>Into</code>, <code>TryFrom</code> gives you <code>TryInto</code> for free: <code>7.try_into()</code>, again with the target type written somewhere.</li>
+<li>Inside, <code>value as u8</code> is safe because we just checked the range.</li>
+</ul>
+<h2>Safer than <code>as</code></h2>
+<p>The standard library implements <code>TryFrom</code> between all the integer types. That makes it the safe replacement for <code>as</code>, which silently chops numbers that don&#39;t fit:</p>
+<pre><code class="language-rust">fn main() {
+    let big: i32 = 300;
+    println!(&quot;{}&quot;, big as u8);
+    println!(&quot;{:?}&quot;, u8::try_from(big));
+    println!(&quot;{:?}&quot;, u8::try_from(200_i32));
+}
+</code></pre>
+<pre><code class="language-text">44
+Err(TryFromIntError(PosOverflow))
+Ok(200)
+</code></pre>
+<p><code>300 as u8</code> keeps only the lowest 8 bits and gives 44: a bug waiting to happen. Code reviewers will often ask you to replace an <code>as</code> with <code>try_from</code> when the value could be out of range. Combined with <code>?</code> from the errors module, it&#39;s one short line:</p>
+<pre><code class="language-rust">let quantity: u8 = u8::try_from(input).map_err(|_| &quot;quantity too large&quot;)?;
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>type Error</code>.</strong> <code>TryFrom</code> has two parts to fill in: the type and the method. Leaving out the type gives <code>error[E0046]: not all trait items implemented, missing: `Error` </code>.</li>
+<li><strong>Returning <code>Self</code> instead of <code>Result&lt;Self, Self::Error&gt;</code>.</strong> The signature must match the trait exactly.</li>
+<li><strong>Using <code>TryFrom</code> for conversions that can&#39;t fail.</strong> If every input is valid, implement <code>From</code>: callers then don&#39;t have to handle an error that can never happen.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Implement <code>TryFrom&lt;u8&gt; for Weekday</code>, where 1 is Monday and 7 is Sunday. Any other number is an error with the message <code>invalid day: &lt;n&gt;</code> (use <code>type Error = String;</code>).</p>
+
+<h3>Challenge 2</h3>
+<p>Product reviews are 1 to 5 stars. Implement <code>TryFrom&lt;i32&gt; for Stars</code> that returns <code>Err(StarsError::TooLow)</code> below 1, <code>Err(StarsError::TooHigh)</code> above 5, and <code>Ok(Stars(n))</code> otherwise. This time the error type is your own enum.</p>
+
+<h3>Challenge 3</h3>
+<p>A warehouse API receives quantities as <code>i64</code>, but the storage system keeps them as <code>u8</code>. Write <code>fn to_quantities(values: &amp;[i64]) -&gt; Result&lt;Vec&lt;u8&gt;, String&gt;</code> that converts every value with <code>u8::try_from</code>. On the first value that doesn&#39;t fit, return <code>Err</code> with the message <code>value &lt;v&gt; doesn&#39;t fit in a u8</code>. Use <code>?</code> so the error stops the loop.</p>
+
+<p><a href="/RustArena/learn/std-traits/from-and-into">Previous: From and Into</a> <a href="/RustArena/learn/std-traits/fromstr-parse-into-your-own-type">Next: FromStr: parse into your own type</a></p></main></div>
+  </body>
+</html>

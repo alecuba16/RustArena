@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>An enum for everything that can go wrong · Custom Error Types (Rust) | RustArena</title>
+    <meta name="description" content="In the last module, errors were String messages. That's quick, but the caller can only read a string, not react to it. Suppose a banking app wants to…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/custom-errors/an-enum-for-everything-that-can-go-wrong/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="An enum for everything that can go wrong · Custom Error Types (Rust) | RustArena" />
+    <meta property="og:description" content="In the last module, errors were String messages. That's quick, but the caller can only read a string, not react to it. Suppose a banking app wants to…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/custom-errors/an-enum-for-everything-that-can-go-wrong/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"An enum for everything that can go wrong","description":"In the last module, errors were String messages. That's quick, but the caller can only read a string, not react to it. Suppose a banking app wants to…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/custom-errors/an-enum-for-everything-that-can-go-wrong/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Custom Error Types</nav>
+<p>Step 1 of 7</p>
+<h1>An enum for everything that can go wrong</h1>
+<p>In the last module, errors were <code>String</code> messages. That&#39;s quick, but the caller can only <em>read</em> a string, not <em>react</em> to it. Suppose a banking app wants to offer a smaller amount when the balance is too low, but show &quot;contact support&quot; when the account is frozen. With string errors it would have to compare message text, and the day someone fixes a typo in a message, that code silently breaks.</p>
+<p>The Rust way is an <strong>error enum</strong>: one variant per way the operation can fail, each carrying the data that describes it.</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq)]
+enum WithdrawError {
+    InvalidAmount,
+    InsufficientFunds { balance: u64, requested: u64 },
+    AccountFrozen,
+}
+
+struct Account {
+    balance: u64,
+    frozen: bool,
+}
+
+fn withdraw(account: &amp;mut Account, amount: u64) -&gt; Result&lt;u64, WithdrawError&gt; {
+    if account.frozen {
+        return Err(WithdrawError::AccountFrozen);
+    }
+    if amount == 0 {
+        return Err(WithdrawError::InvalidAmount);
+    }
+    if amount &gt; account.balance {
+        return Err(WithdrawError::InsufficientFunds { balance: account.balance, requested: amount });
+    }
+    account.balance -= amount;
+    Ok(account.balance)
+}
+
+fn main() {
+    let mut acct = Account { balance: 100, frozen: false };
+    for amount in [30, 0, 500] {
+        match withdraw(&amp;mut acct, amount) {
+            Ok(left) =&gt; println!(&quot;withdrew {amount}, {left} left&quot;),
+            Err(WithdrawError::InsufficientFunds { balance, requested }) =&gt; {
+                println!(&quot;short by {}, you can take up to {balance}&quot;, requested - balance);
+            }
+            Err(e) =&gt; println!(&quot;declined: {e:?}&quot;),
+        }
+    }
+    acct.frozen = true;
+    println!(&quot;{:?}&quot;, withdraw(&amp;mut acct, 10));
+}
+</code></pre>
+<pre><code class="language-text">withdrew 30, 70 left
+declined: InvalidAmount
+short by 430, you can take up to 70
+Err(AccountFrozen)
+</code></pre>
+<p>What the enum buys you:</p>
+<ul>
+<li><strong>Callers can match on the variant.</strong> <code>main</code> handles <code>InsufficientFunds</code> specially and everything else generically, with no string comparisons.</li>
+<li><strong>Structured data.</strong> <code>InsufficientFunds</code> carries the numbers, so the caller can compute &quot;short by 430&quot; instead of digging numbers out of a message.</li>
+<li><strong>The compiler keeps track.</strong> Add a variant later, and every <code>match</code> without a catch-all arm becomes a compile error pointing at code that needs updating.</li>
+<li><strong><code>#[derive(Debug, PartialEq)]</code></strong>: <code>Debug</code> lets you print the error with <code>{:?}</code> (and <code>main</code> returning <code>Result</code> needs it). <code>PartialEq</code> lets tests write <code>assert_eq!(result, Err(WithdrawError::AccountFrozen))</code>.</li>
+</ul>
+<p><strong>Naming:</strong> call the type after the operation (<code>WithdrawError</code>, <code>ParseConfigError</code>) and don&#39;t repeat &quot;Error&quot; in every variant: <code>WithdrawError::AccountFrozen</code>, not <code>WithdrawError::AccountFrozenError</code>. Clippy&#39;s <code>enum_variant_names</code> lint warns when all variants end with the same word.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting the enum name.</strong> Variants live inside their enum, so they need the <code>WithdrawError::</code> prefix:</li>
+</ul>
+<pre><code class="language-rust-error">#[derive(Debug)]
+enum WithdrawError {
+    AccountFrozen,
+    InvalidAmount,
+}
+
+fn withdraw(frozen: bool) -&gt; Result&lt;u32, WithdrawError&gt; {
+    if frozen {
+        return Err(AccountFrozen);
+    }
+    Err(WithdrawError::InvalidAmount)
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, withdraw(true));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0425]: cannot find value `AccountFrozen` in this scope
+</code></pre>
+<ul>
+<li><strong>One <code>Other(String)</code> variant for everything.</strong> It&#39;s the string error again in disguise. A catch-all can be useful for rare cases, but anything callers might handle differently deserves its own variant.</li>
+<li><strong>Too many variants.</strong> Variants are for failures the caller can tell apart and act on. Five kinds of &quot;the number was invalid&quot; that every caller treats the same way can be one variant with data.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>A username must be 1 to 16 characters long and contain only ASCII letters, digits and <code>_</code>. Write <code>validate_username</code> using the <code>UsernameError</code> enum in the starter. Check in this order:</p>
+<ol>
+<li>empty: <code>Err(UsernameError::Empty)</code></li>
+<li>more than 16 characters (count with <code>.chars().count()</code>): <code>Err(UsernameError::TooLong(length))</code></li>
+<li>the first character that&#39;s not allowed (<code>c.is_ascii_alphanumeric() || c == &#39;_&#39;</code> tells you if it is): <code>Err(UsernameError::InvalidChar(c))</code></li>
+</ol>
+<p>A valid name returns <code>Ok(())</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>A concert sells at most 6 tickets per order. Write the enum <code>BookingError</code> with these variants (derive <code>Debug</code> and <code>PartialEq</code>):</p>
+<ul>
+<li><code>ZeroTickets</code></li>
+<li><code>OverLimit { requested: u32, limit: u32 }</code></li>
+<li><code>SoldOut { available: u32 }</code></li>
+</ul>
+<p>Then write <code>fn book(available: u32, requested: u32) -&gt; Result&lt;u32, BookingError&gt;</code> that returns the number of tickets left after the order. Check in this order: 0 requested gives <code>ZeroTickets</code>, more than 6 gives <code>OverLimit</code> (with <code>limit: 6</code>), more than <code>available</code> gives <code>SoldOut</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a password checker from scratch. Define <code>PasswordError</code> (derive <code>Debug</code> and <code>PartialEq</code>) with the variants <code>TooShort(usize)</code>, <code>NoDigit</code>, <code>NoUppercase</code> and <code>ContainsUsername</code>, and write <code>fn check_password(password: &amp;str, username: &amp;str) -&gt; Result&lt;(), PasswordError&gt;</code>. Check in this order:</p>
+<ol>
+<li>fewer than 8 characters: <code>TooShort(&lt;number of characters&gt;)</code></li>
+<li>no ASCII digit (<code>c.is_ascii_digit()</code>): <code>NoDigit</code></li>
+<li>no uppercase letter (<code>c.is_uppercase()</code>): <code>NoUppercase</code></li>
+<li>the password contains the username, ignoring case: <code>ContainsUsername</code></li>
+</ol>
+
+<p> <a href="/RustArena/learn/custom-errors/display-messages-for-people">Next: Display: messages for people</a></p></main></div>
+  </body>
+</html>

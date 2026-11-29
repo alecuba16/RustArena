@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>When a thread panics · Threads (Rust) | RustArena</title>
+    <meta name="description" content="A panic in a spawned thread unwinds that thread only. The rest of the program keeps running, and the panic shows up when you join: join() returns Err…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/threads/when-a-thread-panics/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="When a thread panics · Threads (Rust) | RustArena" />
+    <meta property="og:description" content="A panic in a spawned thread unwinds that thread only. The rest of the program keeps running, and the panic shows up when you join: join() returns Err…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/threads/when-a-thread-panics/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"When a thread panics","description":"A panic in a spawned thread unwinds that thread only. The rest of the program keeps running, and the panic shows up when you join: join() returns Err…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/threads/when-a-thread-panics/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Concurrency and async › Threads</nav>
+<p>Step 6 of 7</p>
+<h1>When a thread panics</h1>
+<p>A panic in a spawned thread <strong>unwinds that thread only</strong>. The rest of the program keeps running, and the panic shows up when you join: <code>join()</code> returns <code>Err</code> instead of <code>Ok</code>. The usual <code>thread &#39;&lt;unnamed&gt;&#39; panicked at ...</code> message is printed to stderr as always.</p>
+<pre><code class="language-rust">use std::thread;
+
+fn average(scores: Vec&lt;u32&gt;) -&gt; u32 {
+    scores.iter().sum::&lt;u32&gt;() / scores.len() as u32
+}
+
+fn main() {
+    let teams = vec![vec![80, 90], vec![], vec![70, 75, 80]];
+    let mut handles = Vec::new();
+    for scores in teams {
+        handles.push(thread::spawn(move || average(scores)));
+    }
+    for (i, handle) in handles.into_iter().enumerate() {
+        match handle.join() {
+            Ok(avg) =&gt; println!(&quot;team {i}: average {avg}&quot;),
+            Err(_) =&gt; println!(&quot;team {i}: worker panicked&quot;),
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">team 0: average 85
+team 1: worker panicked
+team 2: average 75
+</code></pre>
+<p>Team 1 has no scores, so <code>average</code> divides by zero and its thread panics. The other two workers and <code>main</code> carry on.</p>
+<h2>What&#39;s inside the Err</h2>
+<p><code>join()</code> returns <code>Result&lt;T, Box&lt;dyn Any + Send&gt;&gt;</code>. The error is the <strong>panic payload</strong>: whatever was passed to <code>panic!</code>, boxed as a <code>dyn Any</code> (module 25). You can look inside with <code>downcast_ref</code>: a <code>panic!(&quot;literal&quot;)</code> carries a <code>&amp;str</code>, a <code>panic!(&quot;{}&quot;, x)</code> with formatting carries a <code>String</code>.</p>
+<pre><code class="language-rust">use std::thread;
+
+fn main() {
+    let handle = thread::spawn(|| -&gt; u32 {
+        panic!(&quot;sensor 7 sent garbage&quot;);
+    });
+    let err = handle.join().unwrap_err();
+    if let Some(msg) = err.downcast_ref::&lt;&amp;str&gt;() {
+        println!(&quot;worker failed: {msg}&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-text">worker failed: sensor 7 sent garbage
+</code></pre>
+<h2>Scoped threads</h2>
+<p>If a scoped thread panics and you don&#39;t join it yourself, <code>thread::scope</code> still waits for every other thread to finish, and then panics with <code>a scoped thread panicked</code>:</p>
+<pre><code class="language-rust">use std::thread;
+
+fn main() {
+    let names = vec![&quot;ana&quot;, &quot;bo&quot;];
+    thread::scope(|s| {
+        s.spawn(|| names[5].len());
+    });
+    println!(&quot;never printed&quot;);
+}
+</code></pre>
+<h2>Panics are for bugs</h2>
+<p>Remember module 19: <code>panic!</code> means a bug, <code>Result</code> means an expected failure. Bad input from a user or a file is <em>expected</em>, so a worker should return a <code>Result</code> (a <code>JoinHandle&lt;Result&lt;i32, String&gt;&gt;</code>) and <code>main</code> handles <code>Err</code> like any other value. Catching panics through <code>join</code> is for code you don&#39;t control, and for keeping a long-running program alive when one worker hits a bug (a web server doesn&#39;t stop because one request handler crashed).</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>.join().unwrap()</code> everywhere, by reflex.</strong> Fine when a crashed worker should crash the program (usually true). Decide on purpose.</li>
+<li><strong>Panicking for expected errors</strong> like a line that doesn&#39;t parse. Return a <code>Result</code> from the thread instead.</li>
+<li><strong>Assuming the program stops on the first panic.</strong> Only the panicking thread stops. If you ignore the <code>Err</code> from <code>join</code>, the failure goes unnoticed.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Each worker parses one line of a sensor log with <code>.parse::&lt;i32&gt;().unwrap()</code>, so a bad line makes that worker panic. The threads are already spawned. Join them in order and print <code>line N: VALUE</code> for a good line or <code>line N: bad input</code> for a worker that panicked (N counts from 1). Finally print how many lines were good:</p>
+<pre><code>line 1: 21
+line 2: 19
+line 3: bad input
+line 4: 23
+line 5: bad input
+good lines: 3
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Now do it the better way: the workers must <strong>not panic</strong>. Each one returns a <code>Result&lt;i32, String&gt;</code>, turning the parse error into its message with <code>.map_err(|e| e.to_string())</code>. Join in order and print:</p>
+<pre><code>line 1: 21
+line 2: 19
+line 3: error: invalid digit found in string
+line 4: 23
+line 5: error: invalid digit found in string
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p><code>risky_parse</code> comes from another team&#39;s crate: it panics on bad input, and you can&#39;t change it. Write <code>fn parse_all(inputs: Vec&lt;String&gt;) -&gt; Vec&lt;Option&lt;u8&gt;&gt;</code> that calls <code>risky_parse</code> in <strong>one thread per input</strong> and returns <code>Some(value)</code> for each worker that succeeded and <code>None</code> for each one that panicked, in input order.</p>
+
+<p><a href="/RustArena/learn/threads/send-and-sync-what-may-cross-threads">Previous: Send and Sync: what may cross threads</a> <a href="/RustArena/learn/threads/rayon-data-parallelism-made-easy">Next: rayon: data parallelism made easy</a></p></main></div>
+  </body>
+</html>

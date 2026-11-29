@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Paths: crate, super and self · Modules, Crates and Cargo (Rust) | RustArena</title>
+    <meta name="description" content="A path names an item. There are two kinds: Absolute paths start at the crate root with crate::, like a full address: crate::restaurant::kitchen::cook.…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/modules/paths-crate-super-and-self/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Paths: crate, super and self · Modules, Crates and Cargo (Rust) | RustArena" />
+    <meta property="og:description" content="A path names an item. There are two kinds: Absolute paths start at the crate root with crate::, like a full address: crate::restaurant::kitchen::cook.…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/modules/paths-crate-super-and-self/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Paths: crate, super and self","description":"A path names an item. There are two kinds: Absolute paths start at the crate root with crate::, like a full address: crate::restaurant::kitchen::cook.…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/modules/paths-crate-super-and-self/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Modules, Crates and Cargo</nav>
+<p>Step 2 of 7</p>
+<h1>Paths: crate, super and self</h1>
+<p>A <strong>path</strong> names an item. There are two kinds:</p>
+<ul>
+<li><strong>Absolute</strong> paths start at the crate root with <code>crate::</code>, like a full address: <code>crate::restaurant::kitchen::cook</code>.</li>
+<li><strong>Relative</strong> paths start from the current module: a child&#39;s name (<code>kitchen::cook</code>), <code>super::</code> (the parent module) or <code>self::</code> (this module; rarely needed).</li>
+</ul>
+<p>The <strong>crate root</strong> is the top of the module tree: the file <code>main.rs</code> (or <code>lib.rs</code>) itself. Everything you write at the top level, like <code>fn main</code>, lives there. The module tree of the next example:</p>
+<pre><code class="language-text">crate                 (main.rs, the crate root)
+├── fn log
+├── fn main
+└── mod restaurant
+    ├── fn open
+    ├── fn ring_bell
+    └── mod kitchen
+        ├── fn cook
+        └── fn prep
+</code></pre>
+<pre><code class="language-rust">fn log(msg: &amp;str) {
+    println!(&quot;[log] {msg}&quot;);
+}
+
+mod restaurant {
+    pub fn open() {
+        crate::log(&quot;opening&quot;);   // absolute: from the crate root
+        kitchen::cook(&quot;soup&quot;);   // relative: kitchen is a child of restaurant
+    }
+
+    fn ring_bell() {
+        println!(&quot;ding!&quot;);
+    }
+
+    pub mod kitchen {
+        pub fn cook(dish: &amp;str) {
+            prep(dish);          // same module: just the name
+            println!(&quot;{dish} is ready&quot;);
+            super::ring_bell();  // the parent module, restaurant
+        }
+
+        fn prep(dish: &amp;str) {
+            println!(&quot;chopping for {dish}&quot;);
+        }
+    }
+}
+
+fn main() {
+    restaurant::open();
+    restaurant::kitchen::cook(&quot;salad&quot;);
+}
+</code></pre>
+<pre><code class="language-text">[log] opening
+chopping for soup
+soup is ready
+ding!
+chopping for salad
+salad is ready
+ding!
+</code></pre>
+<ul>
+<li><code>super::ring_bell()</code>: <code>kitchen</code> lives inside <code>restaurant</code>, so <code>super</code> is <code>restaurant</code>. A child may use its parent&#39;s private items, so <code>ring_bell</code> doesn&#39;t need <code>pub</code>.</li>
+<li><code>crate::log(...)</code>: from anywhere, <code>crate::</code> starts at the root. The root&#39;s private items are visible everywhere in the crate, because every module is inside the root.</li>
+<li><code>main</code> is in the root, so <code>restaurant::...</code> from <code>main</code> is relative and absolute at the same time.</li>
+</ul>
+<p><strong>Which kind should you write?</strong> Absolute <code>crate::</code> paths keep working when you move the code that <em>uses</em> them; relative <code>super::</code> paths keep working when you move a module <em>together with</em> its parent. Many teams prefer <code>crate::</code> in general for clarity, and <code>super::</code> for close relatives, most famously <code>use super::*;</code> in test modules (the testing module).</p>
+<h2>Common mistake: names from outside the module</h2>
+<p>A module does <strong>not</strong> see the names of the scope around it, unlike a block inside a function:</p>
+<pre><code class="language-rust-error">fn log(msg: &amp;str) {
+    println!(&quot;[log] {msg}&quot;);
+}
+
+mod restaurant {
+    pub fn open() {
+        log(&quot;opening&quot;);
+    }
+}
+
+fn main() {
+    restaurant::open();
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0425]: cannot find function `log` in this scope
+</code></pre>
+<p>The compiler suggests <code>consider importing this function: use crate::log;</code>. Either write the path (<code>crate::log(&quot;opening&quot;)</code> or <code>super::log(...)</code>) or bring the name in with <code>use</code>, the next step.</p>
+
+<h2>Your task</h2>
+<p>The starter doesn&#39;t compile: inside <code>teller::withdraw</code>, the calls to <code>fee</code> and <code>audit</code> can&#39;t find those functions. Give each call the right path: <code>fee</code> lives in the parent module <code>bank</code> (use <code>super::</code>), and <code>audit</code> lives in the crate root (use <code>crate::</code>). The program should print:</p>
+<pre><code>audit: withdrawal
+balance: 68
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Fill in the two path prefixes: <code>heal</code> (in <code>game::player</code>) needs <code>max_hp</code> from its parent module <code>game</code>, and <code>price_with_bonus</code> (in <code>shop</code>) needs <code>bonus</code> from the crate root. The program prints:</p>
+<pre><code>80
+100
+15
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Build this module tree. <code>shout</code> is given at the root.</p>
+<pre><code class="language-text">crate
+├── fn shout(s: &amp;str) -&gt; String       (given: uppercases and adds &quot;!&quot;)
+└── mod notify
+    ├── pub fn alert(msg: &amp;str) -&gt; String
+    │       &quot;[ALERT] &quot; followed by shout(msg)
+    └── pub mod email
+        └── pub fn subject(msg: &amp;str) -&gt; String
+                &quot;Subject: &quot; followed by alert(msg)
+</code></pre>
+<p>So <code>notify::alert(&quot;disk full&quot;)</code> is <code>&quot;[ALERT] DISK FULL!&quot;</code> and <code>notify::email::subject(&quot;disk full&quot;)</code> is <code>&quot;Subject: [ALERT] DISK FULL!&quot;</code>. Reach <code>shout</code> and <code>alert</code> with paths (<code>crate::</code> or <code>super::</code>); don&#39;t copy their code.</p>
+
+<p><a href="/RustArena/learn/modules/modules-and-privacy">Previous: Modules and privacy</a> <a href="/RustArena/learn/modules/use-shortcuts-for-long-paths">Next: use: shortcuts for long paths</a></p></main></div>
+  </body>
+</html>

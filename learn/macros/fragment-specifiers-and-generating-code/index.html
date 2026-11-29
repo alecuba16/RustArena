@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Fragment specifiers and generating code · Macros (Rust) | RustArena</title>
+    <meta name="description" content="expr is one of several fragment specifiers. Each tells the macro what kind of syntax to match: Specifier Matches Examples --- --- --- expr an expression…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/macros/fragment-specifiers-and-generating-code/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Fragment specifiers and generating code · Macros (Rust) | RustArena" />
+    <meta property="og:description" content="expr is one of several fragment specifiers. Each tells the macro what kind of syntax to match: Specifier Matches Examples --- --- --- expr an expression…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/macros/fragment-specifiers-and-generating-code/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Fragment specifiers and generating code","description":"expr is one of several fragment specifiers. Each tells the macro what kind of syntax to match: Specifier Matches Examples --- --- --- expr an expression…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/macros/fragment-specifiers-and-generating-code/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Advanced Rust › Macros</nav>
+<p>Step 2 of 6</p>
+<h1>Fragment specifiers and generating code</h1>
+<p><code>expr</code> is one of several <strong>fragment specifiers</strong>. Each tells the macro what kind of syntax to match:</p>
+<table>
+<thead>
+<tr>
+<th>Specifier</th>
+<th>Matches</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>expr</code></td>
+<td>an expression</td>
+<td><code>2 + 3</code>, <code>x.len()</code>, <code>&quot;hi&quot;</code></td>
+</tr>
+<tr>
+<td><code>ident</code></td>
+<td>a name</td>
+<td><code>max_players</code>, <code>Meters</code></td>
+</tr>
+<tr>
+<td><code>ty</code></td>
+<td>a type</td>
+<td><code>u32</code>, <code>Vec&lt;String&gt;</code>, <code>&amp;&#39;static str</code></td>
+</tr>
+<tr>
+<td><code>literal</code></td>
+<td>a literal</td>
+<td><code>8</code>, <code>&quot;hi&quot;</code>, <code>&#39;c&#39;</code>, <code>true</code></td>
+</tr>
+<tr>
+<td><code>pat</code></td>
+<td>a pattern</td>
+<td><code>Some(x)</code>, <code>1..=5</code>, <code>_</code></td>
+</tr>
+<tr>
+<td><code>block</code></td>
+<td>a <code>{ ... }</code> block</td>
+<td><code>{ let a = 1; a + 1 }</code></td>
+</tr>
+<tr>
+<td><code>stmt</code></td>
+<td>a statement</td>
+<td><code>let x = 5</code></td>
+</tr>
+<tr>
+<td><code>tt</code></td>
+<td>one <strong>token tree</strong>: a single token, or anything inside matching <code>()</code>, <code>[]</code> or <code>{}</code></td>
+<td><code>+</code>, <code>foo</code>, <code>(a, b)</code></td>
+</tr>
+<tr>
+<td><code>item</code>, <code>path</code>, <code>lifetime</code>, <code>vis</code>, <code>meta</code></td>
+<td>an item, a path, a lifetime, a visibility (<code>pub</code>), an attribute&#39;s contents</td>
+<td><code>fn f() {}</code>, <code>std::io</code>, <code>&#39;a</code>, <code>pub</code></td>
+</tr>
+</tbody></table>
+<p>With <code>ident</code> and <code>ty</code>, a macro can generate <strong>items</strong>: functions, structs, impls. That&#39;s where macros save the most typing.</p>
+<pre><code class="language-rust">macro_rules! constant_fn {
+    ($name:ident -&gt; $t:ty = $value:expr) =&gt; {
+        fn $name() -&gt; $t {
+            $value
+        }
+    };
+}
+
+macro_rules! newtype {
+    ($name:ident($inner:ty)) =&gt; {
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        struct $name($inner);
+    };
+}
+
+constant_fn!(max_players -&gt; u32 = 8);
+constant_fn!(server_name -&gt; &amp;&#39;static str = &quot;arena-eu-1&quot;);
+newtype!(Meters(f64));
+
+fn main() {
+    println!(&quot;{} players on {}&quot;, max_players(), server_name());
+    let d = Meters(12.5);
+    println!(&quot;{:?} is {} m&quot;, d, d.0);
+}
+</code></pre>
+<pre><code class="language-text">8 players on arena-eu-1
+Meters(12.5) is 12.5 m
+</code></pre>
+<ul>
+<li>The matcher <code>$name:ident -&gt; $t:ty = $value:expr</code> invents its own little syntax. <code>-&gt;</code> and <code>=</code> are plain tokens the call must contain.</li>
+<li><code>fn $name() -&gt; $t</code> pastes the identifier and the type into a function definition. The macro calls sit at the top level of the file, so they expand to items there.</li>
+<li><code>newtype!(Meters(f64))</code> expands to a whole struct with its derives. The standard library uses this trick to implement traits for all twelve integer types with one macro.</li>
+</ul>
+<h2>Common mistakes</h2>
+<p><strong>What may follow a fragment is restricted.</strong> So that future Rust syntax can&#39;t change how a macro parses, an <code>expr</code> or <code>stmt</code> may only be followed by <code>=&gt;</code>, <code>,</code> or <code>;</code>. Types and paths allow a few more (<code>=</code>, <code>|</code>, <code>{</code>, <code>:</code>, <code>&gt;</code>, <code>as</code>, <code>where</code>).</p>
+<pre><code class="language-rust-error">macro_rules! both {
+    ($a:expr and $b:expr) =&gt; {
+        $a &amp;&amp; $b
+    };
+}
+
+fn main() {
+    println!(&quot;{}&quot;, both!(true and false));
+}
+</code></pre>
+<pre><code class="language-compiler">error: `$a:expr` is followed by `and`, which is not allowed for `expr` fragments
+</code></pre>
+<p>Use a comma (<code>($a:expr, $b:expr)</code>) or match <code>$a:tt and $b:tt</code> if each side is a single token.</p>
+<p><strong>Using the wrong specifier.</strong> An <code>ident</code> is only a name: passing <code>x + 1</code> where the macro expects <code>$v:ident</code> fails with <code>no rules expected</code> and points at the <code>+</code>.</p>
+
+<h2>Your task</h2>
+<p>Write an <code>id_type!</code> macro that generates an id newtype. <code>id_type!(UserId, u32)</code> should expand to a tuple struct <code>UserId(u32)</code> deriving <code>Debug, Clone, Copy, PartialEq</code>, plus an <code>impl</code> with <code>fn new(value: u32) -&gt; Self</code> and <code>fn value(&amp;self) -&gt; u32</code>. Then use it twice: <code>UserId</code> wrapping <code>u32</code> and <code>Sku</code> wrapping <code>u64</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>make_adder!(name, amount)</code>, which generates a function <code>fn name(x: i32) -&gt; i32</code> returning <code>x + amount</code>. Then use it three times to create <code>add_five</code> (adds 5), <code>add_ten</code> (adds 10) and <code>subtract_one</code> (adds -1).</p>
+
+<h3>Challenge 3</h3>
+<p>Because a macro expands inside the function that calls it, it can <code>return</code> from that function. That&#39;s how <code>anyhow::ensure!</code> works. Write <code>ensure!(condition, message)</code>: if the condition is false, it returns <code>Err(message.to_string())</code> from the calling function.</p>
+<p>Then use it (at least three times) in <code>validate_username</code>, with these checks in this order:</p>
+<ol>
+<li>at least 3 bytes long, else <code>&quot;too short&quot;</code></li>
+<li>at most 16 bytes long, else <code>&quot;too long&quot;</code></li>
+<li>only ASCII letters, digits and <code>_</code>, else <code>&quot;only letters, digits and _ allowed&quot;</code></li>
+<li>doesn&#39;t start with a digit, else <code>&quot;must not start with a digit&quot;</code></li>
+</ol>
+
+<p><a href="/RustArena/learn/macros/your-first-macro-rules-macro">Previous: Your first macro_rules! macro</a> <a href="/RustArena/learn/macros/repetition">Next: Repetition</a></p></main></div>
+  </body>
+</html>

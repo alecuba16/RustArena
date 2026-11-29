@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Sliding window · Searching, Sorting and Classic Techniques (Rust) | RustArena</title>
+    <meta name="description" content="A window is a run of consecutive items, v[left..=right]. Many questions are about windows: the best 7-day sales streak, the busiest hour of logs, the…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/algorithms/sliding-window/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Sliding window · Searching, Sorting and Classic Techniques (Rust) | RustArena" />
+    <meta property="og:description" content="A window is a run of consecutive items, v[left..=right]. Many questions are about windows: the best 7-day sales streak, the busiest hour of logs, the…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/algorithms/sliding-window/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Sliding window","description":"A window is a run of consecutive items, v[left..=right]. Many questions are about windows: the best 7-day sales streak, the busiest hour of logs, the…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/algorithms/sliding-window/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Searching, Sorting and Classic Techniques</nav>
+<p>Step 6 of 7</p>
+<h1>Sliding window</h1>
+<p>A <strong>window</strong> is a run of consecutive items, <code>v[left..=right]</code>. Many questions are about windows: the best 7-day sales streak, the busiest hour of logs, the longest stretch under budget. Recomputing every window from scratch costs O(n·k) for windows of size k. <strong>Sliding</strong> the window instead costs O(n): when it moves one step, add the item that enters and remove the item that leaves.</p>
+<h2>Fixed size</h2>
+<pre><code class="language-rust">fn main() {
+    let visits = [3, 8, 2, 9, 4, 1, 7];
+    let k = 3;
+
+    // Simple but recomputes each window: O(n * k)
+    let sums: Vec&lt;i32&gt; = visits.windows(k).map(|w| w.iter().sum()).collect();
+    println!(&quot;{sums:?}&quot;);
+
+    // Sliding: add the new item, subtract the one leaving: O(n)
+    let mut sum: i32 = visits[..k].iter().sum();
+    let mut sliding = vec![sum];
+    for right in k..visits.len() {
+        sum += visits[right] - visits[right - k];
+        sliding.push(sum);
+    }
+    println!(&quot;{sliding:?}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">[13, 19, 15, 14, 12]
+[13, 19, 15, 14, 12]
+</code></pre>
+<p><code>windows(k)</code> is great for small k (comparing neighbors with <code>windows(2)</code>, for example). For k in the thousands, slide.</p>
+<h2>Variable size</h2>
+<p>For &quot;the longest (or shortest) window where some rule holds&quot;, grow the window by moving <code>right</code> one step at a time, and <strong>shrink it from the left while the rule is broken</strong>:</p>
+<pre><code class="language-rust">fn longest_within_budget(costs: &amp;[u32], budget: u32) -&gt; usize {
+    let mut best = 0;
+    let mut left = 0;
+    let mut sum = 0;
+    for right in 0..costs.len() {
+        sum += costs[right];
+        while sum &gt; budget {
+            sum -= costs[left];
+            left += 1;
+        }
+        best = best.max(right + 1 - left);
+    }
+    best
+}
+
+fn main() {
+    let costs = [4, 2, 1, 7, 1, 1, 3, 2];
+    println!(&quot;{}&quot;, longest_within_budget(&amp;costs, 7));
+}
+</code></pre>
+<pre><code class="language-text">4
+</code></pre>
+<p>There&#39;s a loop inside a loop, yet it&#39;s O(n): <code>left</code> only ever moves forward, so across the whole run the inner <code>while</code> executes at most n times in total. Each item enters the window once and leaves once.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>if</code> instead of <code>while</code></strong> when shrinking: one step may not be enough to fix the window.</li>
+<li><strong>Negative numbers.</strong> Shrinking a window with negative numbers can <em>increase</em> its sum, so the &quot;shrink while too big&quot; logic breaks. Use prefix sums (next step) for those.</li>
+<li><strong>Off by one in the length.</strong> With an inclusive <code>right</code>, the window <code>left..=right</code> has <code>right + 1 - left</code> items. Write it in that order: after shrinking, the window can be empty (<code>left == right + 1</code>), and then <code>right - left + 1</code> panics with <code>attempt to subtract with overflow</code> on <code>usize</code>, while <code>right + 1 - left</code> is simply 0.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn max_window_sum(values: &amp;[i64], k: usize) -&gt; Option&lt;i64&gt;</code>: the largest total of <code>k</code> consecutive values, or <code>None</code> if <code>k</code> is 0 or larger than the slice. Slide the window. The tests use 200,000 values with <code>k</code> = 100,000, so summing each window from scratch is too slow.</p>
+
+<h3>Challenge 2</h3>
+<p>A fundraiser wants the <strong>shortest</strong> run of consecutive days whose donations reach a target. Write <code>fn shortest_at_least(values: &amp;[u32], target: u64) -&gt; Option&lt;usize&gt;</code>: the length of the shortest window with a sum of at least <code>target</code>, or <code>None</code> if no window gets there. All values are non-negative, so a variable-size window works: grow it to the right, and while the sum is at least the target, record the length and shrink from the left. The tests have 200,000 values.</p>
+
+<h3>Challenge 3</h3>
+<p>The password checker wants the <strong>longest run of characters without a repeat</strong>. Write <code>fn longest_unique_run(text: &amp;str) -&gt; usize</code>, counting characters (not bytes). For <code>&quot;abcabcbb&quot;</code> it&#39;s 3 (<code>&quot;abc&quot;</code>); for <code>&quot;pwwkew&quot;</code> it&#39;s 3 (<code>&quot;wke&quot;</code>).</p>
+<p>Slide a window over the characters and keep a <code>HashMap&lt;char, usize&gt;</code> of the position where each character was last seen. When the new character was last seen inside the window, move <code>left</code> just past that position. The tests include a 200,000-character text whose longest unique run is 20,000 characters, so restarting from every position is too slow.</p>
+
+<p><a href="/RustArena/learn/algorithms/two-pointers">Previous: Two pointers</a> <a href="/RustArena/learn/algorithms/prefix-sums">Next: Prefix sums</a></p></main></div>
+  </body>
+</html>

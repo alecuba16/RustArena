@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Choosing how to pass a value · Borrowing (Rust) | RustArena</title>
+    <meta name="description" content="You now have four ways to hand a value to a function. Choosing well is most of what &quot;idiomatic Rust&quot; means for function signatures: The function...…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/borrowing/choosing-how-to-pass-a-value/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Choosing how to pass a value · Borrowing (Rust) | RustArena" />
+    <meta property="og:description" content="You now have four ways to hand a value to a function. Choosing well is most of what &quot;idiomatic Rust&quot; means for function signatures: The function...…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/borrowing/choosing-how-to-pass-a-value/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Choosing how to pass a value","description":"You now have four ways to hand a value to a function. Choosing well is most of what \"idiomatic Rust\" means for function signatures: The function...…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/borrowing/choosing-how-to-pass-a-value/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Ownership › Borrowing</nav>
+<p>Step 7 of 7</p>
+<h1>Choosing how to pass a value</h1>
+<p>You now have four ways to hand a value to a function. Choosing well is most of what &quot;idiomatic Rust&quot; means for function signatures:</p>
+<table>
+<thead>
+<tr>
+<th>The function...</th>
+<th>Parameter</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>only reads the value</td>
+<td><code>&amp;T</code></td>
+<td><code>fn total(items: &amp;Vec&lt;u32&gt;) -&gt; u32</code></td>
+</tr>
+<tr>
+<td>changes the value in place</td>
+<td><code>&amp;mut T</code></td>
+<td><code>fn restock(items: &amp;mut Vec&lt;u32&gt;, n: u32)</code></td>
+</tr>
+<tr>
+<td>keeps the value, or uses it up</td>
+<td><code>T</code> (move)</td>
+<td><code>fn archive(report: String)</code></td>
+</tr>
+<tr>
+<td>gets a small <code>Copy</code> value</td>
+<td><code>T</code> (copy)</td>
+<td><code>fn is_adult(age: u32) -&gt; bool</code></td>
+</tr>
+<tr>
+<td>creates new data</td>
+<td>returns an owned <code>T</code></td>
+<td><code>fn make_label(...) -&gt; String</code></td>
+</tr>
+</tbody></table>
+<p>Here&#39;s a bank account that uses all of them:</p>
+<pre><code class="language-rust">fn print_statement(owner: &amp;String, history: &amp;Vec&lt;i64&gt;) {
+    let mut balance = 0;
+    for amount in history {
+        balance += amount;
+    }
+    println!(&quot;{}: {} transactions, balance {}&quot;, owner, history.len(), balance);
+}
+
+fn deposit(history: &amp;mut Vec&lt;i64&gt;, amount: i64) {
+    history.push(amount);
+}
+
+fn close_account(owner: String, history: Vec&lt;i64&gt;) -&gt; String {
+    format!(&quot;closed {}&#39;s account after {} transactions&quot;, owner, history.len())
+}
+
+fn main() {
+    let owner = String::from(&quot;Ferris&quot;);
+    let mut history = vec![100];
+    deposit(&amp;mut history, 50);
+    deposit(&amp;mut history, -30);
+    print_statement(&amp;owner, &amp;history);
+    let receipt = close_account(owner, history);
+    println!(&quot;{}&quot;, receipt);
+}
+</code></pre>
+<pre><code class="language-text">Ferris: 3 transactions, balance 120
+closed Ferris&#39;s account after 3 transactions
+</code></pre>
+<ul>
+<li><code>print_statement</code> only reads, so it borrows: <code>main</code> keeps both values.</li>
+<li><code>deposit</code> changes the history, so it borrows mutably.</li>
+<li><code>close_account</code> takes ownership on purpose: after closing, the account must not be used again, and now the compiler guarantees it. Any later use of <code>owner</code> or <code>history</code> is a compile error. Moves aren&#39;t only about memory; they also let a type say &quot;this is finished&quot;.</li>
+</ul>
+<h2>Workplace notes</h2>
+<ul>
+<li>In a typical Rust codebase, most parameters are <code>&amp;T</code>. <code>&amp;mut T</code> appears where a function&#39;s job is to change something, and owned parameters where the function stores or consumes the value.</li>
+<li>Don&#39;t pass small <code>Copy</code> values by reference: <code>fn is_adult(age: &amp;u32)</code> just makes callers write <code>&amp;</code>. (Clippy&#39;s pedantic lints flag it as <code>trivially_copy_pass_by_ref</code>.)</li>
+<li>Clippy warns about <code>&amp;String</code> and <code>&amp;Vec&lt;T&gt;</code> parameters (the <code>ptr_arg</code> lint). The next module, slices, shows why <code>&amp;str</code> and <code>&amp;[T]</code> are better parameter types. Everything you&#39;ve learned here carries over unchanged.</li>
+<li>The borrowing rules cost nothing at run time: references are plain pointers, and all checking happens at compile time.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Taking ownership &quot;to be safe&quot;</strong>, then cloning at every call site. If you only read, borrow.</li>
+<li><strong>Taking <code>&amp;mut</code> when <code>&amp;</code> would do.</strong> It blocks other readers for no reason.</li>
+<li><strong>Returning references to new data</strong> (step 6). Return owned values.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Every function below takes ownership of its arguments, which forces <code>main</code> to <code>.clone()</code> everything. Refactor: give each function the <strong>least access it needs</strong> (<code>&amp;</code> to read, <code>&amp;mut</code> to change, plain <code>u32</code>s stay as they are), update the calls, and remove every <code>.clone()</code>. <code>restock</code> should change the vector in place and return nothing. The output must stay:</p>
+<pre><code>total: 215
+bolts x120
+nuts x80
+gears x50
+total: 250
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Fill in each function&#39;s parameter type: <code>count_urgent</code> only reads the task list, <code>add</code> changes it, and <code>archive</code> uses it up for good. The program should print:</p>
+<pre><code>urgent tasks: 1
+archived 3 tasks
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Write <code>transfer</code>, which moves <code>amount</code> from one balance to another. If <code>from</code> holds less than <code>amount</code>, change nothing and return <code>false</code>; otherwise move the money and return <code>true</code>.</p>
+<p>The borrowing rules make one mistake impossible: nobody can call <code>transfer(&amp;mut a, &amp;mut a, 10)</code>, because that would be two <code>&amp;mut</code> to the same balance (E0499).</p>
+
+<p><a href="/RustArena/learn/borrowing/no-dangling-references">Previous: No dangling references</a> </p></main></div>
+  </body>
+</html>

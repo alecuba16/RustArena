@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>What an iterator is · Iterators (Rust) | RustArena</title>
+    <meta name="description" content="An iterator is a value that hands out items one at a time. Every for loop you've written used one behind the scenes. In Rust, an iterator is any type…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/iterators/what-an-iterator-is/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="What an iterator is · Iterators (Rust) | RustArena" />
+    <meta property="og:description" content="An iterator is a value that hands out items one at a time. Every for loop you've written used one behind the scenes. In Rust, an iterator is any type…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/iterators/what-an-iterator-is/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What an iterator is","description":"An iterator is a value that hands out items one at a time. Every for loop you've written used one behind the scenes. In Rust, an iterator is any type…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/iterators/what-an-iterator-is/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Iterators</nav>
+<p>Step 1 of 7</p>
+<h1>What an iterator is</h1>
+<p>An <strong>iterator</strong> is a value that hands out items one at a time. Every <code>for</code> loop you&#39;ve written used one behind the scenes. In Rust, an iterator is any type that implements the <code>Iterator</code> trait, which has one required method:</p>
+<pre><code class="language-rust">trait Iterator {
+    type Item;                                 // the type of the items it produces
+    fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;;  // the next item, or None when finished
+}
+</code></pre>
+<p><code>type Item</code> is an <strong>associated type</strong>: each iterator says what kind of item it yields. (You&#39;ll implement this trait yourself in the last step.) Here is <code>next</code> called by hand:</p>
+<pre><code class="language-rust">fn main() {
+    let scores = vec![30, 85, 60];
+    let mut it = scores.iter();
+    println!(&quot;{:?}&quot;, it.next());
+    println!(&quot;{:?}&quot;, it.next());
+    println!(&quot;{:?}&quot;, it.next());
+    println!(&quot;{:?}&quot;, it.next());
+}
+</code></pre>
+<pre><code class="language-text">Some(30)
+Some(85)
+Some(60)
+None
+</code></pre>
+<ul>
+<li><code>scores.iter()</code> creates an iterator that <em>borrows</em> the vector. Its items are <code>&amp;i32</code> references (<code>{:?}</code> prints them like plain numbers).</li>
+<li>Each <code>next()</code> moves the iterator one step forward, so it changes the iterator: the variable must be <code>mut</code>.</li>
+<li><code>None</code> means &quot;no more items&quot;. Once a collection&#39;s iterator has returned <code>None</code>, it&#39;s finished.</li>
+</ul>
+<h2>What a for loop really does</h2>
+<p>This loop:</p>
+<pre><code class="language-rust">for s in &amp;scores {
+    println!(&quot;{s}&quot;);
+}
+</code></pre>
+<p>is shorthand for:</p>
+<pre><code class="language-rust">let mut it = (&amp;scores).into_iter();
+while let Some(s) = it.next() {
+    println!(&quot;{s}&quot;);
+}
+</code></pre>
+<p><code>for</code> calls <code>into_iter()</code> on whatever you give it, then calls <code>next()</code> until it gets <code>None</code>. That&#39;s why you can loop over vectors, arrays, ranges, <code>.chars()</code>, <code>.lines()</code>, maps and sets: they all turn into iterators.</p>
+<h2>Three ways to iterate a collection</h2>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Items</th>
+<th>The collection afterwards</th>
+<th>Same as</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>v.iter()</code></td>
+<td><code>&amp;T</code> (look)</td>
+<td>unchanged</td>
+<td><code>for x in &amp;v</code></td>
+</tr>
+<tr>
+<td><code>v.iter_mut()</code></td>
+<td><code>&amp;mut T</code> (change in place)</td>
+<td>changed</td>
+<td><code>for x in &amp;mut v</code></td>
+</tr>
+<tr>
+<td><code>v.into_iter()</code></td>
+<td><code>T</code> (owned values)</td>
+<td>gone: moved into the loop</td>
+<td><code>for x in v</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-rust">fn main() {
+    let mut prices = vec![10, 20, 30];
+    for p in prices.iter_mut() {
+        *p += 1; // change each price in place
+    }
+    for p in prices.iter() {
+        print!(&quot;{p} &quot;);
+    }
+    println!();
+
+    let names = vec![String::from(&quot;ann&quot;), String::from(&quot;bo&quot;)];
+    for name in names.into_iter() {
+        let owned: String = name; // each String is ours now
+        println!(&quot;{}&quot;, owned.to_uppercase());
+    }
+}
+</code></pre>
+<pre><code class="language-text">11 21 31
+ANN
+BO
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>mut</code> on an iterator you call <code>next</code> on:</strong></li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let v = vec![1, 2, 3];
+    let it = v.iter();
+    println!(&quot;{:?}&quot;, it.next());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0596]: cannot borrow `it` as mutable, as it is not declared as mutable
+</code></pre>
+<ul>
+<li><strong>Using a collection after <code>into_iter()</code>.</strong> It was moved into the iterator:</li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let names = vec![String::from(&quot;Ann&quot;), String::from(&quot;Bo&quot;)];
+    for n in names.into_iter() {
+        println!(&quot;{n}&quot;);
+    }
+    println!(&quot;{}&quot;, names.len());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0382]: borrow of moved value: `names`
+</code></pre>
+<p>Use <code>.iter()</code> (or <code>for n in &amp;names</code>) when you still need the collection afterwards.</p>
+
+<h2>Your task</h2>
+<p>Fill in the blanks: create an iterator over <code>tasks</code> and take its first item with the method that advances an iterator, so the program prints:</p>
+<pre><code>Some(&quot;write&quot;)
+Some(&quot;test&quot;)
+Some(&quot;ship&quot;)
+None
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn apply_raise(salaries: &amp;mut [u32], percent: u32)</code> that gives every salary a raise of <code>percent</code> percent, <strong>in place</strong>, using <code>iter_mut()</code>. Use integer math: the raise for a salary <code>s</code> is <code>s * percent / 100</code>. For example, <code>[1000, 2500]</code> with <code>10</code> becomes <code>[1100, 2750]</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>An iterator remembers where it stopped. Using <strong>one</strong> iterator <code>it</code> over <code>lines</code>, call <code>next()</code> once to take the header line and print it as <code>header: ...</code>. Then loop over the <em>same</em> iterator with <code>for line in it</code> to print the remaining lines as <code>row: ...</code>:</p>
+<pre><code>header: name,score
+row: ann,90
+row: bo,75
+</code></pre>
+
+<p> <a href="/RustArena/learn/iterators/from-loops-to-iterator-chains">Next: From loops to iterator chains</a></p></main></div>
+  </body>
+</html>

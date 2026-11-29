@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>OPS-330: validate the deploy config · Capstone: Real Tickets (Rust) | RustArena</title>
+    <meta name="description" content="&gt; OPS-330: Validate deploy configs before they reach production &gt; &gt; A typo in a deploy config (&quot;replica&quot;: 3 instead of &quot;replicas&quot;) silently fell back to…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/capstone/ops-330-validate-the-deploy-config/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="OPS-330: validate the deploy config · Capstone: Real Tickets (Rust) | RustArena" />
+    <meta property="og:description" content="&gt; OPS-330: Validate deploy configs before they reach production &gt; &gt; A typo in a deploy config (&quot;replica&quot;: 3 instead of &quot;replicas&quot;) silently fell back to…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/capstone/ops-330-validate-the-deploy-config/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"OPS-330: validate the deploy config","description":"> OPS-330: Validate deploy configs before they reach production > > A typo in a deploy config (\"replica\": 3 instead of \"replicas\") silently fell back to…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/capstone/ops-330-validate-the-deploy-config/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Capstone › Capstone: Real Tickets</nav>
+<p>Step 4 of 6</p>
+<h1>OPS-330: validate the deploy config</h1>
+<blockquote>
+<p><strong>OPS-330: Validate deploy configs before they reach production</strong></p>
+<p>A typo in a deploy config (<code>&quot;replica&quot;: 3</code> instead of <code>&quot;replicas&quot;</code>) silently fell back to the default and took checkout down to one instance. Build a validator for CI: it reads the JSON config and either approves it or lists <strong>every</strong> problem at once, so people don&#39;t fix one error per CI run.</p>
+</blockquote>
+<p>Two kinds of problems, two exit codes:</p>
+<ul>
+<li><strong>The JSON doesn&#39;t match the schema</strong> (syntax error, missing field, wrong type, unknown field): serde finds these while deserializing. <code>#[serde(deny_unknown_fields)]</code> turns the <code>&quot;replica&quot;</code> typo into an error instead of silently ignoring it. Exit code 2.</li>
+<li><strong>The values break business rules</strong> (too many replicas, an unknown region): your code checks these after deserializing, collecting every problem into a <code>Vec&lt;String&gt;</code> instead of stopping at the first. Exit code 1.</li>
+</ul>
+<pre><code class="language-rust">use serde::Deserialize;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Job {
+    name: String,
+    #[serde(default)]
+    retries: u32,
+    schedule: Option&lt;String&gt;,
+}
+
+fn problems(job: &amp;Job) -&gt; Vec&lt;String&gt; {
+    let mut found = Vec::new();
+    if job.name.is_empty() {
+        found.push(&quot;name: must not be empty&quot;.to_string());
+    }
+    if job.retries &gt; 5 {
+        found.push(format!(&quot;retries: at most 5, got {}&quot;, job.retries));
+    }
+    if job.schedule.as_deref().is_some_and(|s| !s.starts_with(&quot;cron:&quot;)) {
+        found.push(&quot;schedule: must start with cron:&quot;.to_string());
+    }
+    found
+}
+
+fn main() {
+    let inputs = [
+        r#&quot;{&quot;name&quot;: &quot;backup&quot;, &quot;schedule&quot;: &quot;cron:0 3 * * *&quot;}&quot;#,
+        r#&quot;{&quot;name&quot;: &quot;&quot;, &quot;retries&quot;: 9, &quot;schedule&quot;: &quot;daily&quot;}&quot;#,
+        r#&quot;{&quot;name&quot;: &quot;sync&quot;, &quot;retry&quot;: 2}&quot;#,
+        r#&quot;{&quot;name&quot;: &quot;sync&quot;, &quot;retries&quot;: -1}&quot;#,
+    ];
+    for json in inputs {
+        match serde_json::from_str::&lt;Job&gt;(json) {
+            Err(e) =&gt; println!(&quot;schema error: {e}&quot;),
+            Ok(job) =&gt; {
+                let found = problems(&amp;job);
+                if found.is_empty() {
+                    println!(&quot;ok: {job:?}&quot;);
+                } else {
+                    println!(&quot;{} problems: {}&quot;, found.len(), found.join(&quot;; &quot;));
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">ok: Job { name: &quot;backup&quot;, retries: 0, schedule: Some(&quot;cron:0 3 * * *&quot;) }
+3 problems: name: must not be empty; retries: at most 5, got 9; schedule: must start with cron:
+schema error: unknown field `retry`, expected one of `name`, `retries`, `schedule` at line 1 column 24
+schema error: invalid value: integer `-1`, expected u32 at line 1 column 30
+</code></pre>
+<ul>
+<li><code>#[serde(default)]</code> fills in <code>0</code> when <code>retries</code> is missing; an <code>Option</code> field is <code>None</code> when missing.</li>
+<li><code>option.is_some_and(|v| ...)</code> is true when the Option holds a value that passes the test; <code>as_deref()</code> turns the <code>Option&lt;String&gt;</code> into an <code>Option&lt;&amp;str&gt;</code> first.</li>
+<li><code>r#&quot;...&quot;#</code> is a <strong>raw string</strong>: no escaping needed for the quotes inside.</li>
+<li>serde&#39;s error messages include the line and column, which is exactly what someone fixing a config needs.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Stopping at the first problem.</strong> Returning <code>Err</code> from the first failed check makes people fix configs one CI run at a time. Validation collects; parsing fails fast.</li>
+<li><strong>Forgetting <code>deny_unknown_fields</code>.</strong> Without it, serde ignores keys it doesn&#39;t know, so typos pass silently.</li>
+<li><strong>Validating with types you could have used instead.</strong> A port that can&#39;t be above 65535 is just a <code>u16</code>: serde rejects 70000 for you.</li>
+<li><strong>Printing a HashMap of env vars.</strong> Use a <code>BTreeMap</code> so problems come out in a stable order.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>The seed reads the config from standard input and deserializes it. Write <code>fn validate(config: &amp;Config) -&gt; Vec&lt;String&gt;</code> and the output. Check these rules, in this order, adding one message per problem:</p>
+<ol>
+<li><code>service</code> must start with a lowercase letter and contain only <code>a-z</code>, <code>0-9</code> and <code>-</code>: <code>service: must start with a letter and use only a-z, 0-9 and -</code></li>
+<li><code>replicas</code> from 1 to 20: <code>replicas: must be between 1 and 20, got N</code></li>
+<li><code>port</code> at least 1024: <code>port: must be 1024 or higher, got N</code></li>
+<li><code>regions</code>: if empty, <code>regions: at least one region is required</code>; for each region not in <code>eu-west</code>, <code>eu-central</code>, <code>us-east</code>, <code>us-west</code> (in list order), <code>regions: unknown region R</code>; for each region listed again, <code>regions: R is listed twice</code></li>
+<li>for each <code>env</code> key (in sorted order) that isn&#39;t <code>UPPER_SNAKE_CASE</code> (only <code>A-Z</code>, <code>0-9</code> and <code>_</code>, starting with a letter): <code>env: KEY must be UPPER_SNAKE_CASE</code></li>
+<li>if there is a <code>health_check</code>: its path must start with <code>/</code> (<code>health_check.path: must start with /</code>), and <code>interval_secs</code> from 1 to 300 (<code>health_check.interval_secs: must be between 1 and 300, got N</code>)</li>
+</ol>
+<p>If there are no problems, print <code>config OK: SERVICE, N replicas in R1, R2</code>. Otherwise print <code>config INVALID (N problems):</code> followed by each problem on its own line as <code>- PROBLEM</code>, and exit with code 1. (The seed already handles schema errors with exit code 2.)</p>
+
+<h3>Challenge 2</h3>
+<blockquote>
+<p><strong>OPS-334: Print the effective config</strong></p>
+<p>Half our configs leave fields out and rely on defaults nobody remembers. The deploy log should show the config as it will really be used.</p>
+</blockquote>
+<p>Read a config from standard input where everything except <code>service</code> is optional, fill in the defaults, and print the result with <code>serde_json::to_string_pretty</code>. Defaults: <code>replicas</code> 2, <code>port</code> 8080, <code>regions</code> <code>[&quot;eu-west&quot;]</code>, <code>env</code> empty, <code>health_check</code> <code>{&quot;path&quot;: &quot;/health&quot;, &quot;interval_secs&quot;: 30}</code> (and inside a given <code>health_check</code>, a missing <code>path</code> or <code>interval_secs</code> gets its default too). Unknown fields are still errors. On a schema error print <code>invalid config: ERROR</code> and exit with code 2.</p>
+<p>Use <code>#[serde(default = &quot;function_name&quot;)]</code> for fields whose default isn&#39;t the type&#39;s <code>Default</code>, implement <code>Default</code> for <code>HealthCheck</code>, and put <code>#[serde(default)]</code> on the <code>HealthCheck</code> struct itself so its fields fall back individually. Derive <code>Serialize</code> too; fields print in declaration order and <code>BTreeMap</code> keys in sorted order.</p>
+
+<h3>Challenge 3</h3>
+<blockquote>
+<p><strong>OPS-341: Detect config drift between staging and production</strong></p>
+<p>Incidents keep happening because production quietly differs from staging. We want a diff of the two configs, key by key.</p>
+</blockquote>
+<p>Standard input holds two JSON documents (objects): staging, then a line containing only <code>---</code>, then production. Parse both into <code>serde_json::Value</code> and print their differences, one per line, with <strong>dotted paths</strong> for nested objects (<code>health_check.path</code>):</p>
+<ul>
+<li>a key only in staging: <code>- PATH</code></li>
+<li>a key only in production: <code>+ PATH: VALUE</code></li>
+<li>a key in both with different values (where not both are objects): <code>~ PATH: OLD -&gt; NEW</code></li>
+<li>both are objects: compare their keys recursively</li>
+</ul>
+<p>Values print as compact JSON (<code>Value</code>&#39;s <code>Display</code>, for example <code>&quot;info&quot;</code> with quotes, <code>3</code>, <code>[&quot;eu-west&quot;]</code>). Visit keys in sorted order at every level (collect them into a <code>BTreeSet</code> to be sure). If there are no differences, print <code>no drift</code>. If a document isn&#39;t valid JSON, print <code>NAME is not valid JSON: ERROR</code> (NAME is <code>staging</code> or <code>production</code>) and exit with code 2.</p>
+
+<p><a href="/RustArena/learn/capstone/shop-210-orders-with-validation">Previous: SHOP-210: orders with validation</a> <a href="/RustArena/learn/capstone/shop-240-the-order-workflow-state-machine">Next: SHOP-240: the order workflow state machine</a></p></main></div>
+  </body>
+</html>

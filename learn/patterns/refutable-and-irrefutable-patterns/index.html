@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Refutable and irrefutable patterns · Patterns and matching (Rust) | RustArena</title>
+    <meta name="description" content="Some patterns can fail to match: Some(x) fails on None, 0..=9 fails on 42, [first, ..] fails on an empty slice. They're called refutable. Others match…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/patterns/refutable-and-irrefutable-patterns/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Refutable and irrefutable patterns · Patterns and matching (Rust) | RustArena" />
+    <meta property="og:description" content="Some patterns can fail to match: Some(x) fails on None, 0..=9 fails on 42, [first, ..] fails on an empty slice. They're called refutable. Others match…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/patterns/refutable-and-irrefutable-patterns/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Refutable and irrefutable patterns","description":"Some patterns can fail to match: Some(x) fails on None, 0..=9 fails on 42, [first, ..] fails on an empty slice. They're called refutable. Others match…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/patterns/refutable-and-irrefutable-patterns/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Patterns and matching</nav>
+<p>Step 6 of 6</p>
+<h1>Refutable and irrefutable patterns</h1>
+<p>Some patterns can fail to match: <code>Some(x)</code> fails on <code>None</code>, <code>0..=9</code> fails on 42, <code>[first, ..]</code> fails on an empty slice. They&#39;re called <strong>refutable</strong>. Others match every possible value: <code>x</code>, <code>_</code>, <code>(a, b)</code> for a pair, <code>Point { x, y }</code> for a Point. They&#39;re <strong>irrefutable</strong>.</p>
+<p>Where a pattern appears decides which kind is allowed:</p>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Allowed patterns</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>let</code>, function parameters, <code>for</code> loops</td>
+<td>irrefutable only</td>
+<td>there&#39;s nowhere to go if the match fails</td>
+</tr>
+<tr>
+<td><code>if let</code>, <code>while let</code>, <code>let ... else</code>, <code>match</code> arms</td>
+<td>refutable</td>
+<td>they say what happens on a failed match (skip, stop, <code>else</code>, the next arm)</td>
+</tr>
+</tbody></table>
+<p>Try a refutable pattern in a plain <code>let</code>:</p>
+<pre><code class="language-rust-error">fn main() {
+    let opt: Option&lt;i32&gt; = Some(3);
+    let Some(x) = opt;
+    println!(&quot;{x}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0005]: refutable pattern in local binding
+</code></pre>
+<p>The compiler even suggests the fix: <code>let ... else</code>, which you met in the enums module. The <code>else</code> block runs when the pattern fails and must leave the current block (<code>return</code>, <code>break</code>, <code>continue</code> or a panic), so code after it can rely on <code>x</code> existing.</p>
+<h2>let ... else for parsing</h2>
+<p><code>let ... else</code> keeps the &quot;happy path&quot; flat when several steps can fail. This parses settings like <code>port = 8080</code>:</p>
+<pre><code class="language-rust">fn parse_setting(line: &amp;str) -&gt; Option&lt;(String, u32)&gt; {
+    let Some((key, value)) = line.split_once(&#39;=&#39;) else {
+        return None;
+    };
+    let Ok(number) = value.trim().parse::&lt;u32&gt;() else {
+        return None;
+    };
+    Some((key.trim().to_string(), number))
+}
+
+fn main() {
+    for line in [&quot;port = 8080&quot;, &quot;workers=4&quot;, &quot;debug&quot;, &quot;timeout = soon&quot;] {
+        match parse_setting(line) {
+            Some((key, value)) =&gt; println!(&quot;{key} -&gt; {value}&quot;),
+            None =&gt; println!(&quot;skipped: {line}&quot;),
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">port -&gt; 8080
+workers -&gt; 4
+skipped: debug
+skipped: timeout = soon
+</code></pre>
+<ul>
+<li><code>line.split_once(&#39;=&#39;)</code> splits at the first <code>=</code> and returns <code>Some((before, after))</code>, or <code>None</code> if there&#39;s no <code>=</code> (more string tools in module 18).</li>
+<li><code>let Some((key, value)) = ... else { return None; };</code> destructures two levels at once: the <code>Option</code> and the tuple inside it.</li>
+<li><code>parse</code> returns a <code>Result</code>, so the second step uses <code>let Ok(number) = ... else</code>.</li>
+</ul>
+<h2>Irrefutable patterns you use all the time</h2>
+<pre><code class="language-rust">fn print_score((name, points): (&amp;str, u32)) {
+    println!(&quot;{name} has {points} points&quot;);
+}
+
+fn main() {
+    let scores = [(&quot;ana&quot;, 91), (&quot;bo&quot;, 78)];
+    for (name, points) in scores {
+        print_score((name, points + 1));
+    }
+    let (best, _) = scores[0];
+    println!(&quot;first listed: {best}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">ana has 92 points
+bo has 79 points
+first listed: ana
+</code></pre>
+<p>A function parameter can be a pattern (<code>(name, points): (&amp;str, u32)</code>), and so can the variable of a <code>for</code> loop. Both are irrefutable: a pair always has two parts.</p>
+<p>The opposite mistake, using <code>if let</code> with a pattern that can&#39;t fail (<code>if let x = 5</code>), compiles but warns <code>irrefutable `if let` pattern</code>: the <code>if</code> is pointless.</p>
+
+<h2>Your task</h2>
+<p>Write <code>fn parse_point(text: &amp;str) -&gt; Option&lt;(i32, i32)&gt;</code> that reads a point written as <code>&quot;x,y&quot;</code> (spaces around the numbers are allowed). Return <code>None</code> if there&#39;s no comma or either number doesn&#39;t parse (so <code>&quot;1,2,3&quot;</code> is <code>None</code> too: everything after the first comma must be one number). Use <code>let ... else</code> for each step that can fail.</p>
+
+<h3>Challenge 2</h3>
+<p>This program doesn&#39;t compile: <code>let Some(percent) = ...;</code> is a refutable pattern in a plain <code>let</code>. Fix it with <code>let ... else</code> so an unknown code gives no discount (the function returns the price unchanged). It should print <code>180</code>, <code>150</code> and <code>200</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a program that reads score lines like <code>ana: 91</code>. For each valid line print <code>ana scored 91</code>. Skip lines without a <code>:</code> or with a score that isn&#39;t a number, and at the end print <code>skipped N lines</code>. Trim spaces around the name and the score.</p>
+<p>Use <code>let ... else { continue; };</code> inside the loop for each step that can fail.</p>
+
+<p><a href="/RustArena/learn/patterns/while-let-and-slice-patterns">Previous: while let and slice patterns</a> </p></main></div>
+  </body>
+</html>

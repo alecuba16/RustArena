@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Documenting code with rustdoc · Debugging, Docs and Tooling (Rust) | RustArena</title>
+    <meta name="description" content="Rust has documentation built into the language and the toolchain. Every crate on crates.io gets its docs published automatically on docs.rs, and they all…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/tooling/documenting-code-with-rustdoc/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Documenting code with rustdoc · Debugging, Docs and Tooling (Rust) | RustArena" />
+    <meta property="og:description" content="Rust has documentation built into the language and the toolchain. Every crate on crates.io gets its docs published automatically on docs.rs, and they all…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/tooling/documenting-code-with-rustdoc/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Documenting code with rustdoc","description":"Rust has documentation built into the language and the toolchain. Every crate on crates.io gets its docs published automatically on docs.rs, and they all…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/tooling/documenting-code-with-rustdoc/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Debugging, Docs and Tooling</nav>
+<p>Step 4 of 7</p>
+<h1>Documenting code with rustdoc</h1>
+<p>Rust has documentation built into the language and the toolchain. Every crate on crates.io gets its docs published automatically on <strong>docs.rs</strong>, and they all look the same because they&#39;re all made by <strong>rustdoc</strong> from comments in the code.</p>
+<h2>Doc comments</h2>
+<ul>
+<li><code>///</code> documents the item that follows it (a function, struct, field, enum variant, method...). It&#39;s an <strong>outer doc comment</strong>.</li>
+<li><code>//!</code> documents the item it&#39;s <em>inside</em>: written at the top of <code>lib.rs</code> or <code>main.rs</code> it documents the whole crate; at the top of a module file or <code>mod</code> block, that module. It&#39;s an <strong>inner doc comment</strong>.</li>
+<li>Doc comments are <strong>Markdown</strong>: <code>`code`</code>, <strong>bold</strong>, lists, links, and fenced code blocks.</li>
+<li>The first line (or paragraph) is the <strong>summary</strong>, shown in lists and search results. Keep it to one sentence.</li>
+</ul>
+<pre><code class="language-rust">//! Shipping cost calculations for the arena shop.
+
+/// A parcel waiting to be shipped.
+struct Parcel {
+    /// Weight in grams.
+    weight_g: u32,
+}
+
+/// Returns the shipping cost of `parcel` in cents.
+///
+/// Parcels up to 1 kg cost a flat 499; every started kilogram after that adds 150.
+///
+/// # Examples
+///
+/// ```
+/// let cost = shipping_cost(&amp;Parcel { weight_g: 2500 });
+/// assert_eq!(cost, 799);
+/// ```
+fn shipping_cost(parcel: &amp;Parcel) -&gt; u32 {
+    let extra_kg = parcel.weight_g.saturating_sub(1000).div_ceil(1000);
+    499 + extra_kg * 150
+}
+
+fn main() {
+    for weight_g in [800, 1000, 2500] {
+        println!(&quot;{weight_g} g: {} cents&quot;, shipping_cost(&amp;Parcel { weight_g }));
+    }
+}
+</code></pre>
+<pre><code class="language-text">800 g: 499 cents
+1000 g: 499 cents
+2500 g: 799 cents
+</code></pre>
+<p>The comments don&#39;t change what the program does; they&#39;re for readers, and for <code>cargo doc</code>.</p>
+<h2>Standard sections</h2>
+<p>Rust docs use a few headings that readers look for:</p>
+<ul>
+<li><code># Examples</code>: how to call it. The most-read section; include one for every public function.</li>
+<li><code># Errors</code>: for functions returning <code>Result</code>, which situations return which errors.</li>
+<li><code># Panics</code>: the inputs that make it panic, so callers can avoid them.</li>
+<li><code># Safety</code>: for <code>unsafe fn</code>, what the caller must guarantee.</li>
+</ul>
+<p>Link to other items with square brackets and backticks, like <code>[`Parcel`]</code> or <code>[`Vec::push`]</code>. rustdoc turns them into links (<strong>intra-doc links</strong>) and warns if the target doesn&#39;t exist.</p>
+<h2>Doc tests</h2>
+<p>Code blocks in the doc comments of a <strong>library</strong> crate are <strong>doc tests</strong>: <code>cargo test</code> compiles and runs each one as a small program that uses your crate from the outside. So an example can only use public items, and it names them through the crate, usually with a <code>use</code> line (<code>use shop::shipping_cost;</code>). If the code panics (say, an <code>assert_eq!</code> fails) or no longer compiles, the test fails, so examples can&#39;t quietly go out of date. Mark a block <code>```no_run</code> to compile it without running (it talks to a network, say), or <code>```ignore</code> to skip it. Lines starting with <code># </code> are compiled but hidden from the rendered docs, handy for setup code like that <code>use</code> line. (Doc tests need a Cargo library project; on this site the single-file compiler treats them as plain comments, so the examples here leave out the <code>use</code> line.)</p>
+<h2>Building the docs</h2>
+<pre><code class="language-text">$ cargo doc --open           # your crate and all its dependencies, opened in a browser
+$ cargo doc --no-deps        # only your crate
+$ cargo test --doc           # run only the doc tests
+</code></pre>
+<h2>Making docs required</h2>
+<p>Libraries usually add a crate-level attribute that turns the <code>missing_docs</code> lint on: every public item must have a doc comment. With <code>deny</code> it&#39;s an error, which is what this step&#39;s exercises use (the site compiles with <code>rustc</code>, so this is how it checks your docs):</p>
+<pre><code class="language-rust-error">#![deny(missing_docs)]
+//! Inventory helpers.
+
+pub fn restock(qty: u32, added: u32) -&gt; u32 {
+    qty + added
+}
+
+fn main() {
+    println!(&quot;{}&quot;, restock(3, 4));
+}
+</code></pre>
+<pre><code class="language-compiler">error: missing documentation for a function
+</code></pre>
+<p>Private items aren&#39;t checked: docs matter most where other code uses yours. Many teams use <code>#![warn(missing_docs)]</code> locally and turn warnings into errors in CI.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>//!</code> in the wrong place</strong>: inner doc comments must come before any items in the file or module, or you get <code>error[E0753]: expected outer doc comment</code>.</li>
+<li><strong>Docs that repeat the signature</strong> (&quot;Takes a u32 and returns a u32&quot;). Say what it means, the units, and the edge cases.</li>
+<li><strong>An example that doesn&#39;t compile.</strong> As a doc test it fails <code>cargo test</code>; that&#39;s the point.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>The <code>Shelf</code> API works, but <code>#![deny(missing_docs)]</code> refuses to compile it. Document every public item: the struct, both fields, <code>new</code>, and <code>take</code>. Give <code>take</code> an <code># Errors</code> section (when does it return <code>Err</code>?) and an <code># Examples</code> section with a short code example.</p>
+
+<h3>Challenge 2</h3>
+<p>Write and document <code>split_bill(total_cents, people) -&gt; Vec&lt;u32&gt;</code>: it splits a bill so the shares differ by at most one cent, and the first people in the list pay the extra cents (1000 between 3 people is <code>[334, 333, 333]</code>). It panics if <code>people</code> is 0.</p>
+<p>The file has <code>#![deny(missing_docs)]</code>: write a crate-level <code>//!</code> line, and give <code>split_bill</code> a summary, an <code># Examples</code> section and a <code># Panics</code> section.</p>
+
+<h3>Challenge 3</h3>
+<p>Modules are documented with <code>//!</code> <em>inside</em> them. Document the <code>scoring</code> module (a <code>//!</code> line as the first thing in its block) and its items, and implement them:</p>
+<ul>
+<li><code>WIN_POINTS</code>: a win is worth 3 points.</li>
+<li><code>points(wins, draws)</code>: 3 points per win, 1 per draw.</li>
+<li><code>rank(points)</code>: <code>&quot;bronze&quot;</code> below 10 points, <code>&quot;silver&quot;</code> from 10 to 19, <code>&quot;gold&quot;</code> from 20.</li>
+</ul>
+
+<p><a href="/RustArena/learn/tooling/debuggers-and-logging">Previous: Debuggers and logging</a> <a href="/RustArena/learn/tooling/clippy-fixing-common-lints">Next: Clippy: fixing common lints</a></p></main></div>
+  </body>
+</html>

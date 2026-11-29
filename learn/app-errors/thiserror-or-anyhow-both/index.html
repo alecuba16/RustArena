@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>thiserror or anyhow? Both. · Error Handling at Work with thiserror and anyhow (Rust) | RustArena</title>
+    <meta name="description" content="Now the decision you'll make on every project: thiserror anyhow --- --- --- Use it in libraries, and modules other code calls applications: main, CLIs,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/app-errors/thiserror-or-anyhow-both/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="thiserror or anyhow? Both. · Error Handling at Work with thiserror and anyhow (Rust) | RustArena" />
+    <meta property="og:description" content="Now the decision you'll make on every project: thiserror anyhow --- --- --- Use it in libraries, and modules other code calls applications: main, CLIs,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/app-errors/thiserror-or-anyhow-both/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"thiserror or anyhow? Both.","description":"Now the decision you'll make on every project: thiserror anyhow --- --- --- Use it in libraries, and modules other code calls applications: main, CLIs,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/app-errors/thiserror-or-anyhow-both/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Error Handling at Work with thiserror and anyhow</nav>
+<p>Step 6 of 6</p>
+<h1>thiserror or anyhow? Both.</h1>
+<p>Now the decision you&#39;ll make on every project:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>thiserror</th>
+<th>anyhow</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Use it in</td>
+<td>libraries, and modules other code calls</td>
+<td>applications: <code>main</code>, CLIs, services, scripts, tests</td>
+</tr>
+<tr>
+<td>Error type</td>
+<td>your enum, one variant per failure</td>
+<td>one <code>anyhow::Error</code> for everything</td>
+</tr>
+<tr>
+<td>Callers can</td>
+<td><code>match</code> on variants and react</td>
+<td>report it (and rarely, downcast)</td>
+</tr>
+<tr>
+<td>You get</td>
+<td><code>Display</code>, <code>Error</code>, <code>From</code> impls</td>
+<td><code>?</code> on anything, context, a good <code>main</code></td>
+</tr>
+</tbody></table>
+<p>The rule of thumb: <strong>will the caller handle different failures differently?</strong> Then they need variants to match on: thiserror. <strong>Will the error just be reported?</strong> anyhow.</p>
+<p>Most real projects use <strong>both</strong>: the library part (a <code>lib.rs</code>, or modules like <code>inventory</code> or <code>db</code>) defines thiserror enums, and the application part uses anyhow on top. They fit together: a thiserror enum implements <code>std::error::Error</code>, so <code>?</code> converts it into <code>anyhow::Error</code>, and context adds the application&#39;s story.</p>
+<pre><code class="language-rust">mod inventory {
+    use std::collections::BTreeMap;
+    use thiserror::Error;
+
+    #[derive(Debug, Error)]
+    pub enum InventoryError {
+        #[error(&quot;unknown item {0:?}&quot;)]
+        UnknownItem(String),
+        #[error(&quot;only {available} {item} left, asked for {wanted}&quot;)]
+        OutOfStock { item: String, available: u32, wanted: u32 },
+    }
+
+    #[derive(Default)]
+    pub struct Inventory {
+        stock: BTreeMap&lt;String, u32&gt;,
+    }
+
+    impl Inventory {
+        pub fn add(&amp;mut self, item: &amp;str, qty: u32) {
+            *self.stock.entry(item.to_string()).or_insert(0) += qty;
+        }
+
+        pub fn take(&amp;mut self, item: &amp;str, wanted: u32) -&gt; Result&lt;u32, InventoryError&gt; {
+            let available = self
+                .stock
+                .get_mut(item)
+                .ok_or_else(|| InventoryError::UnknownItem(item.to_string()))?;
+            if *available &lt; wanted {
+                return Err(InventoryError::OutOfStock { item: item.to_string(), available: *available, wanted });
+            }
+            *available -= wanted;
+            Ok(*available)
+        }
+    }
+}
+
+use anyhow::{Context, Result};
+use inventory::{Inventory, InventoryError};
+
+fn ship(inv: &amp;mut Inventory, order: &amp;str) -&gt; Result&lt;u32&gt; {
+    let (item, qty) = order.split_once(&#39; &#39;).context(&quot;expected &lt;item&gt; &lt;qty&gt;&quot;)?;
+    let qty: u32 = qty.parse().with_context(|| format!(&quot;bad quantity {qty:?}&quot;))?;
+    let left = inv.take(item, qty).with_context(|| format!(&quot;shipping {order:?}&quot;))?;
+    Ok(left)
+}
+
+fn main() {
+    let mut inv = Inventory::default();
+    inv.add(&quot;mug&quot;, 3);
+    for order in [&quot;mug 2&quot;, &quot;mug 5&quot;, &quot;lamp 1&quot;, &quot;mug two&quot;] {
+        match ship(&amp;mut inv, order) {
+            Ok(left) =&gt; println!(&quot;shipped {order}, {left} left&quot;),
+            Err(e) =&gt; match e.downcast_ref::&lt;InventoryError&gt;() {
+                Some(InventoryError::OutOfStock { .. }) =&gt; println!(&quot;backorder: {e:#}&quot;),
+                _ =&gt; println!(&quot;error: {e:#}&quot;),
+            },
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">shipped mug 2, 1 left
+backorder: shipping &quot;mug 5&quot;: only 1 mug left, asked for 5
+error: shipping &quot;lamp 1&quot;: unknown item &quot;lamp&quot;
+error: bad quantity &quot;two&quot;: invalid digit found in string
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li>The <code>inventory</code> module knows nothing about anyhow. Its callers get a precise <code>InventoryError</code> and could match on it directly.</li>
+<li><code>ship</code> is application code: one <code>anyhow::Result</code>, <code>?</code> on three different error types (<code>Option</code> via <code>context</code>, <code>ParseIntError</code>, <code>InventoryError</code>), and context on each.</li>
+<li><code>e.downcast_ref::&lt;InventoryError&gt;()</code> asks &quot;is the error inside this <code>anyhow::Error</code> an <code>InventoryError</code>?&quot; and returns <code>Option&lt;&amp;InventoryError&gt;</code>. It sees through the context layers. Here an out-of-stock item is a backorder, not a failure.</li>
+<li>Downcasting is the escape hatch, not the plan: if you find yourself downcasting a lot, that layer should return a typed error instead.</li>
+</ul>
+<h2>Panics, once more</h2>
+<p>Errors are for things that can go wrong in a correct program: bad input, missing files, network failures. <strong>Panics</strong> are for bugs: an invariant your own code broke. At work: libraries never panic on bad input, <code>expect(&quot;reason&quot;)</code> documents why something can&#39;t fail, and many teams turn on clippy&#39;s <code>unwrap_used</code> lint in library code so reviewers see every place that could crash.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Returning <code>anyhow::Error</code> from a library</strong> (callers can&#39;t match) or <strong>writing a 12-variant enum for a CLI&#39;s <code>main</code></strong> (nobody matches on it). Match the tool to the caller.</li>
+<li><strong>Downcasting to the wrong type.</strong> <code>downcast_ref::&lt;std::num::ParseIntError&gt;()</code> on an error whose outermost real error is your enum (with the parse error as its <em>source</em>) returns <code>None</code>. Downcast to the type that <code>?</code> converted, or walk <code>e.chain()</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Finish this inventory tool. First give <code>InventoryError</code> the thiserror derive and messages: <code>UnknownItem</code> prints <code>unknown item &quot;lamp&quot;</code> (Debug-format the name) and <code>OutOfStock</code> prints <code>only 1 mug left, asked for 5</code>. Then write <code>apply</code>, which runs one command line and returns a message:</p>
+<ul>
+<li><code>add &lt;item&gt; &lt;qty&gt;</code> adds stock and returns <code>added 3 mug</code></li>
+<li><code>take &lt;item&gt; &lt;qty&gt;</code> returns <code>took 2 mug, 1 left</code>; its <code>InventoryError</code> goes up with a plain <code>?</code> (no extra context)</li>
+<li>anything else: <code>bail!(&quot;unknown command {cmd:?}&quot;)</code>; a missing part: <code>bail!(&quot;expected: &lt;command&gt; &lt;item&gt; &lt;qty&gt;&quot;)</code>; a bad quantity: <code>?</code> with context <code>bad quantity &quot;x&quot;</code></li>
+</ul>
+<p><code>main</code> is written: it prints <code>backorder: ...</code> when the error is an <code>OutOfStock</code> and <code>error: ...</code> otherwise.</p>
+
+<h3>Challenge 2</h3>
+<p>Map errors to exit codes (the BSD <code>sysexits</code> convention many tools follow). Write <code>fn exit_code(e: &amp;anyhow::Error) -&gt; u8</code> that downcasts, checking in this order: a <code>ConfigError</code> gives <code>78</code>, a <code>std::io::Error</code> gives <code>74</code>, a <code>std::num::ParseIntError</code> gives <code>65</code>, anything else <code>1</code>. The errors may have context layers around them.</p>
+
+<h3>Challenge 3</h3>
+<p>Code review: this library function <strong>panics</strong> on bad input, which a library must never do. Make it return <code>Result&lt;Rgb, ColorError&gt;</code> instead. Define <code>ColorError</code> with thiserror: <code>MissingHash</code> (<code>color must start with #</code>), <code>WrongLength(usize)</code> (<code>expected 6 hex digits, got 4</code>), and <code>BadDigit</code> wrapping a <code>std::num::ParseIntError</code> with <code>#[from]</code> (<code>invalid hex digit</code>). No <code>unwrap</code>, <code>expect</code> or <code>panic!</code> left. (You may assume the input is ASCII, so slicing <code>hex[0..2]</code> is safe.)</p>
+
+<p><a href="/RustArena/learn/app-errors/main-returns-anyhow-result">Previous: main returns anyhow::Result</a> </p></main></div>
+  </body>
+</html>

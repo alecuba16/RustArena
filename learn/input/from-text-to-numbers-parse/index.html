@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>From text to numbers: parse · Reading Input (Rust) | RustArena</title>
+    <meta name="description" content="Input always arrives as text. When a user types 41, your program receives the characters '4' and '1' (and a newline), not the number 41. To do math,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/input/from-text-to-numbers-parse/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="From text to numbers: parse · Reading Input (Rust) | RustArena" />
+    <meta property="og:description" content="Input always arrives as text. When a user types 41, your program receives the characters '4' and '1' (and a newline), not the number 41. To do math,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/input/from-text-to-numbers-parse/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"From text to numbers: parse","description":"Input always arrives as text. When a user types 41, your program receives the characters '4' and '1' (and a newline), not the number 41. To do math,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/input/from-text-to-numbers-parse/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Reading Input</nav>
+<p>Step 2 of 7</p>
+<h1>From text to numbers: parse</h1>
+<p>Input always arrives as <strong>text</strong>. When a user types <code>41</code>, your program receives the characters <code>&#39;4&#39;</code> and <code>&#39;1&#39;</code> (and a newline), not the number 41. To do math, convert the text with <strong><code>parse</code></strong>:</p>
+<pre><code class="language-rust">use std::io;
+
+fn main() {
+    let mut line = String::new();
+    io::stdin().read_line(&amp;mut line).expect(&quot;failed to read a line&quot;);
+    let age: u32 = line.trim().parse().expect(&quot;please type a whole number&quot;);
+    println!(&quot;Next year you&#39;ll be {}&quot;, age + 1);
+}
+</code></pre>
+<pre><code class="language-text">41
+</code></pre>
+<pre><code class="language-text">Next year you&#39;ll be 42
+</code></pre>
+<ul>
+<li><code>.parse()</code> turns text into a value. It can produce many types (<code>i32</code>, <code>u8</code>, <code>f64</code>, even <code>bool</code>), so it needs to know which one you want. Here the annotation on <code>let age: u32</code> tells it.</li>
+<li>You can also name the type on the method itself with the <strong>turbofish</strong> <code>::&lt;&gt;</code>: <code>line.trim().parse::&lt;u32&gt;()</code>. It&#39;s handy when there&#39;s no variable annotation to go by.</li>
+<li>Parsing can fail (<code>abc</code>, <code>4 2</code>, or <code>-5</code> for a <code>u32</code>), so <code>parse</code> returns a <code>Result</code> too, and <code>.expect(...)</code> stops the program with your message if the text isn&#39;t a valid number.</li>
+<li><strong><code>trim()</code> is essential</strong>: <code>&quot;41\n&quot;</code> is not a number, <code>&quot;41&quot;</code> is.</li>
+</ul>
+<p>Here&#39;s what happens without <code>trim</code>:</p>
+<pre><code class="language-rust">use std::io;
+
+fn main() {
+    let mut line = String::new();
+    io::stdin().read_line(&amp;mut line).expect(&quot;failed to read a line&quot;);
+    println!(&quot;read {:?}&quot;, line);
+    let n: i32 = line.parse().expect(&quot;not a number&quot;);
+    println!(&quot;{n}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">41
+</code></pre>
+<pre><code class="language-text">read &quot;41\n&quot;
+</code></pre>
+<p>The program panics, and the message starts with your text, followed by the reason:</p>
+<pre><code class="language-text">not a number: ParseIntError { kind: InvalidDigit }
+</code></pre>
+<p>The newline counts as an invalid digit. That&#39;s why <code>expect</code> messages should say what was expected: it&#39;s the first thing you (or a teammate reading a crash report) will see.</p>
+<h2>The shadowing idiom</h2>
+<p>Reading into a <code>String</code> and then parsing into a variable with the same name is very common Rust. It&#39;s how the official Rust book&#39;s guessing game does it:</p>
+<pre><code class="language-rust">use std::io;
+
+fn main() {
+    let mut guess = String::new();
+    io::stdin().read_line(&amp;mut guess).expect(&quot;failed to read a line&quot;);
+    let guess: u32 = guess.trim().parse().expect(&quot;please type a number&quot;);
+    println!(&quot;You guessed {guess}, doubled that&#39;s {}&quot;, guess * 2);
+}
+</code></pre>
+<pre><code class="language-text">21
+</code></pre>
+<pre><code class="language-text">You guessed 21, doubled that&#39;s 42
+</code></pre>
+<p>The text version isn&#39;t needed after parsing, so the number takes over its name.</p>
+<h2>Decimals</h2>
+<p>Parse into <code>f64</code> for numbers with a fractional part: <code>&quot;3.5&quot;</code> works, and so does <code>&quot;7&quot;</code>. The decimal separator must be a point: <code>&quot;3,5&quot;</code> fails. Parsing <code>&quot;3.5&quot;</code> into an integer type fails too.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Not saying which type to produce:</strong></li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let n = &quot;42&quot;.trim().parse().expect(&quot;not a number&quot;);
+    println!(&quot;{n}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0284]: type annotations needed
+</code></pre>
+<p>Fix: <code>let n: i32 = ...</code> or <code>.parse::&lt;i32&gt;()</code>.</p>
+<ul>
+<li><strong>Forgetting <code>.expect</code></strong>: <code>let n: i32 = line.trim().parse();</code> gives <code>expected `i32`, found `Result&lt;_, _&gt;` </code>. The <code>Result</code> must be unwrapped first, and the help line suggests <code>.expect(...)</code>.</li>
+<li><strong>A type that doesn&#39;t fit the data.</strong> <code>&quot;-3&quot;</code> doesn&#39;t parse as <code>u32</code> (no minus sign allowed), and <code>&quot;300&quot;</code> doesn&#39;t fit in a <code>u8</code> (<code>number too large to fit in target type</code>). Use <code>i32</code> or <code>i64</code> when values can be negative, <code>f64</code> for decimals.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>The program reads a temperature in Celsius (it may have decimals and may be negative). Parse it as an <code>f64</code>, convert it to Fahrenheit with F = C × 9 / 5 + 32, and print both: the Celsius value with a plain <code>{}</code> (so <code>0</code> prints as <code>0</code>) and the Fahrenheit value with one decimal (<code>{:.1}</code>):</p>
+<pre><code>21.5 C = 70.7 F
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Read a number of minutes (a whole number) and print it as hours and minutes:</p>
+<pre><code>135 minutes = 2 h 15 min
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Read a year and say whether it&#39;s a leap year. A year is a leap year if it&#39;s divisible by 4, except years divisible by 100, which are leap years only if they&#39;re also divisible by 400. Print a line like <code>2024 is a leap year</code> or <code>1900 is not a leap year</code>, with the year that was read.</p>
+
+<p><a href="/RustArena/learn/input/reading-a-line-with-read-line">Previous: Reading a line with read_line</a> <a href="/RustArena/learn/input/reading-several-lines">Next: Reading several lines</a></p></main></div>
+  </body>
+</html>

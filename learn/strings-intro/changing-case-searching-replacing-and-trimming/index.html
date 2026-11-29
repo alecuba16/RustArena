@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Changing case, searching, replacing and trimming · Working with Text (Rust) | RustArena</title>
+    <meta name="description" content="Here are the everyday tools for cleaning up and inspecting text, applied to a messy log line: trim() removes whitespace (spaces, tabs, newlines) from…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/strings-intro/changing-case-searching-replacing-and-trimming/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Changing case, searching, replacing and trimming · Working with Text (Rust) | RustArena" />
+    <meta property="og:description" content="Here are the everyday tools for cleaning up and inspecting text, applied to a messy log line: trim() removes whitespace (spaces, tabs, newlines) from…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/strings-intro/changing-case-searching-replacing-and-trimming/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Changing case, searching, replacing and trimming","description":"Here are the everyday tools for cleaning up and inspecting text, applied to a messy log line: trim() removes whitespace (spaces, tabs, newlines) from…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/strings-intro/changing-case-searching-replacing-and-trimming/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Working with Text</nav>
+<p>Step 5 of 6</p>
+<h1>Changing case, searching, replacing and trimming</h1>
+<p>Here are the everyday tools for cleaning up and inspecting text, applied to a messy log line:</p>
+<pre><code class="language-rust">fn main() {
+    let line = &quot;  ERROR: Disk full on /dev/sda1  &quot;;
+    let clean = line.trim();
+    println!(&quot;[{clean}]&quot;);
+    println!(&quot;{}&quot;, clean.to_lowercase());
+    println!(&quot;{}&quot;, clean.contains(&quot;Disk&quot;));
+    println!(&quot;{}&quot;, clean.contains(&quot;disk&quot;));
+    println!(&quot;{}&quot;, clean.replace(&quot;/dev/sda1&quot;, &quot;drive 1&quot;));
+    println!(&quot;[{line}]&quot;);
+}
+</code></pre>
+<pre><code class="language-text">[ERROR: Disk full on /dev/sda1]
+error: disk full on /dev/sda1
+true
+false
+ERROR: Disk full on drive 1
+[  ERROR: Disk full on /dev/sda1  ]
+</code></pre>
+<ul>
+<li><strong><code>trim()</code></strong> removes whitespace (spaces, tabs, newlines) from both ends. <code>trim_start()</code> and <code>trim_end()</code> do one side. You&#39;ll call it constantly in the next module, because every line a user types ends with a newline.</li>
+<li><strong><code>to_uppercase()</code> / <code>to_lowercase()</code></strong> return a new <code>String</code> with the case changed. They handle non-English letters too: <code>&quot;straße&quot;.to_uppercase()</code> is <code>&quot;STRASSE&quot;</code>.</li>
+<li><strong><code>contains(pattern)</code></strong> returns <code>true</code> if the pattern appears anywhere. It&#39;s case-sensitive: <code>&quot;Disk&quot;</code> is found, <code>&quot;disk&quot;</code> isn&#39;t.</li>
+<li><strong><code>replace(from, to)</code></strong> returns a new <code>String</code> with <strong>every</strong> occurrence replaced. The pattern can also be a <code>char</code>: <code>s.replace(&#39; &#39;, &quot;_&quot;)</code>.</li>
+</ul>
+<p>Look at the last line of output: <strong>none of these methods change the original</strong>. <code>to_lowercase</code> and <code>replace</code> build a new <code>String</code>; <code>trim</code> returns a <code>&amp;str</code> view of the middle part (nothing is copied); <code>contains</code> just answers a question.</p>
+<h2>Chaining</h2>
+<p>Each method returns a value that has methods of its own, so you can chain them. Read the chain left to right:</p>
+<pre><code class="language-rust">fn main() {
+    let raw = &quot;  Hello World  &quot;;
+    let slug = raw.trim().to_lowercase().replace(&#39; &#39;, &quot;-&quot;);
+    println!(&quot;{slug}&quot;);
+    let shouted = &quot;is anyone there?&quot;.to_uppercase();
+    println!(&quot;{}&quot;, shouted.contains(&quot;ANYONE&quot;));
+}
+</code></pre>
+<pre><code class="language-text">hello-world
+true
+</code></pre>
+<p>To search <strong>ignoring case</strong>, lowercase the text first and search for a lowercase pattern: <code>line.to_lowercase().contains(&quot;error&quot;)</code> finds <code>ERROR</code>, <code>Error</code> and <code>error</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Expecting the original to change.</strong> This line computes an uppercase copy and throws it away:</li>
+</ul>
+<pre><code class="language-rust">name.to_uppercase(); // warning: unused return value of `str::&lt;impl str&gt;::to_uppercase` that must be used
+</code></pre>
+<p>The compiler warns you, and the note says: <em>this returns the uppercase string as a new String, without modifying the original</em>. Keep the result: <code>let name = name.to_uppercase();</code> (shadowing works nicely here).</p>
+<ul>
+<li><strong>Forgetting that <code>contains</code> is case-sensitive.</strong> <code>&quot;ERROR&quot;.contains(&quot;error&quot;)</code> is <code>false</code>.</li>
+<li><strong>Mixing up the argument order of <code>replace</code></strong>: it&#39;s <code>replace(what_to_find, what_to_put_instead)</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>normalize_tag(tag)</code>, which cleans up a tag typed by a user: remove spaces at the ends, make it lowercase, and replace each remaining space with <code>-</code>. For example <code>normalize_tag(&quot;  Rust Lang &quot;)</code> returns <code>&quot;rust-lang&quot;</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>is_alert(line)</code>, which returns <code>true</code> when a log line mentions <code>error</code> or <code>fatal</code>, in any mix of upper and lower case.</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>censor(text, word)</code>, which replaces every occurrence of <code>word</code> with stars, one <code>*</code> per <strong>character</strong> of the word. For example <code>censor(&quot;darn it, darn&quot;, &quot;darn&quot;)</code> returns <code>&quot;**** it, ****&quot;</code>, and <code>censor(&quot;café café&quot;, &quot;café&quot;)</code> returns <code>&quot;**** ****&quot;</code>.</p>
+
+<p><a href="/RustArena/learn/strings-intro/length-bytes-versus-characters">Previous: Length: bytes versus characters</a> <a href="/RustArena/learn/strings-intro/comparing-strings">Next: Comparing strings</a></p></main></div>
+  </body>
+</html>

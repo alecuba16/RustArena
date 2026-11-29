@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Repetition · Macros (Rust) | RustArena</title>
+    <meta name="description" content="Macros really shine when they accept any number of inputs. That's repetition: $( ... ) with a separator and a repetition operator. How to read it: In the…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/macros/repetition/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Repetition · Macros (Rust) | RustArena" />
+    <meta property="og:description" content="Macros really shine when they accept any number of inputs. That's repetition: $( ... ) with a separator and a repetition operator. How to read it: In the…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/macros/repetition/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Repetition","description":"Macros really shine when they accept any number of inputs. That's repetition: $( ... ) with a separator and a repetition operator. How to read it: In the…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/macros/repetition/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Advanced Rust › Macros</nav>
+<p>Step 3 of 6</p>
+<h1>Repetition</h1>
+<p>Macros really shine when they accept <strong>any number</strong> of inputs. That&#39;s <strong>repetition</strong>: <code>$( ... )</code> with a separator and a repetition operator.</p>
+<pre><code class="language-rust">macro_rules! my_vec {
+    ( $( $x:expr ),* $(,)? ) =&gt; {{
+        let mut v = Vec::new();
+        $( v.push($x); )*
+        v
+    }};
+}
+
+macro_rules! print_all {
+    ( $( $label:literal : $value:expr ),+ ) =&gt; {
+        $( println!(&quot;{:&gt;6}: {}&quot;, $label, $value); )+
+    };
+}
+
+fn main() {
+    let scores = my_vec![90, 72, 85,];
+    println!(&quot;{:?}&quot;, scores);
+    print_all!(&quot;best&quot;: 90, &quot;worst&quot;: 72, &quot;count&quot;: scores.len());
+}
+</code></pre>
+<pre><code class="language-text">[90, 72, 85]
+  best: 90
+ worst: 72
+ count: 3
+</code></pre>
+<p>How to read it:</p>
+<ul>
+<li>In the matcher, <code>$( $x:expr ),*</code> means &quot;zero or more expressions, separated by commas&quot;. The separator (here <code>,</code>) goes between the <code>)</code> and the operator.</li>
+<li>The operators: <code>*</code> is zero or more, <code>+</code> is one or more, <code>?</code> is zero or one.</li>
+<li><code>$(,)?</code> at the end allows an optional <strong>trailing comma</strong>, so <code>my_vec![90, 72, 85,]</code> works. Every collection macro should allow one; people reorder lines and leave commas behind.</li>
+<li>In the transcriber, <code>$( v.push($x); )*</code> repeats its contents <strong>once for each</strong> <code>$x</code> that was matched. Three inputs, three <code>push</code> lines.</li>
+<li>A repetition can capture several metavariables at once, like <code>$label</code> and <code>$value</code>. They&#39;re repeated together, pair by pair.</li>
+</ul>
+<p>Here&#39;s (simplified) how std&#39;s own <code>vec!</code> is written. <code>$crate</code> means &quot;the crate this macro comes from&quot;, so the macro works even if the caller has never imported <code>Vec</code>:</p>
+<pre><code class="language-rust">macro_rules! vec {
+    () =&gt; ( $crate::vec::Vec::new() );
+    ($elem:expr; $n:expr) =&gt; ( $crate::vec::from_elem($elem, $n) );
+    ($($x:expr),+ $(,)?) =&gt; ( &lt;[_]&gt;::into_vec($crate::boxed::Box::new([$($x),+])) );
+}
+</code></pre>
+<p>In your own macros, write full paths like <code>::std::collections::HashMap</code> for the same reason.</p>
+<h2>Common mistakes</h2>
+<p><strong>Using a repeated variable outside a repetition:</strong></p>
+<pre><code class="language-rust-error">macro_rules! pairs {
+    ($($x:expr),*) =&gt; {
+        vec![$x]
+    };
+}
+
+fn main() {
+    let v: Vec&lt;i32&gt; = pairs![1, 2];
+    println!(&quot;{:?}&quot;, v);
+}
+</code></pre>
+<pre><code class="language-compiler">error: variable `x` is still repeating at this depth
+</code></pre>
+<p><code>$x</code> stands for a whole list, so it must appear inside a <code>$( ... )*</code> in the transcriber too: <code>vec![$($x),*]</code>.</p>
+<p><strong>Forgetting the trailing comma rule:</strong> without <code>$(,)?</code>, the call <code>my_vec![1, 2, 3,]</code> fails with <code>unexpected end of macro invocation</code>, because after the last comma the matcher expects another expression.</p>
+<p><strong>An empty call with <code>let mut</code>:</strong> <code>my_vec![]</code> expands to a <code>let mut v</code> that&#39;s never changed, so the compiler warns <code>variable does not need to be mutable</code>. Give the empty case its own rule (<code>() =&gt; { Vec::new() };</code>), as std does. (Like <code>vec![]</code>, an empty call still needs a type annotation from the caller, such as <code>let v: Vec&lt;i32&gt; = my_vec![];</code>.)</p>
+
+<h2>Your task</h2>
+<p>Write a <code>hashmap!</code> macro: <code>hashmap!{ &quot;a&quot; =&gt; 1, &quot;b&quot; =&gt; 2 }</code> builds a <code>HashMap</code> containing those entries. Allow an optional trailing comma. The starter already has the rule for <code>hashmap!{}</code> (an empty map); add a rule for one or more <code>key =&gt; value</code> pairs. Use the full path <code>::std::collections::HashMap</code> so callers don&#39;t need a <code>use</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>sum!</code>, which adds any number of values: <code>sum!(1, 2, 3)</code> expands to <code>1 + 2 + 3</code>. <code>sum!()</code> is <code>0</code>, and a trailing comma is allowed. It must also work for floats (<code>sum!(1.5, 2.5)</code> is <code>4.0</code>), so don&#39;t start the expansion with an integer <code>0</code> when there are values: match the first value separately and repeat <code>+ $rest</code> for the others.</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>enum_str!</code>, which generates an enum plus two helper methods, a common way to avoid writing the same list of variants three times. <code>enum_str!(Level { Debug, Info, Warn, Error })</code> should expand to:</p>
+<ul>
+<li><code>enum Level { Debug, Info, Warn, Error }</code> deriving <code>Debug, Clone, Copy, PartialEq</code></li>
+<li><code>fn as_str(&amp;self) -&gt; &amp;&#39;static str</code> returning the variant&#39;s name (<code>Level::Warn.as_str()</code> is <code>&quot;Warn&quot;</code>)</li>
+<li><code>fn all() -&gt; Vec&lt;Level&gt;</code> listing every variant in order</li>
+</ul>
+<p><code>stringify!(tokens)</code> turns tokens into a string literal at compile time: <code>stringify!(Warn)</code> is <code>&quot;Warn&quot;</code>. Allow a trailing comma after the last variant, and use the macro to create <code>Level</code> as shown.</p>
+
+<p><a href="/RustArena/learn/macros/fragment-specifiers-and-generating-code">Previous: Fragment specifiers and generating code</a> <a href="/RustArena/learn/macros/recursive-macros">Next: Recursive macros</a></p></main></div>
+  </body>
+</html>

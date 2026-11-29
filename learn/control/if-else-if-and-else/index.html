@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>if, else if and else · Control Flow (Rust) | RustArena</title>
+    <meta name="description" content="Programs make decisions. if runs a block of code only when a condition is true, and else gives the alternative: The condition (temperature &gt; 30) comes…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/control/if-else-if-and-else/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="if, else if and else · Control Flow (Rust) | RustArena" />
+    <meta property="og:description" content="Programs make decisions. if runs a block of code only when a condition is true, and else gives the alternative: The condition (temperature &gt; 30) comes…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/control/if-else-if-and-else/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"if, else if and else","description":"Programs make decisions. if runs a block of code only when a condition is true, and else gives the alternative: The condition (temperature > 30) comes…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/control/if-else-if-and-else/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Control Flow</nav>
+<p>Step 1 of 7</p>
+<h1>if, else if and else</h1>
+<p>Programs make decisions. <code>if</code> runs a block of code only when a condition is true, and <code>else</code> gives the alternative:</p>
+<pre><code class="language-rust">fn main() {
+    let temperature = 31;
+    if temperature &gt; 30 {
+        println!(&quot;Hot: stay in the shade&quot;);
+    } else if temperature &gt; 15 {
+        println!(&quot;Pleasant&quot;);
+    } else {
+        println!(&quot;Bring a jacket&quot;);
+    }
+    println!(&quot;Forecast done&quot;);
+}
+</code></pre>
+<pre><code class="language-text">Hot: stay in the shade
+Forecast done
+</code></pre>
+<ul>
+<li>The <strong>condition</strong> (<code>temperature &gt; 30</code>) comes right after <code>if</code>, without parentheses. The braces are required, even around a single line.</li>
+<li>Rust checks the conditions <strong>from top to bottom</strong> and runs only the first block whose condition is true. Here 31 &gt; 30, so &quot;Hot&quot; runs and the <code>else if</code> is never checked, even though 31 &gt; 15 is also true.</li>
+<li><code>else if</code> adds another condition; you can have as many as you need.</li>
+<li><code>else</code> (optional) runs when none of the conditions were true.</li>
+</ul>
+<h2>Comparison operators</h2>
+<p>You met these in the Types module; now they drive decisions:</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>==</code></td>
+<td>equal</td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td>not equal</td>
+</tr>
+<tr>
+<td><code>&lt;</code> and <code>&gt;</code></td>
+<td>less than, greater than</td>
+</tr>
+<tr>
+<td><code>&lt;=</code> and <code>&gt;=</code></td>
+<td>less or equal, greater or equal</td>
+</tr>
+</tbody></table>
+<p>Combine conditions with <code>&amp;&amp;</code> (and), <code>||</code> (or) and <code>!</code> (not): <code>if age &gt;= 18 &amp;&amp; has_ticket { ... }</code>.</p>
+<h2>Conditions must be bools</h2>
+<pre><code class="language-rust-error">fn main() {
+    let lives = 3;
+    if lives {
+        println!(&quot;still alive&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+ --&gt; src/main.rs:3:8
+  |
+3 |     if lives {
+  |        ^^^^^ expected `bool`, found integer
+</code></pre>
+<p>Unlike C, JavaScript or Python, Rust doesn&#39;t treat numbers as true or false. Write the comparison you mean: <code>if lives &gt; 0</code>.</p>
+<h2>Order matters</h2>
+<p>Because the first true condition wins, put the most specific check first. This version is wrong: a score of 95 prints &quot;pass&quot;, because <code>score &gt;= 50</code> is checked first and the second branch is never reached:</p>
+<pre><code class="language-rust">if score &gt;= 50 {
+    println!(&quot;pass&quot;);
+} else if score &gt;= 90 {
+    println!(&quot;excellent&quot;);
+}
+</code></pre>
+<p>Swap the two conditions and it works.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>=</code> instead of <code>==</code></strong>: <code>if score = 100</code> is an assignment, not a comparison, so it&#39;s <code>error[E0308]: mismatched types</code> (expected <code>bool</code>, found <code>()</code>).</li>
+<li><strong>Parentheses out of habit</strong>: <code>if (x &gt; 5)</code> works, but rustc warns <code>unnecessary parentheses around `if` condition</code>. Leave them out.</li>
+<li><strong>Comparing different types</strong>: <code>if count &gt; 2.5</code> with an integer <code>count</code> doesn&#39;t compile; Rust never converts number types for you.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in the keywords so the program prints the right message for an <code>hp</code> of 12: above 50 is <code>Healthy</code>, above 10 is <code>Low health!</code>, anything else is <code>Critical!</code>. The program should print <code>Low health!</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write the body of <code>describe_temperature</code> so it prints <code>&lt;celsius&gt; is hot</code> above 30, <code>is warm</code> above 20, <code>is cool</code> above 0, and <code>is freezing</code> otherwise. <code>main</code> already calls it four times; the program should print:</p>
+<pre><code>35 is hot
+25 is warm
+15 is cool
+0 is freezing
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>FizzBuzz, one number at a time. Write <code>fizzbuzz(n)</code> so it prints <code>FizzBuzz</code> if <code>n</code> is divisible by both 3 and 5, <code>Fizz</code> if it&#39;s divisible by 3, <code>Buzz</code> if it&#39;s divisible by 5, and the number itself otherwise. Watch the order of your checks. Expected output for the calls in <code>main</code>:</p>
+<pre><code>Fizz
+Buzz
+FizzBuzz
+7
+</code></pre>
+
+<p> <a href="/RustArena/learn/control/if-is-an-expression">Next: if is an expression</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>self: methods that take ownership · Methods (Rust) | RustArena</title>
+    <meta name="description" content="The third kind of receiver is plain self: the method takes ownership of the value. The value moves into the method, and the caller can't use it…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/methods/self-methods-that-take-ownership/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="self: methods that take ownership · Methods (Rust) | RustArena" />
+    <meta property="og:description" content="The third kind of receiver is plain self: the method takes ownership of the value. The value moves into the method, and the caller can't use it…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/methods/self-methods-that-take-ownership/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"self: methods that take ownership","description":"The third kind of receiver is plain self: the method takes ownership of the value. The value moves into the method, and the caller can't use it…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/methods/self-methods-that-take-ownership/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Methods</nav>
+<p>Step 4 of 7</p>
+<h1>self: methods that take ownership</h1>
+<p>The third kind of receiver is plain <strong><code>self</code></strong>: the method takes <strong>ownership</strong> of the value. The value moves into the method, and the caller can&#39;t use it afterwards. That sounds harsh, but it&#39;s exactly right for methods that <strong>turn a value into something else</strong>:</p>
+<pre><code class="language-rust">struct Order {
+    customer: String,
+    items: Vec&lt;String&gt;,
+}
+
+struct Receipt {
+    customer: String,
+    item_count: usize,
+}
+
+impl Order {
+    fn add(&amp;mut self, item: &amp;str) {
+        self.items.push(item.to_string());
+    }
+
+    fn into_receipt(self) -&gt; Receipt {
+        Receipt {
+            customer: self.customer,
+            item_count: self.items.len(),
+        }
+    }
+}
+
+fn main() {
+    let mut order = Order { customer: String::from(&quot;Grace&quot;), items: Vec::new() };
+    order.add(&quot;coffee&quot;);
+    order.add(&quot;bagel&quot;);
+    let receipt = order.into_receipt();
+    println!(&quot;{} bought {} items&quot;, receipt.customer, receipt.item_count);
+}
+</code></pre>
+<pre><code class="language-text">Grace bought 2 items
+</code></pre>
+<p>Because <code>into_receipt</code> owns the order, it can <strong>move</strong> the <code>customer</code> String into the receipt instead of copying the text with <code>.clone()</code>. And once the order has become a receipt, the compiler makes sure nobody keeps adding coffee to it:</p>
+<pre><code class="language-rust-error">struct Order {
+    items: Vec&lt;String&gt;,
+}
+
+impl Order {
+    fn into_receipt(self) -&gt; String {
+        format!(&quot;{} items&quot;, self.items.len())
+    }
+}
+
+fn main() {
+    let order = Order { items: vec![String::from(&quot;tea&quot;)] };
+    let receipt = order.into_receipt();
+    println!(&quot;{}&quot;, receipt);
+    println!(&quot;{}&quot;, order.items.len());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0382]: borrow of moved value: `order`
+</code></pre>
+<p>The full message even says <code>note: `Order::into_receipt` takes ownership of the receiver `self`, which moves `order` </code>. The standard library names such methods <code>into_...</code> (like <code>String::into_bytes</code>), so readers know the value is consumed.</p>
+<h2>Choosing the receiver</h2>
+<table>
+<thead>
+<tr>
+<th>Receiver</th>
+<th>The method...</th>
+<th>Caller writes</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&amp;self</code></td>
+<td>reads the value</td>
+<td><code>x.m()</code> on any value</td>
+<td>most methods: queries, calculations, printing</td>
+</tr>
+<tr>
+<td><code>&amp;mut self</code></td>
+<td>changes the value in place</td>
+<td><code>x.m()</code> on a <code>mut</code> value</td>
+<td>updates: deposit, push, take damage</td>
+</tr>
+<tr>
+<td><code>self</code></td>
+<td>consumes the value</td>
+<td><code>x.m()</code>, then <code>x</code> is gone</td>
+<td>conversions and &quot;finishing&quot; steps</td>
+</tr>
+</tbody></table>
+<p>Start with <code>&amp;self</code>, use <code>&amp;mut self</code> when the method must change something, and <code>self</code> only when the old value really should be gone afterwards.</p>
+<h2>Small types: derive Copy</h2>
+<p>For a small struct made only of <code>Copy</code> fields (numbers, <code>bool</code>, <code>char</code>), you can derive <strong><code>Clone</code> and <code>Copy</code></strong> (Copy needs Clone, so they come as a pair): <code>#[derive(Clone, Copy)]</code>. Then the struct behaves like an integer, as you saw in the ownership module: using it by value <strong>copies</strong> it, so <code>self</code> methods leave the original usable.</p>
+<pre><code class="language-rust">#[derive(Debug, Clone, Copy)]
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+impl Point {
+    fn moved(self, dx: i32, dy: i32) -&gt; Point {
+        Point { x: self.x + dx, y: self.y + dy }
+    }
+}
+
+fn main() {
+    let start = Point { x: 0, y: 0 };
+    let next = start.moved(2, 3);
+    println!(&quot;{:?} -&gt; {:?}&quot;, start, next);
+}
+</code></pre>
+<pre><code class="language-text">Point { x: 0, y: 0 } -&gt; Point { x: 2, y: 3 }
+</code></pre>
+<p>A struct with a <code>String</code> or a <code>Vec</code> inside can&#39;t be <code>Copy</code>: copying it bit by bit would give two owners of the same heap memory.</p>
+
+<h2>Your task</h2>
+<p>A support ticket can get notes while it&#39;s open. Closing it produces a <code>ClosedTicket</code>, which has no <code>add_note</code> method at all, so the type system guarantees nobody edits a closed ticket. Write:</p>
+<ul>
+<li><code>fn add_note(&amp;mut self, note: &amp;str)</code>: adds the note to <code>notes</code>.</li>
+<li><code>fn close(self, resolution: &amp;str) -&gt; ClosedTicket</code>: keeps the id and title, stores the resolution, and records how many notes the ticket had. Move the title instead of cloning it.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p><code>Point</code> is small and made of integers, so make it <code>Copy</code>: add <code>Clone</code> and <code>Copy</code> to its derive list. Then write two methods that take <code>self</code> by value and return a new point:</p>
+<ul>
+<li><code>fn moved(self, dx: i32, dy: i32) -&gt; Point</code></li>
+<li><code>fn mirrored(self) -&gt; Point</code>: swaps <code>x</code> and <code>y</code>.</li>
+</ul>
+<p>The tests keep using the original point after calling the methods, which only compiles if <code>Point</code> is <code>Copy</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write an impl block for <code>Playlist</code> with one constructor and three methods, choosing the right receiver for each:</p>
+<ul>
+<li><code>fn new() -&gt; Self</code>: an empty playlist.</li>
+<li><code>fn add(..., song: &amp;str)</code>: adds a song at the end.</li>
+<li><code>fn len(...) -&gt; usize</code>: how many songs there are.</li>
+<li><code>fn into_songs(...) -&gt; Vec&lt;String&gt;</code>: gives the songs away; the playlist is used up.</li>
+</ul>
+<p>Don&#39;t clone the Vec in <code>into_songs</code>.</p>
+
+<p><a href="/RustArena/learn/methods/associated-functions-and-self-constructors">Previous: Associated functions and Self: constructors</a> <a href="/RustArena/learn/methods/getters-invariants-and-multiple-impl-blocks">Next: Getters, invariants and multiple impl blocks</a></p></main></div>
+  </body>
+</html>

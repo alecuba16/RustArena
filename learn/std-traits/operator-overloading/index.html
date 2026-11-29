@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Operator overloading · Standard Library Traits (Rust) | RustArena</title>
+    <meta name="description" content="Rust's operators are traits in std::ops. a + b is really Add::add(a, b), so implementing Add for your type makes + work on it. This is called operator…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/std-traits/operator-overloading/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Operator overloading · Standard Library Traits (Rust) | RustArena" />
+    <meta property="og:description" content="Rust's operators are traits in std::ops. a + b is really Add::add(a, b), so implementing Add for your type makes + work on it. This is called operator…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/std-traits/operator-overloading/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Operator overloading","description":"Rust's operators are traits in std::ops. a + b is really Add::add(a, b), so implementing Add for your type makes + work on it. This is called operator…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/std-traits/operator-overloading/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Standard Library Traits</nav>
+<p>Step 4 of 7</p>
+<h1>Operator overloading</h1>
+<p>Rust&#39;s operators are traits in <code>std::ops</code>. <code>a + b</code> is really <code>Add::add(a, b)</code>, so implementing <code>Add</code> for your type makes <code>+</code> work on it. This is called <strong>operator overloading</strong>. It&#39;s perfect for math-like types: vectors, money, matrices, durations.</p>
+<pre><code class="language-rust">use std::ops::{Add, AddAssign, Mul};
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Vector2 {
+    x: f64,
+    y: f64,
+}
+
+impl Add for Vector2 {
+    type Output = Vector2;
+
+    fn add(self, other: Vector2) -&gt; Vector2 {
+        Vector2 { x: self.x + other.x, y: self.y + other.y }
+    }
+}
+
+impl Mul&lt;f64&gt; for Vector2 {
+    type Output = Vector2;
+
+    fn mul(self, k: f64) -&gt; Vector2 {
+        Vector2 { x: self.x * k, y: self.y * k }
+    }
+}
+
+impl AddAssign for Vector2 {
+    fn add_assign(&amp;mut self, other: Vector2) {
+        self.x += other.x;
+        self.y += other.y;
+    }
+}
+
+fn main() {
+    let mut pos = Vector2 { x: 1.0, y: 2.0 };
+    let vel = Vector2 { x: 0.5, y: -1.0 };
+    println!(&quot;{:?}&quot;, pos + vel);
+    println!(&quot;{:?}&quot;, vel * 4.0);
+    pos += vel;
+    pos += vel;
+    println!(&quot;{:?}&quot;, pos);
+}
+</code></pre>
+<pre><code class="language-text">Vector2 { x: 1.5, y: 1.0 }
+Vector2 { x: 2.0, y: -4.0 }
+Vector2 { x: 2.0, y: 0.0 }
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>impl Add for Vector2</code> means &quot;Vector2 + Vector2&quot;. <code>type Output = Vector2;</code> says what <code>+</code> produces (it doesn&#39;t have to be the same type).</li>
+<li><code>fn add(self, other: Vector2)</code> takes both sides <strong>by value</strong>. That&#39;s why <code>Vector2</code> derives <code>Copy</code>: <code>pos + vel</code> copies them instead of moving them away.</li>
+<li><code>impl Mul&lt;f64&gt; for Vector2</code> is &quot;Vector2 * f64&quot;: the type in <code>&lt;&gt;</code> is the right-hand side. (For <code>Add</code> it defaults to the same type, so <code>impl Add</code> means <code>Add&lt;Vector2&gt;</code>.)</li>
+<li><code>AddAssign</code> is <code>+=</code>. It takes <code>&amp;mut self</code> and changes the value in place, so there&#39;s no <code>Output</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Trait</th>
+<th>Operator</th>
+<th>Trait</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>a + b</code></td>
+<td><code>Add</code></td>
+<td><code>a += b</code></td>
+<td><code>AddAssign</code></td>
+</tr>
+<tr>
+<td><code>a - b</code></td>
+<td><code>Sub</code></td>
+<td><code>a -= b</code></td>
+<td><code>SubAssign</code></td>
+</tr>
+<tr>
+<td><code>a * b</code></td>
+<td><code>Mul</code></td>
+<td><code>a / b</code></td>
+<td><code>Div</code></td>
+</tr>
+<tr>
+<td><code>-a</code></td>
+<td><code>Neg</code></td>
+<td><code>!a</code></td>
+<td><code>Not</code></td>
+</tr>
+<tr>
+<td><code>a == b</code></td>
+<td><code>PartialEq</code></td>
+<td><code>a &lt; b</code></td>
+<td><code>PartialOrd</code></td>
+</tr>
+<tr>
+<td><code>a[i]</code></td>
+<td><code>Index</code></td>
+<td><code>a[i] = x</code></td>
+<td><code>IndexMut</code></td>
+</tr>
+</tbody></table>
+<p><code>Neg</code> is the unary minus: <code>fn neg(self) -&gt; Self::Output</code>, with only one operand.</p>
+<h2>Index: square brackets on your own types</h2>
+<p><code>Index</code> makes <code>value[i]</code> work. It returns a <strong>reference</strong> to something inside:</p>
+<pre><code class="language-rust">use std::ops::Index;
+
+struct Playlist {
+    songs: Vec&lt;String&gt;,
+}
+
+impl Index&lt;usize&gt; for Playlist {
+    type Output = String;
+
+    fn index(&amp;self, i: usize) -&gt; &amp;String {
+        &amp;self.songs[i]
+    }
+}
+
+fn main() {
+    let p = Playlist { songs: vec![String::from(&quot;Crab Rave&quot;), String::from(&quot;Ferris Wheel&quot;)] };
+    println!(&quot;{}&quot;, p[1]);
+}
+</code></pre>
+<pre><code class="language-text">Ferris Wheel
+</code></pre>
+<p>The index type doesn&#39;t have to be a number: <code>HashMap</code> implements <code>Index&lt;&amp;K&gt;</code>, so <code>scores[&quot;ana&quot;]</code> works (and panics if the key is missing, like an out-of-bounds index).</p>
+<h2>Workplace note</h2>
+<p>Overload an operator only when its meaning is obvious to every reader: <code>+</code> on money or vectors, yes; <code>+</code> to &quot;add a user to a group&quot;, no (write a method). Teams usually implement the full set together (<code>Add</code>, <code>Sub</code>, <code>AddAssign</code>...), so the type isn&#39;t surprising to use.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>type Output</code></strong> gives <code>error[E0046]: not all trait items implemented, missing: `Output` </code>.</li>
+<li><strong>A non-<code>Copy</code> type is moved by <code>+</code>.</strong> With <code>struct Money { cents: i64 }</code> (no <code>Copy</code>), <code>let c = a + b;</code> moves <code>a</code> and <code>b</code>, and using <code>a</code> afterwards is <code>error[E0382]: borrow of moved value: `a` </code>. Derive <code>Copy</code> for small value types.</li>
+<li><strong>The operands in the other order.</strong> <code>impl Mul&lt;f64&gt; for Vector2</code> allows <code>v * 2.0</code> but not <code>2.0 * v</code>:</li>
+</ul>
+<pre><code class="language-rust-error">use std::ops::Mul;
+
+#[derive(Debug, Clone, Copy)]
+struct Vector2 {
+    x: f64,
+    y: f64,
+}
+
+impl Mul&lt;f64&gt; for Vector2 {
+    type Output = Vector2;
+
+    fn mul(self, k: f64) -&gt; Vector2 {
+        Vector2 { x: self.x * k, y: self.y * k }
+    }
+}
+
+fn main() {
+    let v = Vector2 { x: 1.0, y: 2.0 };
+    println!(&quot;{:?}&quot;, 2.0 * v);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: cannot multiply `{float}` by `Vector2`
+</code></pre>
+<p>For that you&#39;d also write <code>impl Mul&lt;Vector2&gt; for f64</code>.</p>
+
+<h2>Your task</h2>
+<p><code>Add</code> is already done. Implement <code>Sub</code> (<code>a - b</code>) and <code>Neg</code> (<code>-a</code>) for <code>Vector2</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Make <code>Money</code> (a whole number of cents) work with <code>+</code>, <code>+=</code> and <code>*</code> by a quantity. Implement <code>Add</code> (Money + Money), <code>AddAssign</code> (<code>total += price</code>) and <code>Mul&lt;i64&gt;</code> (Money * quantity).</p>
+
+<h3>Challenge 3</h3>
+<p>A game board stores its cells in one <code>Vec&lt;char&gt;</code>, row after row. Implement <code>Index&lt;(usize, usize)&gt;</code> for <code>Grid</code> so <code>grid[(row, col)]</code> returns the cell at that row and column. The cell&#39;s position in <code>cells</code> is <code>row * width + col</code>.</p>
+
+<p><a href="/RustArena/learn/std-traits/fromstr-parse-into-your-own-type">Previous: FromStr: parse into your own type</a> <a href="/RustArena/learn/std-traits/ordering-partialord-and-ord-for-sorting">Next: Ordering: PartialOrd and Ord for sorting</a></p></main></div>
+  </body>
+</html>

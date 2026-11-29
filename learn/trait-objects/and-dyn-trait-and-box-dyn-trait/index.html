@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>&amp;dyn Trait and Box&lt;dyn Trait&gt; · Trait Objects (Rust) | RustArena</title>
+    <meta name="description" content="A trait object can sit behind any kind of pointer. The two you'll use most: Form Meaning Use it for --- --- --- &amp;dyn Trait borrows some value that…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/trait-objects/and-dyn-trait-and-box-dyn-trait/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="&amp;dyn Trait and Box&lt;dyn Trait&gt; · Trait Objects (Rust) | RustArena" />
+    <meta property="og:description" content="A trait object can sit behind any kind of pointer. The two you'll use most: Form Meaning Use it for --- --- --- &amp;dyn Trait borrows some value that…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/trait-objects/and-dyn-trait-and-box-dyn-trait/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"&dyn Trait and Box\u003cdyn Trait>","description":"A trait object can sit behind any kind of pointer. The two you'll use most: Form Meaning Use it for --- --- --- &dyn Trait borrows some value that…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/trait-objects/and-dyn-trait-and-box-dyn-trait/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Trait Objects</nav>
+<p>Step 2 of 7</p>
+<h1>&amp;dyn Trait and Box&lt;dyn Trait&gt;</h1>
+<p>A trait object can sit behind any kind of pointer. The two you&#39;ll use most:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Meaning</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&amp;dyn Trait</code></td>
+<td>borrows some value that implements the trait</td>
+<td>parameters that only use the value</td>
+</tr>
+<tr>
+<td><code>&amp;mut dyn Trait</code></td>
+<td>borrows it mutably</td>
+<td>parameters that change it (<code>&amp;mut dyn std::fmt::Write</code>)</td>
+</tr>
+<tr>
+<td><code>Box&lt;dyn Trait&gt;</code></td>
+<td>owns it, on the heap</td>
+<td>storing in a <code>Vec</code> or a struct field, returning from a function</td>
+</tr>
+</tbody></table>
+<p>You&#39;ve already met one: <code>Box&lt;dyn Error&gt;</code> from the custom errors module is a boxed trait object.</p>
+<pre><code class="language-rust">trait Shape {
+    fn name(&amp;self) -&gt; String;
+    fn area(&amp;self) -&gt; f64;
+}
+
+struct Circle {
+    radius: f64,
+}
+
+struct Square {
+    side: f64,
+}
+
+impl Shape for Circle {
+    fn name(&amp;self) -&gt; String {
+        String::from(&quot;circle&quot;)
+    }
+    fn area(&amp;self) -&gt; f64 {
+        3.14 * self.radius * self.radius
+    }
+}
+
+impl Shape for Square {
+    fn name(&amp;self) -&gt; String {
+        String::from(&quot;square&quot;)
+    }
+    fn area(&amp;self) -&gt; f64 {
+        self.side * self.side
+    }
+}
+
+fn report(s: &amp;dyn Shape) -&gt; String {
+    format!(&quot;{} with area {:.1}&quot;, s.name(), s.area())
+}
+
+fn make_shape(kind: &amp;str, size: f64) -&gt; Box&lt;dyn Shape&gt; {
+    if kind == &quot;circle&quot; {
+        Box::new(Circle { radius: size })
+    } else {
+        Box::new(Square { side: size })
+    }
+}
+
+fn main() {
+    let c = Circle { radius: 1.0 };
+    println!(&quot;{}&quot;, report(&amp;c));
+
+    let shapes = vec![make_shape(&quot;square&quot;, 3.0), make_shape(&quot;circle&quot;, 2.0)];
+    for s in &amp;shapes {
+        println!(&quot;{}&quot;, report(s.as_ref()));
+    }
+}
+</code></pre>
+<pre><code class="language-text">circle with area 3.1
+square with area 9.0
+circle with area 12.6
+</code></pre>
+<ul>
+<li><code>report(&amp;c)</code>: a <code>&amp;Circle</code> turns into a <code>&amp;dyn Shape</code> automatically. No <code>Box</code>, no heap: the circle stays where it is.</li>
+<li><code>make_shape</code> returns a <code>Circle</code> <strong>or</strong> a <code>Square</code>, decided at run time. <code>-&gt; impl Shape</code> can&#39;t do that (it stands for one type; you saw the E0308 in the traits module). <code>Box&lt;dyn Shape&gt;</code> can.</li>
+<li>The <code>Vec</code> here gets its type from <code>make_shape</code>, so no annotation is needed.</li>
+</ul>
+<h2>From a Box to a <code>&amp;dyn</code></h2>
+<p>To pass a boxed shape to <code>report</code>, borrow <strong>the shape inside the box</strong>: <code>s.as_ref()</code> or <code>&amp;**s</code> (one <code>*</code> for the <code>&amp;</code>, one for the <code>Box</code>). Writing <code>report(s)</code> or <code>report(&amp;boxed)</code> doesn&#39;t work, and the error is confusing:</p>
+<pre><code class="language-rust-error">trait Shape {
+    fn area(&amp;self) -&gt; f64;
+}
+
+struct Square {
+    side: f64,
+}
+
+impl Shape for Square {
+    fn area(&amp;self) -&gt; f64 {
+        self.side * self.side
+    }
+}
+
+fn report(s: &amp;dyn Shape) -&gt; f64 {
+    s.area()
+}
+
+fn main() {
+    let b: Box&lt;dyn Shape&gt; = Box::new(Square { side: 2.0 });
+    println!(&quot;{}&quot;, report(&amp;b));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: the trait bound `Box&lt;dyn Shape&gt;: Shape` is not satisfied
+</code></pre>
+<p>Rust tries to treat the <code>Box</code> itself as the shape, and a <code>Box</code> doesn&#39;t implement <code>Shape</code>. <code>report(b.as_ref())</code> hands over the square inside.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Returning <code>dyn Shape</code> without a pointer.</strong> <code>fn make() -&gt; dyn Shape</code> gives <code>error[E0746]: return type cannot be a trait object without pointer indirection</code>. Return <code>Box&lt;dyn Shape&gt;</code>.</li>
+<li><strong>Returning <code>&amp;dyn Shape</code> to something created in the function.</strong> The value would be dropped at the end of the function (E0515 from the lifetimes module). A new value is returned in a <code>Box</code>; <code>&amp;dyn</code> is for borrowing what already exists.</li>
+<li><strong>Boxing when a reference would do.</strong> <code>fn report(s: Box&lt;dyn Shape&gt;)</code> takes ownership and forces callers to allocate. If the function only reads the value, take <code>&amp;dyn Shape</code> (or a generic, step 3).</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn parse_shape(line: &amp;str) -&gt; Option&lt;Box&lt;dyn Shape&gt;&gt;</code> that turns a line of a drawing file into a shape: <code>circle &lt;radius&gt;</code>, <code>rect &lt;w&gt; &lt;h&gt;</code> or <code>square &lt;side&gt;</code> (use the <code>Rect</code> type for squares too). Return <code>None</code> for anything else, including bad numbers.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn biggest(shapes: &amp;[Box&lt;dyn Shape&gt;]) -&gt; Option&lt;&amp;dyn Shape&gt;</code> that returns a reference to the shape with the largest area (the first one on a tie), or <code>None</code> for an empty list. Return the shape inside the box with <code>.as_ref()</code>.</p>
+
+<h3>Challenge 3</h3>
+<p><code>std::fmt::Write</code> is the standard trait for &quot;something you can write text into&quot;: a <code>String</code> implements it, and so can your own types. Write <code>fn render_receipt(out: &amp;mut dyn std::fmt::Write, items: &amp;[(&amp;str, u32)]) -&gt; std::fmt::Result</code> that writes one line per item, <code>&lt;name&gt;: &lt;dollars&gt;.&lt;cents&gt;</code>, then <code>total: &lt;dollars&gt;.&lt;cents&gt;</code>, each followed by a newline. Prices are in cents. Use <code>writeln!(out, ...)?</code>.</p>
+
+<p><a href="/RustArena/learn/trait-objects/dyn-trait-many-types-in-one-vec">Previous: dyn Trait: many types in one Vec</a> <a href="/RustArena/learn/trait-objects/static-vs-dynamic-dispatch">Next: Static vs dynamic dispatch</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Several values on one line: split_whitespace · Reading Input (Rust) | RustArena</title>
+    <meta name="description" content="Input often packs several values on one line: 3 4, ana 92, move 10 -5. splitwhitespace() cuts a string into pieces wherever there's whitespace: Any run…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/input/several-values-on-one-line-split-whitespace/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Several values on one line: split_whitespace · Reading Input (Rust) | RustArena" />
+    <meta property="og:description" content="Input often packs several values on one line: 3 4, ana 92, move 10 -5. splitwhitespace() cuts a string into pieces wherever there's whitespace: Any run…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/input/several-values-on-one-line-split-whitespace/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Several values on one line: split_whitespace","description":"Input often packs several values on one line: 3 4, ana 92, move 10 -5. splitwhitespace() cuts a string into pieces wherever there's whitespace: Any run…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/input/several-values-on-one-line-split-whitespace/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Reading Input</nav>
+<p>Step 5 of 7</p>
+<h1>Several values on one line: split_whitespace</h1>
+<p>Input often packs several values on one line: <code>3 4</code>, <code>ana 92</code>, <code>move 10 -5</code>. <strong><code>split_whitespace()</code></strong> cuts a string into pieces wherever there&#39;s whitespace:</p>
+<pre><code class="language-rust">fn main() {
+    let line = &quot;  move   10 -5\n&quot;;
+    for part in line.split_whitespace() {
+        println!(&quot;[{part}]&quot;);
+    }
+    println!(&quot;{} parts&quot;, line.split_whitespace().count());
+}
+</code></pre>
+<pre><code class="language-text">[move]
+[10]
+[-5]
+3 parts
+</code></pre>
+<ul>
+<li>Any run of spaces, tabs or newlines separates two pieces, and whitespace at the ends is ignored. So there&#39;s no need to trim first.</li>
+<li>Each piece is a <code>&amp;str</code> view into the line: nothing is copied.</li>
+<li><code>.count()</code> counts the pieces, just as <code>.chars().count()</code> counts characters.</li>
+</ul>
+<h2>Numbers from one line</h2>
+<p>Parse each piece and collect the numbers in a <code>Vec</code>:</p>
+<pre><code class="language-rust">use std::io;
+
+fn main() {
+    let mut line = String::new();
+    io::stdin().read_line(&amp;mut line).expect(&quot;failed to read a line&quot;);
+    let mut nums = Vec::new();
+    for part in line.split_whitespace() {
+        let n: i32 = part.parse().expect(&quot;not a number&quot;);
+        nums.push(n);
+    }
+    println!(&quot;{} numbers: {:?}&quot;, nums.len(), nums);
+    println!(&quot;first + last = {}&quot;, nums[0] + nums[nums.len() - 1]);
+}
+</code></pre>
+<pre><code class="language-text">4 8 15 16 23 42
+</code></pre>
+<pre><code class="language-text">6 numbers: [4, 8, 15, 16, 23, 42]
+first + last = 46
+</code></pre>
+<p>When the format says there are exactly two values (like <code>width height</code>), read them as <code>nums[0]</code> and <code>nums[1]</code>. If a line has fewer values than expected, the index is out of bounds and the program panics; that&#39;s acceptable for input you trust, and step 7 shows how to handle input you don&#39;t.</p>
+<p>You&#39;ll often see the loop above written in <strong>iterator style</strong>, which you&#39;ll learn in modules 26 and 27:</p>
+<pre><code class="language-rust">let nums: Vec&lt;i32&gt; = line.split_whitespace().map(|p| p.parse().expect(&quot;not a number&quot;)).collect();
+</code></pre>
+<h2>Why not split(&#39; &#39;)?</h2>
+<p><code>split(&#39; &#39;)</code> cuts at <strong>every single</strong> space. Two spaces in a row produce an empty piece <code>&quot;&quot;</code> between them, and parsing <code>&quot;&quot;</code> fails:</p>
+<pre><code class="language-rust">fn main() {
+    let line = &quot;3  4&quot;;
+    for part in line.split(&#39; &#39;) {
+        println!(&quot;[{part}]&quot;);
+        let n: i32 = part.parse().expect(&quot;not a number&quot;);
+        println!(&quot;{n}&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-text">[3]
+3
+[]
+</code></pre>
+<p>The panic message: <code>not a number: ParseIntError { kind: Empty }</code>. For values separated by whitespace, <code>split_whitespace</code> is the right tool. (<code>split(&#39;,&#39;)</code> is right for comma-separated values; module 18 covers splitting in depth.)</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Using <code>split(&#39; &#39;)</code></strong> on input that might have double spaces, tabs or a trailing newline.</li>
+<li><strong>Parsing the whole line</strong> when it holds several values: <code>&quot;3 4&quot;.parse::&lt;i32&gt;()</code> fails with <code>invalid digit found in string</code> (the space is the invalid digit).</li>
+<li><strong>Assuming the number of values.</strong> <code>nums[1]</code> panics on a line with one value. Check <code>nums.len()</code> when it matters.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>One line holds a rectangle&#39;s width and height, separated by whitespace. Print its area and perimeter:</p>
+<pre><code>area: 12
+perimeter: 14
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>One line holds one or more whole numbers (possibly negative). Print how many there are, the smallest and the largest:</p>
+<pre><code>count: 5, min: -2, max: 9
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Each line holds a player&#39;s name and a whole-number score (possibly negative), like <code>ana 92</code>. Read lines until the end of the input and print the best player. If two players tie, keep the one that came first:</p>
+<pre><code>best: cy with 95
+</code></pre>
+
+<p><a href="/RustArena/learn/input/reading-every-line-until-the-end">Previous: Reading every line until the end</a> <a href="/RustArena/learn/input/reading-all-the-input-at-once">Next: Reading all the input at once</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Splitting: lines, split, splitn, split_once · Strings in depth (Rust) | RustArena</title>
+    <meta name="description" content="Most text a program receives is structured: lines, fields separated by commas or tabs, key=value pairs. Splitting is how you take it apart. lines()…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/strings/splitting-lines-split-splitn-split-once/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Splitting: lines, split, splitn, split_once · Strings in depth (Rust) | RustArena" />
+    <meta property="og:description" content="Most text a program receives is structured: lines, fields separated by commas or tabs, key=value pairs. Splitting is how you take it apart. lines()…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/strings/splitting-lines-split-splitn-split-once/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Splitting: lines, split, splitn, split_once","description":"Most text a program receives is structured: lines, fields separated by commas or tabs, key=value pairs. Splitting is how you take it apart. lines()…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/strings/splitting-lines-split-splitn-split-once/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Strings in depth</nav>
+<p>Step 3 of 7</p>
+<h1>Splitting: lines, split, splitn, split_once</h1>
+<p>Most text a program receives is structured: lines, fields separated by commas or tabs, <code>key=value</code> pairs. Splitting is how you take it apart.</p>
+<pre><code class="language-rust">fn main() {
+    let order = &quot;A12,Crab plush,4\nB07,Rust mug,12\nC33,Sticker pack,1&quot;;
+    let mut total = 0;
+    for line in order.lines() {
+        let fields: Vec&lt;&amp;str&gt; = line.split(&#39;,&#39;).collect();
+        let qty: u32 = fields[2].parse().expect(&quot;qty must be a number&quot;);
+        total += qty;
+        println!(&quot;{} x {}&quot;, qty, fields[1]);
+    }
+    println!(&quot;{total} items&quot;);
+}
+</code></pre>
+<pre><code class="language-text">4 x Crab plush
+12 x Rust mug
+1 x Sticker pack
+17 items
+</code></pre>
+<ul>
+<li><code>lines()</code> splits text into lines. It handles both <code>\n</code> and Windows <code>\r\n</code> endings and doesn&#39;t produce an empty last line for a trailing newline.</li>
+<li><code>split(&#39;,&#39;)</code> gives the pieces between commas. <code>.collect()</code> gathers them into a <code>Vec&lt;&amp;str&gt;</code>. The pieces are slices <strong>pointing into the original text</strong>: nothing is copied.</li>
+<li><code>fields[2].parse()</code> turns the text <code>&quot;4&quot;</code> into a number. <code>parse</code> works for any type that knows how to read itself from text (integers, floats, <code>bool</code>, <code>char</code>), and returns a <code>Result</code> because the text might not be a valid number.</li>
+</ul>
+<h2>The splitting family</h2>
+<pre><code class="language-rust">fn main() {
+    println!(&quot;{:?}&quot;, &quot;a,,b&quot;.split(&#39;,&#39;).collect::&lt;Vec&lt;&amp;str&gt;&gt;());
+    println!(&quot;{:?}&quot;, &quot;  a   b &quot;.split_whitespace().collect::&lt;Vec&lt;&amp;str&gt;&gt;());
+    println!(&quot;{:?}&quot;, &quot;ERROR: disk full: /var&quot;.splitn(2, &quot;: &quot;).collect::&lt;Vec&lt;&amp;str&gt;&gt;());
+    println!(&quot;{:?}&quot;, &quot;port=8080&quot;.split_once(&#39;=&#39;));
+    println!(&quot;{:?}&quot;, &quot;report.final.pdf&quot;.rsplit_once(&#39;.&#39;));
+    println!(&quot;{:?}&quot;, &quot;a;b,c&quot;.split([&#39;,&#39;, &#39;;&#39;]).collect::&lt;Vec&lt;&amp;str&gt;&gt;());
+}
+</code></pre>
+<pre><code class="language-text">[&quot;a&quot;, &quot;&quot;, &quot;b&quot;]
+[&quot;a&quot;, &quot;b&quot;]
+[&quot;ERROR&quot;, &quot;disk full: /var&quot;]
+Some((&quot;port&quot;, &quot;8080&quot;))
+Some((&quot;report.final&quot;, &quot;pdf&quot;))
+[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Splits</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>split(sep)</code></td>
+<td>at every separator</td>
+<td>keeps empty pieces (<code>&quot;a,,b&quot;</code> has an empty middle field)</td>
+</tr>
+<tr>
+<td><code>split_whitespace()</code></td>
+<td>at any run of spaces, tabs, newlines</td>
+<td>never gives empty pieces</td>
+</tr>
+<tr>
+<td><code>lines()</code></td>
+<td>at line endings</td>
+<td></td>
+</tr>
+<tr>
+<td><code>splitn(n, sep)</code></td>
+<td>at most <code>n</code> pieces</td>
+<td>the last piece keeps any further separators</td>
+</tr>
+<tr>
+<td><code>split_once(sep)</code></td>
+<td>at the first separator</td>
+<td><code>Option&lt;(&amp;str, &amp;str)&gt;</code>: <code>None</code> if there&#39;s none</td>
+</tr>
+<tr>
+<td><code>rsplit_once(sep)</code></td>
+<td>at the last separator</td>
+<td>file extensions, <code>host:port</code></td>
+</tr>
+</tbody></table>
+<p>The separator can be a <code>char</code>, a <code>&amp;str</code>, an array of chars (<code>[&#39;,&#39;, &#39;;&#39;]</code>, any of them) or a closure (<code>|c: char| !c.is_alphanumeric()</code>). <code>collect::&lt;Vec&lt;&amp;str&gt;&gt;()</code> names the type in place (the &quot;turbofish&quot; <code>::&lt;&gt;</code>) when there&#39;s no variable to annotate.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>split(&#39; &#39;)</code> for words.</strong> <code>&quot;a  b&quot;.split(&#39; &#39;)</code> gives <code>[&quot;a&quot;, &quot;&quot;, &quot;b&quot;]</code> because of the double space. Use <code>split_whitespace()</code>.</li>
+<li><strong>Indexing fields blindly.</strong> <code>fields[2]</code> panics on a short line. For input you don&#39;t control, check the length or match on <code>fields.as_slice()</code> with a slice pattern (module 15).</li>
+<li><strong><code>split(&#39;\n&#39;)</code> on text ending in a newline</strong> gives an extra empty string at the end. Use <code>lines()</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn parse_product(line: &amp;str) -&gt; Option&lt;Product&gt;</code> for lines like <code>A12, Crab plush, 4</code> (SKU, name, quantity). Trim spaces around each field. Return <code>None</code> unless there are exactly three fields and the quantity is a valid <code>u32</code>. Tip: <code>let [sku, name, qty] = fields.as_slice() else { return None; };</code></p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn extension(filename: &amp;str) -&gt; Option&lt;&amp;str&gt;</code> that returns the text after the <strong>last</strong> dot: <code>&quot;photo.JPG&quot;</code> gives <code>Some(&quot;JPG&quot;)</code> and <code>&quot;archive.tar.gz&quot;</code> gives <code>Some(&quot;gz&quot;)</code>. Return <code>None</code> when there&#39;s no dot, when the name <em>starts</em> with its only dot (hidden files like <code>.bashrc</code> have no extension), or when the dot is the last character.</p>
+
+<h3>Challenge 3</h3>
+<p>Read a CSV grade sheet from input. The first line is the header <code>name,score</code>; every other line should be <code>name,score</code>. Trim spaces around each field. Skip rows that don&#39;t have exactly two fields (an empty line counts as one such row) or whose score isn&#39;t a whole number. There&#39;s always at least one valid row. Print:</p>
+<pre><code>students: 3
+average: 84.7
+best: ana (91)
+skipped: 1
+</code></pre>
+<p>The average has one decimal. If two students share the best score, report the first one.</p>
+
+<p><a href="/RustArena/learn/strings/slicing-safely-at-char-boundaries">Previous: Slicing safely at char boundaries</a> <a href="/RustArena/learn/strings/trimming-and-searching">Next: Trimming and searching</a></p></main></div>
+  </body>
+</html>

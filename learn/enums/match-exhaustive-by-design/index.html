@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>match: exhaustive by design · Enums and Option (Rust) | RustArena</title>
+    <meta name="description" content="A match expression has the shape match value { pattern =&gt; expression, ... }. Each pattern =&gt; expression line is an arm. Rust tries the arms from top to…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/enums/match-exhaustive-by-design/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="match: exhaustive by design · Enums and Option (Rust) | RustArena" />
+    <meta property="og:description" content="A match expression has the shape match value { pattern =&gt; expression, ... }. Each pattern =&gt; expression line is an arm. Rust tries the arms from top to…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/enums/match-exhaustive-by-design/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"match: exhaustive by design","description":"A match expression has the shape match value { pattern => expression, ... }. Each pattern => expression line is an arm. Rust tries the arms from top to…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/enums/match-exhaustive-by-design/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Enums and Option</nav>
+<p>Step 2 of 7</p>
+<h1>match: exhaustive by design</h1>
+<p>A <strong>match</strong> expression has the shape <code>match value { pattern =&gt; expression, ... }</code>. Each <code>pattern =&gt; expression</code> line is an <strong>arm</strong>. Rust tries the arms from top to bottom and evaluates the first one whose pattern fits. Since <code>match</code> is an expression, it has a value, so every arm must produce the same type.</p>
+<pre><code class="language-rust">#[derive(Debug)]
+enum OrderStatus {
+    Pending,
+    Paid,
+    Shipped,
+    Delivered,
+}
+
+fn advance(status: OrderStatus) -&gt; OrderStatus {
+    match status {
+        OrderStatus::Pending =&gt; OrderStatus::Paid,
+        OrderStatus::Paid =&gt; OrderStatus::Shipped,
+        OrderStatus::Shipped =&gt; OrderStatus::Delivered,
+        OrderStatus::Delivered =&gt; OrderStatus::Delivered,
+    }
+}
+
+fn main() {
+    let mut status = OrderStatus::Pending;
+    for _ in 0..4 {
+        print!(&quot;{:?} -&gt; &quot;, status);
+        status = advance(status);
+    }
+    println!(&quot;{:?}&quot;, status);
+}
+</code></pre>
+<pre><code class="language-text">Pending -&gt; Paid -&gt; Shipped -&gt; Delivered -&gt; Delivered
+</code></pre>
+<p>This is a tiny <strong>state machine</strong>: a value that is always in exactly one state, plus rules for moving between states. Enums and <code>match</code> are the natural way to write one in Rust.</p>
+<h2>Exhaustiveness</h2>
+<p>A <code>match</code> must handle <strong>every possible value</strong>. Forget a variant and the program doesn&#39;t compile:</p>
+<pre><code class="language-rust-error">enum Light {
+    Red,
+    Yellow,
+    Green,
+}
+
+fn seconds(light: Light) -&gt; u32 {
+    match light {
+        Light::Red =&gt; 30,
+        Light::Green =&gt; 25,
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, seconds(Light::Yellow));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0004]: non-exhaustive patterns: `Light::Yellow` not covered
+</code></pre>
+<p>This is one of Rust&#39;s best features at work. Six months from now someone adds <code>Light::FlashingRed</code>, and the compiler lists <strong>every</strong> <code>match</code> in the codebase that doesn&#39;t handle it yet. In many languages, that change would compile fine and misbehave in production.</p>
+<h2>The catch-all <code>_</code></h2>
+<p>The pattern <strong><code>_</code></strong> matches anything. Put it last to mean &quot;every other value&quot;. You need it when the possible values can&#39;t all be listed, like numbers, characters or strings. A plain name instead of <code>_</code> also matches anything, and gives you the value:</p>
+<pre><code class="language-rust">fn respond(command: &amp;str) -&gt; String {
+    match command {
+        &quot;start&quot; =&gt; String::from(&quot;starting engine&quot;),
+        &quot;stop&quot; =&gt; String::from(&quot;stopping&quot;),
+        other =&gt; format!(&quot;unknown command: {}&quot;, other),
+    }
+}
+
+fn dice_word(n: u32) -&gt; &amp;&#39;static str {
+    match n {
+        1 =&gt; &quot;one&quot;,
+        6 =&gt; &quot;six!&quot;,
+        _ =&gt; &quot;something in between&quot;,
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, respond(&quot;start&quot;));
+    println!(&quot;{}&quot;, respond(&quot;jump&quot;));
+    println!(&quot;{} / {}&quot;, dice_word(6), dice_word(3));
+}
+</code></pre>
+<pre><code class="language-text">starting engine
+unknown command: jump
+six! / something in between
+</code></pre>
+<p>(<code>&amp;&#39;static str</code> means &quot;a string literal baked into the program&quot;. The lifetimes module explains the <code>&#39;static</code> part; for now, read it as &quot;returns a literal&quot;.)</p>
+<p>For <strong>your own enums</strong>, prefer listing every variant over <code>_</code>. A <code>_</code> arm silently swallows variants added later, which switches off exactly the help described above.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Arms with different types</strong>: <code>1 =&gt; &quot;one&quot;, 2 =&gt; 2</code> gives <code>error[E0308]: `match` arms have incompatible types</code>.</li>
+<li><strong><code>_</code> too early</strong>: arms are tried in order, so arms after a <code>_</code> can never run. The compiler warns: <code>unreachable pattern</code>.</li>
+<li><strong>Using <code>match</code> for a yes/no question about one value</strong>: <code>if x == 3</code> is clearer. <code>match</code> shines when there are several cases.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn next(light: Light) -&gt; Light</code> for a traffic light: red turns green, green turns yellow, yellow turns red. List every variant: no <code>_</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn shortcut(key: char) -&gt; String</code> for a text editor: <code>&#39;s&#39;</code> gives <code>&quot;save&quot;</code>, <code>&#39;o&#39;</code> gives <code>&quot;open&quot;</code>, <code>&#39;q&#39;</code> gives <code>&quot;quit&quot;</code>, and any other key gives <code>&quot;no shortcut for X&quot;</code> with the key in place of X.</p>
+
+<h3>Challenge 3</h3>
+<p>Write the state machine of a vending machine: <code>fn on_event(state: Vend, event: &amp;str) -&gt; Vend</code>.</p>
+<ul>
+<li><code>Idle</code> + <code>&quot;coin&quot;</code> becomes <code>HasCoin</code></li>
+<li><code>HasCoin</code> + <code>&quot;push&quot;</code> becomes <code>Dispensing</code></li>
+<li><code>HasCoin</code> + <code>&quot;refund&quot;</code> becomes <code>Idle</code></li>
+<li><code>Dispensing</code> + <code>&quot;done&quot;</code> becomes <code>Idle</code></li>
+<li>any other event leaves the state as it is.</li>
+</ul>
+<p>Match on the state, and decide on the event inside each arm (with <code>if</code> or a second <code>match</code>).</p>
+
+<p><a href="/RustArena/learn/enums/enums-one-of-a-fixed-set-of-variants">Previous: Enums: one of a fixed set of variants</a> <a href="/RustArena/learn/enums/variants-that-carry-data">Next: Variants that carry data</a></p></main></div>
+  </body>
+</html>

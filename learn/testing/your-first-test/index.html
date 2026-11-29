@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Your first test · Testing (Rust) | RustArena</title>
+    <meta name="description" content="So far you've checked your programs by running them and reading the output. That works once. A test is a small function that checks some code…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/testing/your-first-test/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Your first test · Testing (Rust) | RustArena" />
+    <meta property="og:description" content="So far you've checked your programs by running them and reading the output. That works once. A test is a small function that checks some code…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/testing/your-first-test/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Your first test","description":"So far you've checked your programs by running them and reading the output. That works once. A test is a small function that checks some code…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/testing/your-first-test/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Testing</nav>
+<p>Step 1 of 6</p>
+<h1>Your first test</h1>
+<p>So far you&#39;ve checked your programs by running them and reading the output. That works once. A <strong>test</strong> is a small function that checks some code <em>automatically</em>, so you can rerun every check in a second, every time anything changes. Professional Rust code is full of them, and <code>cargo test</code> runs them all.</p>
+<h2>Checks you already know: assert!</h2>
+<p>The <strong>assert macros</strong> panic when a check fails, and do nothing when it passes:</p>
+<ul>
+<li><code>assert!(condition)</code> panics if the condition is <code>false</code>.</li>
+<li><code>assert_eq!(left, right)</code> panics if the two values are not equal, and shows both.</li>
+<li><code>assert_ne!(left, right)</code> panics if they <em>are</em> equal.</li>
+</ul>
+<pre><code class="language-rust">fn ticket_price(age: u32) -&gt; u32 {
+    if age &lt; 12 { 500 } else { 1200 }
+}
+
+fn main() {
+    assert_eq!(ticket_price(8), 500);
+    assert_eq!(ticket_price(40), 1200);
+    assert!(ticket_price(11) &lt; ticket_price(12));
+    assert_ne!(ticket_price(0), 0);
+    println!(&quot;all checks passed&quot;);
+}
+</code></pre>
+<pre><code class="language-text">all checks passed
+</code></pre>
+<h2>Turning checks into tests</h2>
+<p>Checks in <code>main</code> are clumsy: the first failure stops everything, and they run every time the program runs. Real tests live in their own functions, marked with the <code>#[test]</code> <strong>attribute</strong>:</p>
+<pre><code class="language-rust">fn ticket_price(age: u32) -&gt; u32 {
+    if age &lt; 12 { 500 } else { 1200 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn children_pay_500() {
+        assert_eq!(ticket_price(8), 500);
+    }
+
+    #[test]
+    fn adults_pay_1200() {
+        assert_eq!(ticket_price(40), 1200);
+    }
+}
+</code></pre>
+<pre><code class="language-text">$ cargo test
+   Compiling tickets v0.1.0 (/home/you/tickets)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src/main.rs (target/debug/deps/tickets-1f2e3d4c5b6a7980)
+
+running 2 tests
+test tests::adults_pay_1200 ... ok
+test tests::children_pay_500 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>#[test]</code> marks a function as a test. A test <strong>passes</strong> if it returns normally and <strong>fails</strong> if it panics, which is exactly what a failing <code>assert!</code> does.</li>
+<li><code>#[cfg(test)]</code> means &quot;compile this module only when testing&quot;. <code>cargo build</code> and <code>cargo run</code> leave it out, so test code never ends up in your program.</li>
+<li><code>mod tests</code> is a child module, so it starts with <code>use super::*;</code> to bring the parent&#39;s functions (including private ones) into scope.</li>
+<li><code>cargo test</code> compiles your code in test mode. Instead of running your <code>main</code>, Rust builds a <strong>test runner</strong>: a program with its own <code>main</code> that calls every <code>#[test]</code> function, each one separately, and reports which passed. One failing test doesn&#39;t stop the others.</li>
+<li>Name tests like sentences about behavior (<code>children_pay_500</code>): when one fails, the name tells you what broke.</li>
+</ul>
+<h2>Test exercises on this site</h2>
+<p>In test exercises you write <code>#[test]</code> functions, and <strong>Check</strong> runs <code>cargo test</code>. Your code doesn&#39;t need a <code>fn main</code>, because the test runner brings its own. Then the site does something extra: it plants bugs, called <strong>mutants</strong>, in the code you&#39;re testing (one at a time) and runs your tests again. Each mutant must make at least one of your tests fail. A test suite that passes no matter what the code does isn&#39;t protecting anything.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>#[test]</code></strong>: the function is just a helper and never runs. <code>cargo test</code> reports <code>running 0 tests</code>.</li>
+<li><strong>Forgetting <code>use super::*;</code></strong>: <code>error[E0425]: cannot find function `ticket_price` in this scope</code>.</li>
+<li><strong>Tests that never fail</strong>: a test with no assertion, or one that checks the code against itself (<code>assert_eq!(ticket_price(8), ticket_price(8))</code>), passes even when the code is wrong.</li>
+</ul>
+
+<h2>Your task</h2>
+<p><code>ticket_price</code> has three prices: children under 12 pay 500, seniors aged 65 and over pay 700, everyone else pays 1200. Write <strong>three tests</strong> in the <code>tests</code> module, one for each kind of visitor. Don&#39;t change <code>ticket_price</code>.</p>
+
+<h3>Challenge 2</h3>
+<p><code>is_valid_username</code> accepts names of 3 to 12 characters (counting characters, not bytes) made only of lowercase letters, digits and <code>_</code>. Write at least <strong>3 tests</strong> that check valid and invalid names. Use <code>assert!</code> for names that should pass and <code>assert!(!...)</code> for names that should fail.</p>
+
+<h3>Challenge 3</h3>
+<p><code>cart_total</code> adds up the prices in a cart (in cents) and adds a 499 cent shipping fee, but shipping is free when the items cost 5000 or more. An empty cart costs 0 (no shipping). Write at least <strong>3 tests</strong>, including one for the empty cart. Use <code>assert_eq!</code>. There&#39;s no <code>tests</code> module in the starter this time: write it yourself.</p>
+
+<p> <a href="/RustArena/learn/testing/assert-eq-messages-and-comparing-your-own-types">Next: assert_eq!, messages, and comparing your own types</a></p></main></div>
+  </body>
+</html>

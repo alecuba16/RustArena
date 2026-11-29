@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>select!: the first one to finish wins · Async Rust with Tokio (Rust) | RustArena</title>
+    <meta name="description" content="join! waits for all its futures. tokio::select! waits on several futures and runs the branch of whichever finishes first. The other futures are dropped,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/async/select-the-first-one-to-finish-wins/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="select!: the first one to finish wins · Async Rust with Tokio (Rust) | RustArena" />
+    <meta property="og:description" content="join! waits for all its futures. tokio::select! waits on several futures and runs the branch of whichever finishes first. The other futures are dropped,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/async/select-the-first-one-to-finish-wins/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"select!: the first one to finish wins","description":"join! waits for all its futures. tokio::select! waits on several futures and runs the branch of whichever finishes first. The other futures are dropped,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/async/select-the-first-one-to-finish-wins/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Concurrency and async › Async Rust with Tokio</nav>
+<p>Step 6 of 7</p>
+<h1>select!: the first one to finish wins</h1>
+<p><code>join!</code> waits for <strong>all</strong> its futures. <strong><code>tokio::select!</code></strong> waits on several futures and runs the branch of whichever finishes <strong>first</strong>. The other futures are <strong>dropped</strong>, which cancels them on the spot.</p>
+<pre><code class="language-rust">use std::time::Duration;
+use tokio::time::sleep;
+
+async fn quick_answer() -&gt; u32 {
+    42
+}
+
+#[tokio::main]
+async fn main() {
+    tokio::select! {
+        n = quick_answer() =&gt; println!(&quot;answer arrived first: {n}&quot;),
+        _ = sleep(Duration::from_secs(3)) =&gt; println!(&quot;gave up waiting&quot;),
+    }
+    println!(&quot;the 3-second sleep was cancelled, not waited for&quot;);
+}
+</code></pre>
+<pre><code class="language-text">answer arrived first: 42
+the 3-second sleep was cancelled, not waited for
+</code></pre>
+<p>Each branch reads <code>pattern = future =&gt; handler,</code>. The handler runs with the pattern bound to that future&#39;s output. <code>select!</code> is an expression: if every handler returns a value of the same type, <code>let x = tokio::select! { ... };</code> gives you the winner&#39;s value.</p>
+<h2>Timeouts</h2>
+<p>Racing a future against a sleep is so common that Tokio has a shortcut: <code>tokio::time::timeout(duration, future)</code> returns <code>Ok(output)</code> if the future finishes in time, or <code>Err(Elapsed)</code> if it doesn&#39;t (and then drops the future):</p>
+<pre><code class="language-rust">use std::time::Duration;
+use tokio::time::{sleep, timeout};
+
+async fn slow_report() -&gt; String {
+    sleep(Duration::from_secs(3)).await;
+    String::from(&quot;report&quot;)
+}
+
+#[tokio::main]
+async fn main() {
+    match timeout(Duration::from_millis(20), slow_report()).await {
+        Ok(report) =&gt; println!(&quot;got {report}&quot;),
+        Err(_) =&gt; println!(&quot;report timed out after 20 ms&quot;),
+    }
+}
+</code></pre>
+<pre><code class="language-text">report timed out after 20 ms
+</code></pre>
+<p>Every call to another service in production code should have a timeout. Without one, a single stuck dependency can tie up your tasks forever.</p>
+<h2>select! in a loop</h2>
+<p>A long-running task usually loops over <code>select!</code> to handle whichever event comes next, for example new messages or a shutdown signal. When several branches are ready at the same moment, <code>select!</code> picks one <strong>at random</strong> (so no branch can starve the others). Add <code>biased;</code> as the first line to check the branches in the order written instead:</p>
+<pre><code class="language-rust">use tokio::sync::mpsc;
+
+#[tokio::main]
+async fn main() {
+    let (tx, mut rx) = mpsc::channel(8);
+    let (stop_tx, mut stop_rx) = mpsc::channel::&lt;()&gt;(1);
+    for amount in [5, 10, 20] {
+        tx.send(amount).await.unwrap();
+    }
+    stop_tx.send(()).await.unwrap();
+
+    let mut total = 0;
+    loop {
+        tokio::select! {
+            biased;
+            Some(amount) = rx.recv() =&gt; total += amount,
+            _ = stop_rx.recv() =&gt; break,
+        }
+    }
+    println!(&quot;handled before shutdown: {total}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">handled before shutdown: 35
+</code></pre>
+<p>With <code>biased;</code>, waiting messages are always handled before the stop signal. Without it, the shutdown could win while messages are still waiting, and the total would change from run to run. <code>break</code> in a handler leaves the surrounding <code>loop</code>.</p>
+<h2>Cancellation</h2>
+<p>When a branch loses, its future is dropped in the middle of whatever it was doing: the code after its current <code>.await</code> never runs. Futures that survive this cleanly are called <strong>cancellation safe</strong>. <code>rx.recv()</code> and <code>sleep</code> are; a future that has read half a message from a socket is not. Tokio&#39;s documentation says which of its methods are cancellation safe, and it&#39;s worth checking before you put one in a <code>select!</code> loop.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Expecting the losing branch to finish later</strong>: it&#39;s dropped, not paused.</li>
+<li><strong>Relying on branch order without <code>biased;</code></strong>: ready branches are picked at random.</li>
+<li><strong>No timeout on calls to other services</strong>: one hung dependency hangs your request.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>async fn fetch_with_timeout(delay_ms: u64, limit_ms: u64) -&gt; Result&lt;String, String&gt;</code> with <code>tokio::select!</code>. Race <code>fetch_quote(delay_ms)</code> against a <code>sleep</code> of <code>limit_ms</code> milliseconds: return <code>Ok(quote)</code> if the quote comes first, or <code>Err(format!(&quot;timed out after {limit_ms} ms&quot;))</code> if the sleep finishes first.</p>
+
+<h3>Challenge 2</h3>
+<p>Fill in Tokio&#39;s helper that gives up on a future after a time limit. The program should print <code>backup timed out</code> and then <code>ping: pong</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Three download mirrors answer at different speeds. Use <code>tokio::select!</code> with <strong>three</strong> branches to take whichever answers first, and print it:</p>
+<pre><code>fastest mirror: eu (3 ms)
+</code></pre>
+<p>The <code>mirror</code> function is given; call it with <code>(&quot;us&quot;, 300)</code>, <code>(&quot;eu&quot;, 3)</code> and <code>(&quot;asia&quot;, 900)</code>.</p>
+
+<p><a href="/RustArena/learn/async/async-channels-tokio-sync-mpsc">Previous: Async channels: tokio::sync::mpsc</a> <a href="/RustArena/learn/async/async-vs-threads-spawn-blocking-and-locks-across-await">Next: Async vs threads, spawn_blocking, and locks across .await</a></p></main></div>
+  </body>
+</html>

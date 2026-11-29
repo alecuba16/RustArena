@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Printing structs with Debug · Structs (Rust) | RustArena</title>
+    <meta name="description" content="Try to print a struct with {} and Rust refuses: {} uses Display, the &quot;pretty, for end users&quot; format. Rust doesn't guess how your type should look to…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/structs/printing-structs-with-debug/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Printing structs with Debug · Structs (Rust) | RustArena" />
+    <meta property="og:description" content="Try to print a struct with {} and Rust refuses: {} uses Display, the &quot;pretty, for end users&quot; format. Rust doesn't guess how your type should look to…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/structs/printing-structs-with-debug/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Printing structs with Debug","description":"Try to print a struct with {} and Rust refuses: {} uses Display, the \"pretty, for end users\" format. Rust doesn't guess how your type should look to…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/structs/printing-structs-with-debug/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Structs</nav>
+<p>Step 4 of 6</p>
+<h1>Printing structs with Debug</h1>
+<p>Try to print a struct with <code>{}</code> and Rust refuses:</p>
+<pre><code class="language-rust-error">struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 1, y: 2 };
+    println!(&quot;{}&quot;, p);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: `Point` doesn&#39;t implement `std::fmt::Display`
+</code></pre>
+<p><code>{}</code> uses <strong>Display</strong>, the &quot;pretty, for end users&quot; format. Rust doesn&#39;t guess how your type should look to users (<code>(1, 2)</code>? <code>x=1 y=2</code>?), so you&#39;d have to write that yourself, which you&#39;ll learn in the traits module. <code>{:?}</code> uses <strong>Debug</strong>, the &quot;for programmers&quot; format, and for that Rust can write the code for you.</p>
+<h2>#[derive(Debug)]</h2>
+<pre><code class="language-rust">#[derive(Debug)]
+struct Item {
+    name: String,
+    price_cents: u32,
+    in_stock: bool,
+}
+
+fn main() {
+    let item = Item {
+        name: String::from(&quot;Tea&quot;),
+        price_cents: 450,
+        in_stock: true,
+    };
+    println!(&quot;{:?}&quot;, item);
+    println!(&quot;{:#?}&quot;, item);
+    if item.in_stock {
+        println!(&quot;{} costs {} cents&quot;, item.name, item.price_cents);
+    }
+}
+</code></pre>
+<pre><code class="language-text">Item { name: &quot;Tea&quot;, price_cents: 450, in_stock: true }
+Item {
+    name: &quot;Tea&quot;,
+    price_cents: 450,
+    in_stock: true,
+}
+Tea costs 450 cents
+</code></pre>
+<ul>
+<li><code>#[derive(Debug)]</code> is an <strong>attribute</strong>: a note to the compiler written above an item. <strong>derive</strong> asks the compiler to generate code for you, here the Debug formatting. (Debug is a <strong>trait</strong>, a named ability a type can have; the traits module covers them properly.)</li>
+<li><code>{:?}</code> prints everything on one line. <code>{:#?}</code> pretty-prints, one field per line, which is much easier to read for big or nested structs.</li>
+<li>Nearly every struct in real code derives <code>Debug</code>. It costs nothing until you use it, and it makes logging and debugging painless.</li>
+</ul>
+<h2>dbg!</h2>
+<p><code>dbg!(expression)</code> prints the file, the line, the expression and its value, then <strong>returns</strong> the value, so you can wrap it around something in the middle of your code:</p>
+<pre><code class="language-rust">#[derive(Debug)]
+struct Item {
+    name: String,
+    price_cents: u32,
+}
+
+fn main() {
+    let price_cents = dbg!(150 * 3);
+    let item = Item { name: String::from(&quot;Tea&quot;), price_cents };
+    dbg!(&amp;item);
+    println!(&quot;{} costs {}&quot;, item.name, item.price_cents);
+}
+</code></pre>
+<pre><code class="language-text">Tea costs 450
+</code></pre>
+<p>The <code>dbg!</code> lines go to <strong>standard error</strong> (stderr), not standard output, so they don&#39;t mix with the program&#39;s real output (and the tests on this site ignore them). In a terminal you&#39;d see:</p>
+<pre><code class="language-text">[src/main.rs:8:23] 150 * 3 = 450
+[src/main.rs:10:5] &amp;item = Item {
+    name: &quot;Tea&quot;,
+    price_cents: 450,
+}
+</code></pre>
+<p>Pass a reference (<code>dbg!(&amp;item)</code>): <code>dbg!(item)</code> would move <code>item</code> into the macro. <code>dbg!</code> is for debugging sessions; remove it before you commit (many teams turn on clippy&#39;s <code>dbg_macro</code> lint to catch leftovers).</p>
+<h2>Comparing with ==</h2>
+<p><code>==</code> doesn&#39;t work on your struct either until you derive <strong>PartialEq</strong>, which compares field by field. You can derive several things at once: <code>#[derive(Debug, PartialEq)]</code>. <code>assert_eq!</code> needs both: <code>PartialEq</code> to compare and <code>Debug</code> to show the two values when they differ.</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq)]
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let a = Point { x: 1, y: 2 };
+    let b = Point { x: 1, y: 2 };
+    println!(&quot;{}&quot;, a == b);
+    println!(&quot;{}&quot;, a == Point { x: 2, y: 1 });
+}
+</code></pre>
+<pre><code class="language-text">true
+false
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>{:?}</code> without the derive</strong>: <code>error[E0277]: `Point` doesn&#39;t implement `Debug` </code>. The error&#39;s help line tells you to add <code>#[derive(Debug)]</code>.</li>
+<li><strong><code>==</code> without PartialEq</strong>: <code>error[E0369]: binary operation `==` cannot be applied to type `Point` </code>.</li>
+<li><strong>A field only used in <code>{:?}</code></strong>: the compiler warns <code>field `name` is never read</code>, because derived Debug output doesn&#39;t count as using a field. Real code reads its fields; if it doesn&#39;t, the field may not be needed.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in the blanks: derive the trait that <code>{:?}</code> needs, and print <code>p</code> with it. The program should print:</p>
+<pre><code class="language-text">sum: 1
+Point { x: 3, y: -2 }
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Add one derive line so that <code>Item</code> can be pretty-printed and compared with <code>==</code>. Then print <code>a</code> with the pretty Debug format and print whether <code>a == b</code>, so the output is exactly:</p>
+<pre><code class="language-text">Item {
+    name: &quot;bolt&quot;,
+    qty: 40,
+}
+same: true
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Write two functions for 2D points:</p>
+<ul>
+<li><code>fn moved(p: Point, dx: i32, dy: i32) -&gt; Point</code>: the point shifted by <code>dx</code> and <code>dy</code>.</li>
+<li><code>fn midpoint(a: &amp;Point, b: &amp;Point) -&gt; Point</code>: the point halfway between, using integer division (<code>(1 + 4) / 2</code> is <code>2</code>).</li>
+</ul>
+<p>The hidden tests compare whole points with <code>assert_eq!</code>, so <code>Point</code> needs the right derives. Add them yourself.</p>
+
+<p><a href="/RustArena/learn/structs/building-structs-with-shorthand-and-update-syntax">Previous: Building structs with shorthand and update syntax</a> <a href="/RustArena/learn/structs/tuple-structs-newtypes-and-unit-structs">Next: Tuple structs, newtypes and unit structs</a></p></main></div>
+  </body>
+</html>

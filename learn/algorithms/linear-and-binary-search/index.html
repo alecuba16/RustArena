@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Linear and binary search · Searching, Sorting and Classic Techniques (Rust) | RustArena</title>
+    <meta name="description" content="Linear search looks at the items one by one: v.contains(&amp;x), v.iter().position( &amp;y y == x). It's O(n) and works on any data. Binary search needs sorted…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/algorithms/linear-and-binary-search/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Linear and binary search · Searching, Sorting and Classic Techniques (Rust) | RustArena" />
+    <meta property="og:description" content="Linear search looks at the items one by one: v.contains(&amp;x), v.iter().position( &amp;y y == x). It's O(n) and works on any data. Binary search needs sorted…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/algorithms/linear-and-binary-search/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Linear and binary search","description":"Linear search looks at the items one by one: v.contains(&x), v.iter().position( &y y == x). It's O(n) and works on any data. Binary search needs sorted…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/algorithms/linear-and-binary-search/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Searching, Sorting and Classic Techniques</nav>
+<p>Step 2 of 7</p>
+<h1>Linear and binary search</h1>
+<p><strong>Linear search</strong> looks at the items one by one: <code>v.contains(&amp;x)</code>, <code>v.iter().position(|&amp;y| y == x)</code>. It&#39;s O(n) and works on any data.</p>
+<p><strong>Binary search</strong> needs <strong>sorted</strong> data and is O(log n): look at the middle item; if it&#39;s too small, the answer can only be in the right half, otherwise in the left half. Each step halves what&#39;s left, so a million items take at most 20 steps.</p>
+<p>Slices have it built in:</p>
+<ul>
+<li><code>v.binary_search(&amp;x)</code> returns <code>Ok(index)</code> if <code>x</code> is there, or <code>Err(index)</code> with the position where <code>x</code> would have to be <strong>inserted</strong> to keep <code>v</code> sorted.</li>
+<li><code>v.partition_point(|&amp;y| y &lt; x)</code> returns the first index where the condition becomes false. The condition must be true for a first part of the slice and false for the rest, which is exactly what a sorted slice gives you. It&#39;s the tool for &quot;how many items are below x?&quot; and &quot;where does the run of x start?&quot;.</li>
+<li><code>binary_search_by_key</code> and <code>binary_search_by</code> search on a field or with your own comparison.</li>
+</ul>
+<pre><code class="language-rust">fn main() {
+    let scores = [12, 25, 25, 25, 40, 58, 71];
+    println!(&quot;{:?}&quot;, scores.binary_search(&amp;40));
+    println!(&quot;{:?}&quot;, scores.binary_search(&amp;30));
+
+    let first_25 = scores.partition_point(|&amp;s| s &lt; 25);
+    let after_25 = scores.partition_point(|&amp;s| s &lt;= 25);
+    println!(&quot;25 is at {first_25}..{after_25}, {} times&quot;, after_25 - first_25);
+
+    let passed = scores.len() - scores.partition_point(|&amp;s| s &lt; 50);
+    println!(&quot;{passed} scores are 50 or more&quot;);
+
+    let mut sorted = vec![10, 20, 30];
+    let pos = sorted.binary_search(&amp;25).unwrap_or_else(|insert_at| insert_at);
+    sorted.insert(pos, 25);
+    println!(&quot;{sorted:?}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">Ok(4)
+Err(4)
+25 is at 1..4, 3 times
+2 scores are 50 or more
+[10, 20, 25, 30]
+</code></pre>
+<p>With duplicates, <code>binary_search</code> may return <em>any</em> of the matching positions; use <code>partition_point</code> when you need the first or last one.</p>
+<h2>Writing it yourself</h2>
+<p>Interviewers love asking for binary search by hand because it&#39;s easy to get subtly wrong. The safest shape is a <strong>half-open range</strong> <code>lo..hi</code>: the answer, if it exists, is at an index with <code>lo &lt;= index &lt; hi</code>. Start with <code>lo = 0</code>, <code>hi = len</code>, and loop while <code>lo &lt; hi</code>:</p>
+<ul>
+<li><code>let mid = lo + (hi - lo) / 2;</code> (never past <code>hi - 1</code>, and it can&#39;t overflow)</li>
+<li>middle too small: the answer is right of it, <code>lo = mid + 1</code></li>
+<li>middle too big: the answer is left of it, <code>hi = mid</code></li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Binary search on unsorted data.</strong> No error, just wrong answers. Sort first, or keep the data sorted.</li>
+<li><strong>Mixing inclusive and half-open bounds.</strong> <code>hi = len - 1</code> with <code>while lo &lt; hi</code> stops without ever checking the last remaining candidate; <code>hi = mid - 1</code> with <code>usize</code> panics with <code>attempt to subtract with overflow</code> when <code>mid</code> is 0. Pick half-open and use <code>hi = mid</code>.</li>
+<li><strong><code>(lo + hi) / 2</code></strong> can overflow when <code>lo</code> and <code>hi</code> are big values of a small type, like the <code>u32</code> capacities in the last challenge of this step; <code>lo + (hi - lo) / 2</code> can&#39;t, so make it a habit.</li>
+<li><strong>A <code>partition_point</code> condition that isn&#39;t &quot;true then false&quot;.</strong> For a sorted slice, <code>|&amp;y| y &lt; x</code> is fine; <code>|&amp;y| y == x</code> is not.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn find(sorted: &amp;[i32], target: i32) -&gt; Option&lt;usize&gt;</code> by hand with a half-open range (no <code>binary_search</code> or <code>partition_point</code>). The values are sorted and all different; return the index of <code>target</code>, or <code>None</code>. The tests look up 200,000 values in a slice of 200,000, so a linear scan is too slow.</p>
+
+<h3>Challenge 2</h3>
+<p>Reaction times (in milliseconds) from a game are kept sorted. The analytics page asks many questions like &quot;how many players reacted between 180 and 250 ms (inclusive)?&quot;.</p>
+<p>Write <code>fn count_in_range(sorted: &amp;[u32], low: u32, high: u32) -&gt; usize</code> with two calls to <code>partition_point</code>: one finds where values <code>&gt;= low</code> start, the other where values <code>&gt; high</code> start. Return 0 when <code>low &gt; high</code>. The tests ask 100,000 questions about 200,000 values.</p>
+
+<h3>Challenge 3</h3>
+<p><strong>Binary search on the answer.</strong> A warehouse ships packages along a conveyor in a fixed order. Each day the truck is loaded with packages in order for as long as the load stays within its capacity (a load exactly equal to the capacity is fine); packages are never split. Write <code>fn min_capacity(packages: &amp;[u32], days: u32) -&gt; u32</code>: the smallest truck capacity that ships everything within <code>days</code> days (<code>days</code> is at least 1). Return 0 for no packages.</p>
+<p>The trick: if capacity <code>c</code> is enough, every bigger capacity is too. So &quot;is <code>c</code> enough?&quot; is false, false, ..., true, true over the capacities, and you can binary search for the first true between <code>max(package)</code> (the smallest that can carry everything) and <code>sum(packages)</code> (one day). Write a helper that counts the days a capacity needs. The tests have 100,000 packages, so trying capacities one by one is too slow.</p>
+
+<p><a href="/RustArena/learn/algorithms/big-o-counting-the-work">Previous: Big-O: counting the work</a> <a href="/RustArena/learn/algorithms/sorting-and-custom-orderings">Next: Sorting and custom orderings</a></p></main></div>
+  </body>
+</html>

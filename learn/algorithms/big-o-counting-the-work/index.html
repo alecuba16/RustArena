@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Big-O: counting the work · Searching, Sorting and Classic Techniques (Rust) | RustArena</title>
+    <meta name="description" content="At work, correct isn't enough: code has to be fast enough for the real amount of data. A function that's instant on your 10-row test file can take hours…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/algorithms/big-o-counting-the-work/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Big-O: counting the work · Searching, Sorting and Classic Techniques (Rust) | RustArena" />
+    <meta property="og:description" content="At work, correct isn't enough: code has to be fast enough for the real amount of data. A function that's instant on your 10-row test file can take hours…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/algorithms/big-o-counting-the-work/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Big-O: counting the work","description":"At work, correct isn't enough: code has to be fast enough for the real amount of data. A function that's instant on your 10-row test file can take hours…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/algorithms/big-o-counting-the-work/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Searching, Sorting and Classic Techniques</nav>
+<p>Step 1 of 7</p>
+<h1>Big-O: counting the work</h1>
+<p>At work, correct isn&#39;t enough: code has to be fast enough for the real amount of data. A function that&#39;s instant on your 10-row test file can take hours on the production table with 10 million rows. <strong>Time complexity</strong> describes how the work a piece of code does grows as the input size <strong>n</strong> grows. We write it in <strong>Big-O notation</strong>, which keeps only the part that dominates for large n and ignores constant factors.</p>
+<table>
+<thead>
+<tr>
+<th>Big-O</th>
+<th>Name</th>
+<th>Typical code</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>O(1)</td>
+<td>constant</td>
+<td><code>v[i]</code>, <code>v.push(x)</code>, <code>map.get(&amp;k)</code> on a HashMap</td>
+</tr>
+<tr>
+<td>O(log n)</td>
+<td>logarithmic</td>
+<td>binary search, <code>BTreeMap::get</code>, <code>BinaryHeap::push</code></td>
+</tr>
+<tr>
+<td>O(n)</td>
+<td>linear</td>
+<td>one loop over the data, <code>v.contains(&amp;x)</code>, <code>.sum()</code></td>
+</tr>
+<tr>
+<td>O(n log n)</td>
+<td>linearithmic</td>
+<td>sorting</td>
+</tr>
+<tr>
+<td>O(n²)</td>
+<td>quadratic</td>
+<td>a loop inside a loop over the same data</td>
+</tr>
+<tr>
+<td>O(2ⁿ)</td>
+<td>exponential</td>
+<td>trying every subset</td>
+</tr>
+</tbody></table>
+<p>The difference is enormous once n is big:</p>
+<pre><code class="language-rust">fn main() {
+    println!(&quot;{:&gt;7} {:&gt;8} {:&gt;10} {:&gt;12}&quot;, &quot;n&quot;, &quot;log2 n&quot;, &quot;n log2 n&quot;, &quot;n * n&quot;);
+    for n in [10u64, 100, 1_000, 100_000] {
+        let log = n.ilog2() as u64; // integer base-2 logarithm
+        println!(&quot;{n:&gt;7} {log:&gt;8} {:&gt;10} {:&gt;12}&quot;, n * log, n * n);
+    }
+}
+</code></pre>
+<pre><code class="language-text">      n   log2 n   n log2 n        n * n
+     10        3         30          100
+    100        6        600        10000
+   1000        9       9000      1000000
+ 100000       16    1600000  10000000000
+</code></pre>
+<p>A useful rule of thumb: a debug build (like the one this site uses) does roughly <strong>100 million simple steps per second</strong>; a release build is often 10 to 50 times faster. The time limit here is 2 seconds. So for n = 100,000, an O(n log n) solution takes a couple of million steps (instant) while an O(n²) one takes ten billion (minutes). Many exercises in this phase include a big test for exactly that reason.</p>
+<h2>Counting the work in real code</h2>
+<p>Here are two ways to check a list of ids for duplicates:</p>
+<pre><code class="language-rust">fn has_duplicate_slow(ids: &amp;[u64]) -&gt; bool {
+    // compares every pair: n * (n - 1) / 2 comparisons, O(n²)
+    for i in 0..ids.len() {
+        for j in i + 1..ids.len() {
+            if ids[i] == ids[j] {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn has_duplicate_sorted(ids: &amp;[u64]) -&gt; bool {
+    // sort a copy, O(n log n); then equal ids sit next to each other, O(n)
+    let mut sorted = ids.to_vec();
+    sorted.sort_unstable();
+    sorted.windows(2).any(|pair| pair[0] == pair[1])
+}
+
+fn main() {
+    let ids = [42, 7, 19, 7, 3];
+    println!(&quot;{} {}&quot;, has_duplicate_slow(&amp;ids), has_duplicate_sorted(&amp;ids));
+}
+</code></pre>
+<pre><code class="language-text">true true
+</code></pre>
+<p>The second one does O(n log n) + O(n) work, and Big-O keeps only the biggest term: O(n log n). Constants are dropped too: two passes over the data are O(2n), which is just O(n).</p>
+<p>A few more words you&#39;ll hear:</p>
+<ul>
+<li><strong>Worst case</strong> vs <strong>average case</strong>: a HashMap lookup is O(1) on average, but O(n) in a pathological worst case. Big-O usually means the worst case unless someone says otherwise.</li>
+<li><strong>Amortized</strong>: <code>Vec::push</code> is O(1) <em>amortized</em>. Now and then the Vec is full and copies everything into a block twice as big (O(n)), but that happens so rarely that the average per push stays constant.</li>
+<li><strong>Space complexity</strong>: extra memory used. <code>has_duplicate_sorted</code> needs O(n) extra memory for the copy; <code>has_duplicate_slow</code> needs O(1).</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Hidden loops.</strong> <code>v.contains(&amp;x)</code>, <code>v.iter().position(...)</code>, <code>s.chars().nth(i)</code>, <code>v.remove(0)</code> and <code>v.insert(0, x)</code> are all O(n). Inside a loop over <code>v</code>, they make the whole thing O(n²).</li>
+<li><strong>&quot;O(1) means fast.&quot;</strong> It means &quot;doesn&#39;t grow with n&quot;. A HashMap lookup hashes the key every time; for five items a plain Vec scan is often quicker.</li>
+<li><strong>Testing only with tiny inputs.</strong> Everything is fast with 10 items. Test with the size you&#39;ll really get.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn has_duplicate(ids: &amp;[u64]) -&gt; bool</code> in O(n) on average, using a <code>HashSet</code>. Remember that <code>HashSet::insert</code> returns <code>false</code> when the value was already there. The tests include 100,000 ids.</p>
+
+<h3>Challenge 2</h3>
+<p>The log analyzer wants the first word that <strong>repeats</strong>: the word whose second appearance comes earliest. In <code>[&quot;ok&quot;, &quot;error&quot;, &quot;warn&quot;, &quot;error&quot;, &quot;ok&quot;]</code> that&#39;s <code>&quot;error&quot;</code> (it repeats at position 3, before <code>&quot;ok&quot;</code> repeats at position 4).</p>
+<p>Write <code>fn first_repeat&lt;&#39;a&gt;(words: &amp;[&amp;&#39;a str]) -&gt; Option&lt;&amp;&#39;a str&gt;</code> in O(n) with a <code>HashSet</code>. (The <code>&#39;a</code> says the returned word lives as long as the words in the slice; the lifetimes module explained why the compiler needs it here.) The tests include 100,000 words.</p>
+
+<h3>Challenge 3</h3>
+<p>A gift shop shows two items whose prices add up <strong>exactly</strong> to the customer&#39;s budget. Write <code>fn two_sum(prices: &amp;[i64], budget: i64) -&gt; Option&lt;(usize, usize)&gt;</code> that returns the indices <code>(i, j)</code> with <code>i &lt; j</code> of two different items whose prices sum to <code>budget</code>.</p>
+<p>If several pairs work, return the one that is completed first: the smallest <code>j</code>, and for that <code>j</code> the smallest <code>i</code>. Return <code>None</code> if no pair works.</p>
+<p>Checking every pair is O(n²), and the tests have 100,000 prices. Instead, walk the list once and keep a <code>HashMap</code> from price to the index where you first saw it: for each price <code>p</code> at index <code>j</code>, look up <code>budget - p</code>.</p>
+
+<p> <a href="/RustArena/learn/algorithms/linear-and-binary-search">Next: Linear and binary search</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Stacks with Vec · Stacks, Queues, Heaps and Ordered Maps (Rust) | RustArena</title>
+    <meta name="description" content="A stack is a collection where the last item you put in is the first one you take out: LIFO (last in, first out). Think of a pile of plates, the undo…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/collections-more/stacks-with-vec/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Stacks with Vec · Stacks, Queues, Heaps and Ordered Maps (Rust) | RustArena" />
+    <meta property="og:description" content="A stack is a collection where the last item you put in is the first one you take out: LIFO (last in, first out). Think of a pile of plates, the undo…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/collections-more/stacks-with-vec/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Stacks with Vec","description":"A stack is a collection where the last item you put in is the first one you take out: LIFO (last in, first out). Think of a pile of plates, the undo…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/collections-more/stacks-with-vec/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Stacks, Queues, Heaps and Ordered Maps</nav>
+<p>Step 1 of 6</p>
+<h1>Stacks with Vec</h1>
+<p>A <strong>stack</strong> is a collection where the last item you put in is the first one you take out: <strong>LIFO</strong> (last in, first out). Think of a pile of plates, the undo history of an editor, or the back button of a browser. Rust has no separate <code>Stack</code> type because <code>Vec</code> already is one:</p>
+<table>
+<thead>
+<tr>
+<th>Stack operation</th>
+<th>Vec method</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>push onto the top</td>
+<td><code>push(x)</code></td>
+<td><code>()</code></td>
+</tr>
+<tr>
+<td>take the top off</td>
+<td><code>pop()</code></td>
+<td><code>Option&lt;T&gt;</code> (<code>None</code> when empty)</td>
+</tr>
+<tr>
+<td>look at the top</td>
+<td><code>last()</code></td>
+<td><code>Option&lt;&amp;T&gt;</code></td>
+</tr>
+<tr>
+<td>change the top</td>
+<td><code>last_mut()</code></td>
+<td><code>Option&lt;&amp;mut T&gt;</code></td>
+</tr>
+</tbody></table>
+<p>All of these are <strong>O(1)</strong>: they take the same time whether the stack holds ten items or ten million. (You&#39;ll meet this <strong>Big-O notation</strong> properly in the next module. For now: O(1) means &quot;constant time&quot;, O(n) means &quot;time grows in step with the number of items n&quot;.) They&#39;re fast because they only touch the end of the Vec; nothing else has to move.</p>
+<pre><code class="language-rust">fn main() {
+    let mut undo: Vec&lt;String&gt; = Vec::new();
+    undo.push(String::from(&quot;type &#39;Hello&#39;&quot;));
+    undo.push(String::from(&quot;make bold&quot;));
+    undo.push(String::from(&quot;delete line 3&quot;));
+
+    println!(&quot;top: {:?}&quot;, undo.last());
+    while let Some(action) = undo.pop() {
+        println!(&quot;undo {action}&quot;);
+    }
+    println!(&quot;empty: {}&quot;, undo.is_empty());
+    println!(&quot;{:?}&quot;, undo.pop());
+}
+</code></pre>
+<pre><code class="language-text">top: Some(&quot;delete line 3&quot;)
+undo delete line 3
+undo make bold
+undo type &#39;Hello&#39;
+empty: true
+None
+</code></pre>
+<ul>
+<li><code>pop</code> returns an <code>Option</code> because the stack might be empty. <code>while let Some(x) = stack.pop()</code> is the idiomatic &quot;take everything off&quot; loop: it stops by itself at <code>None</code>.</li>
+<li><code>last()</code> peeks without removing and gives a reference (<code>Option&lt;&amp;String&gt;</code>); <code>pop()</code> hands you ownership of the value.</li>
+</ul>
+<h2>When a stack is the right tool</h2>
+<p>Whenever the most recent unfinished thing must be finished first: matching brackets, undo, evaluating expressions, walking a tree or a maze depth-first (the graphs module), and &quot;what was the last thing bigger than this?&quot; questions.</p>
+<p>Brackets are the classic. Counting open brackets works for one kind: <code>(()</code> has an unclosed <code>(</code>. With several kinds, a counter is fooled by <code>([)]</code>: two opened, two closed, yet the <code>)</code> closes a <code>[</code>. A stack remembers <em>which</em> bracket is open most recently: push every opener, and every closer must match the opener on top.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Using the front of a Vec as the top.</strong> <code>v.insert(0, x)</code> and <code>v.remove(0)</code> shift every other element by one place: O(n) each time. The top of a Vec stack is always its end.</li>
+<li><strong><code>stack.pop().unwrap()</code> on a stack that can be empty.</strong> It panics with <code>called `Option::unwrap()` on a `None` value</code>. Handle <code>None</code>: for brackets, a closer with nothing open means the text is unbalanced.</li>
+<li><strong>Forgetting what&#39;s left at the end.</strong> <code>((</code> never fails a check while you scan it; the leftovers on the stack are what make it unbalanced.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn is_balanced(code: &amp;str) -&gt; bool</code> that returns <code>true</code> when every <code>(</code>, <code>[</code> and <code>{</code> in <code>code</code> is closed by the matching <code>)</code>, <code>]</code> or <code>}</code> in the right order. Ignore every other character. Use a <code>Vec&lt;char&gt;</code> as a stack. The tests include a text of 300,000 nested brackets, so the solution must be O(n): one pass over the characters.</p>
+
+<h3>Challenge 2</h3>
+<p>Write a calculator for <strong>Reverse Polish Notation</strong> (RPN), where the operator comes after its two operands: <code>3 4 +</code> is 7, and <code>5 1 2 + 4 * + 3 -</code> is <code>5 + (1 + 2) * 4 - 3</code> = 14. Old HP calculators and many stack-based virtual machines work this way.</p>
+<p>Write <code>fn eval_rpn(expr: &amp;str) -&gt; Option&lt;i64&gt;</code>. Tokens are separated by spaces. A number is pushed; an operator <code>+</code>, <code>-</code>, <code>*</code> or <code>/</code> pops the top value <code>b</code>, then the next <code>a</code>, and pushes <code>a op b</code> (so <code>10 3 -</code> is 7). Return <code>None</code> when the expression is malformed: an operator without two values, a token that isn&#39;t a number or operator, division by zero, or not exactly one value left at the end. Negative numbers like <code>-3</code> are numbers, not operators.</p>
+
+<h3>Challenge 3</h3>
+<p>A weather service wants to know, for each day, how many days you have to wait for a <strong>warmer</strong> day. Write <code>fn days_until_warmer(temps: &amp;[i32]) -&gt; Vec&lt;usize&gt;</code>: <code>result[i]</code> is the number of days after day <code>i</code> until a strictly warmer temperature, or <code>0</code> if no warmer day comes.</p>
+<p>For <code>[73, 74, 75, 71, 69, 72, 76, 73]</code> the answer is <code>[1, 1, 4, 2, 1, 1, 0, 0]</code>.</p>
+<p>Checking every later day for every day is O(n²), and the tests include 100,000 days. Use a <strong>monotonic stack</strong> instead: a <code>Vec&lt;usize&gt;</code> of the days still waiting for a warmer day. For each new day, pop every waiting day that is colder than today (today is their answer), then push today. Each day is pushed and popped at most once, so the whole thing is O(n).</p>
+
+<p> <a href="/RustArena/learn/collections-more/queues-with-vecdeque">Next: Queues with VecDeque</a></p></main></div>
+  </body>
+</html>

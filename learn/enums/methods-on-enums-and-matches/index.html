@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Methods on enums and matches! · Enums and Option (Rust) | RustArena</title>
+    <meta name="description" content="Enums get impl blocks just like structs, and the method body is usually a match self. Inside the impl, Self::Circle is shorthand for Shape::Circle. match…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/enums/methods-on-enums-and-matches/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Methods on enums and matches! · Enums and Option (Rust) | RustArena" />
+    <meta property="og:description" content="Enums get impl blocks just like structs, and the method body is usually a match self. Inside the impl, Self::Circle is shorthand for Shape::Circle. match…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/enums/methods-on-enums-and-matches/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Methods on enums and matches!","description":"Enums get impl blocks just like structs, and the method body is usually a match self. Inside the impl, Self::Circle is shorthand for Shape::Circle. match…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/enums/methods-on-enums-and-matches/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Enums and Option</nav>
+<p>Step 6 of 7</p>
+<h1>Methods on enums and matches!</h1>
+<p>Enums get <code>impl</code> blocks just like structs, and the method body is usually a <code>match self</code>. Inside the impl, <code>Self::Circle</code> is shorthand for <code>Shape::Circle</code>.</p>
+<pre><code class="language-rust">enum Shape {
+    Circle(f64),
+    Rectangle { width: f64, height: f64 },
+}
+
+impl Shape {
+    fn area(&amp;self) -&gt; f64 {
+        match self {
+            Self::Circle(r) =&gt; std::f64::consts::PI * r * r,
+            Self::Rectangle { width, height } =&gt; width * height,
+        }
+    }
+
+    fn scaled(&amp;self, factor: f64) -&gt; Shape {
+        match self {
+            Self::Circle(r) =&gt; Self::Circle(r * factor),
+            Self::Rectangle { width, height } =&gt; Self::Rectangle {
+                width: width * factor,
+                height: height * factor,
+            },
+        }
+    }
+
+    fn is_round(&amp;self) -&gt; bool {
+        matches!(self, Self::Circle(_))
+    }
+}
+
+fn main() {
+    let shapes = [Shape::Circle(1.0), Shape::Rectangle { width: 2.0, height: 3.0 }];
+    for s in &amp;shapes {
+        let big = s.scaled(2.0);
+        println!(&quot;area {:.2}, doubled {:.2}, round: {}&quot;, s.area(), big.area(), s.is_round());
+    }
+}
+</code></pre>
+<pre><code class="language-text">area 3.14, doubled 12.57, round: true
+area 6.00, doubled 24.00, round: false
+</code></pre>
+<ul>
+<li><code>match self</code> with <code>&amp;self</code> works exactly like matching a <code>&amp;Shape</code>: the bindings (<code>r</code>, <code>width</code>) are references, and arithmetic works through them.</li>
+<li><code>scaled</code> builds a new value of the same variant from the old one&#39;s data.</li>
+<li><code>Self::Circle(_)</code> matches any circle, ignoring its radius: <code>_</code> inside a pattern means &quot;something, I don&#39;t care what&quot;.</li>
+</ul>
+<h2>matches!</h2>
+<p><strong><code>matches!(value, pattern)</code></strong> is <code>true</code> if the value fits the pattern, <code>false</code> otherwise. It&#39;s a short form of a <code>match</code> with a <code>=&gt; true</code> arm and a <code>_ =&gt; false</code> arm, and it&#39;s ideal for &quot;is it this kind?&quot; questions, which come up constantly in <code>if</code> conditions:</p>
+<pre><code class="language-rust">if matches!(light, Light::Red) { /* stop */ }
+</code></pre>
+<h2>Small enums: derive Copy</h2>
+<p>An enum whose variants hold no data (or only <code>Copy</code> data) can derive <code>Clone</code> and <code>Copy</code>. Then methods can take <code>self</code> by value and the original stays usable, which suits state machines: <code>light = light.next();</code>.</p>
+<pre><code class="language-rust">#[derive(Debug, Clone, Copy)]
+enum Light {
+    Red,
+    Green,
+    Yellow,
+}
+
+impl Light {
+    fn next(self) -&gt; Self {
+        match self {
+            Self::Red =&gt; Self::Green,
+            Self::Green =&gt; Self::Yellow,
+            Self::Yellow =&gt; Self::Red,
+        }
+    }
+
+    fn can_go(self) -&gt; bool {
+        matches!(self, Self::Green)
+    }
+}
+
+fn main() {
+    let mut light = Light::Red;
+    for _ in 0..3 {
+        light = light.next();
+        println!(&quot;{:?}: go = {}&quot;, light, light.can_go());
+    }
+}
+</code></pre>
+<pre><code class="language-text">Green: go = true
+Yellow: go = false
+Red: go = false
+</code></pre>
+<p>Associated functions work on enums too. A common one turns outside input into a variant, returning an Option because the input may not name any variant: <code>fn from_char(c: char) -&gt; Option&lt;Self&gt;</code>. You&#39;ll write one in the last challenge of this step.</p>
+
+<h2>Your task</h2>
+<p>A game map is made of cells. Write three methods on <code>Cell</code>:</p>
+<ul>
+<li><code>fn is_walkable(&amp;self) -&gt; bool</code>: everything except a wall. Use <code>matches!</code>.</li>
+<li><code>fn symbol(&amp;self) -&gt; char</code>: <code>&#39;.&#39;</code> for empty, <code>&#39;#&#39;</code> for a wall, <code>&#39;<div id="root"></div>#39;</code> for a coin.</li>
+<li><code>fn value(&amp;self) -&gt; u32</code>: a coin&#39;s value, 0 for every other cell.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>Give <code>Direction</code> some methods. It derives <code>Copy</code>, so the methods take <code>self</code> by value:</p>
+<ul>
+<li><code>fn turn_right(self) -&gt; Self</code>: North → East → South → West → North.</li>
+<li><code>fn turn_left(self) -&gt; Self</code>: the other way round.</li>
+<li><code>fn opposite(self) -&gt; Self</code>: hint, that&#39;s two right turns.</li>
+<li><code>fn is_vertical(self) -&gt; bool</code>: North or South. Use <code>matches!</code> (one for each, joined with <code>||</code>).</li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>Now control a robot with a string of letters. Write:</p>
+<ul>
+<li><code>Direction::from_char(c: char) -&gt; Option&lt;Direction&gt;</code>: <code>&#39;N&#39;</code>, <code>&#39;E&#39;</code>, <code>&#39;S&#39;</code>, <code>&#39;W&#39;</code> give the direction; any other character gives <code>None</code>.</li>
+<li><code>fn follow(&amp;mut self, path: &amp;str) -&gt; bool</code> on <code>Robot</code>: for each character of <code>path</code>, move one step (North is y + 1, East is x + 1, South is y - 1, West is x - 1). If a character isn&#39;t a direction, stop right there and return <code>false</code>; return <code>true</code> if the whole path was followed.</li>
+</ul>
+<p><code>for c in path.chars()</code> walks the characters, and <code>let...else</code> handles the bad ones neatly.</p>
+
+<p><a href="/RustArena/learn/enums/if-let-and-let-else">Previous: if let and let...else</a> <a href="/RustArena/learn/enums/modeling-with-enums-parsing-commands">Next: Modeling with enums: parsing commands</a></p></main></div>
+  </body>
+</html>

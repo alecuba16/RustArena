@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Cargo: dependencies, versions, features, workspaces · Modules, Crates and Cargo (Rust) | RustArena</title>
+    <meta name="description" content="Real projects stand on other people's code. crates.io is Rust's public registry of crates, and Cargo downloads, builds and links them for you. You list…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/modules/cargo-dependencies-versions-features-workspaces/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Cargo: dependencies, versions, features, workspaces · Modules, Crates and Cargo (Rust) | RustArena" />
+    <meta property="og:description" content="Real projects stand on other people's code. crates.io is Rust's public registry of crates, and Cargo downloads, builds and links them for you. You list…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/modules/cargo-dependencies-versions-features-workspaces/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Cargo: dependencies, versions, features, workspaces","description":"Real projects stand on other people's code. crates.io is Rust's public registry of crates, and Cargo downloads, builds and links them for you. You list…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/modules/cargo-dependencies-versions-features-workspaces/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Modules, Crates and Cargo</nav>
+<p>Step 7 of 7</p>
+<h1>Cargo: dependencies, versions, features, workspaces</h1>
+<p>Real projects stand on other people&#39;s code. <strong>crates.io</strong> is Rust&#39;s public registry of crates, and <strong>Cargo</strong> downloads, builds and links them for you. You list what you need in <code>Cargo.toml</code>:</p>
+<pre><code class="language-toml">[package]
+name = &quot;inventory&quot;
+version = &quot;0.3.1&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+serde = { version = &quot;1.0&quot;, features = [&quot;derive&quot;] }
+regex = &quot;1.11&quot;
+itertools = &quot;0.14&quot;
+</code></pre>
+<ul>
+<li><code>cargo add regex</code> adds the line for you (with the newest version); <code>cargo remove regex</code> takes it out.</li>
+<li>On the first build, Cargo picks exact versions and writes them to <strong>Cargo.lock</strong>, so every build (yours, your teammates&#39;, CI&#39;s) uses the same code. Commit <code>Cargo.lock</code>. <code>cargo update</code> moves to newer compatible versions on purpose.</li>
+<li>In code, a dependency&#39;s crate name is the start of a path, like <code>std</code>: <code>use regex::Regex;</code>. Dashes become underscores: package <code>serde_json</code> is <code>serde_json::</code>, package <code>my-utils</code> would be <code>my_utils::</code>.</li>
+</ul>
+<p>This site&#39;s compiler has a few popular crates available, as if they were in your <code>Cargo.toml</code> (serde, serde_json, anyhow, thiserror, tokio, regex, itertools, rayon, chrono). For example, <code>itertools</code> adds extra iterator methods:</p>
+<pre><code class="language-rust">use itertools::Itertools;
+
+fn main() {
+    let scores = vec![30, 10, 20, 10];
+    let line = scores.iter().sorted().dedup().join(&quot; &lt; &quot;);
+    println!(&quot;{line}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">10 &lt; 20 &lt; 30
+</code></pre>
+<p><code>use itertools::Itertools;</code> brings a <strong>trait</strong> into scope. A trait&#39;s methods can only be called where the trait is in scope; that&#39;s why crates offer preludes, and why forgetting the <code>use</code> gives &quot;no method named <code>sorted</code> found&quot;.</p>
+<h2>Semantic versioning</h2>
+<p>Crate versions are <strong>MAJOR.MINOR.PATCH</strong>, and the numbers carry a promise (<strong>semver</strong>):</p>
+<ul>
+<li><strong>PATCH</strong> (1.4.2 to 1.4.3): bug fixes only.</li>
+<li><strong>MINOR</strong> (1.4.2 to 1.5.0): new features, nothing breaks.</li>
+<li><strong>MAJOR</strong> (1.4.2 to 2.0.0): breaking changes; your code may need updating.</li>
+<li>Before 1.0, the first non-zero number acts as the major: 0.14 to 0.15 may break things.</li>
+</ul>
+<p>In <code>Cargo.toml</code>, <code>regex = &quot;1.11&quot;</code> doesn&#39;t mean exactly 1.11. It&#39;s a <strong>caret requirement</strong> (<code>^1.11</code>): any version that semver says is compatible.</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Allows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;1.11.2&quot;</code> (same as <code>&quot;^1.11.2&quot;</code>)</td>
+<td><code>&gt;= 1.11.2</code> and <code>&lt; 2.0.0</code></td>
+</tr>
+<tr>
+<td><code>&quot;0.14&quot;</code></td>
+<td><code>&gt;= 0.14.0</code> and <code>&lt; 0.15.0</code></td>
+</tr>
+<tr>
+<td><code>&quot;0.0.3&quot;</code></td>
+<td>exactly <code>0.0.3</code></td>
+</tr>
+<tr>
+<td><code>&quot;~1.11.2&quot;</code> (tilde)</td>
+<td><code>&gt;= 1.11.2</code> and <code>&lt; 1.12.0</code></td>
+</tr>
+<tr>
+<td><code>&quot;=1.11.2&quot;</code></td>
+<td>exactly <code>1.11.2</code> (rarely a good idea)</td>
+</tr>
+</tbody></table>
+<p>Cargo uses <strong>one</strong> version per semver-compatible range in a build: if two of your dependencies need <code>regex 1.9</code> and <code>regex 1.11</code>, both get the newest 1.x. Incompatible majors (<code>1.x</code> and <code>2.x</code>) can live side by side. As a <strong>library author</strong>, the promise is on you: removing a <code>pub</code> item, changing a public function&#39;s signature or adding a field to a public struct whose fields are all <code>pub</code> (users build it with a struct literal, which now misses a field) is a breaking change that needs a new major version. <code>cargo-semver-checks</code> can catch these before you publish.</p>
+<h2>Features</h2>
+<p><strong>Features</strong> are optional parts of a crate that you switch on. <code>serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }</code> turns on serde&#39;s derive macros. Your own crate can define features too:</p>
+<pre><code class="language-toml">[features]
+default = [&quot;color&quot;]          # on unless the user opts out
+color = []                   # a plain on/off switch
+json = [&quot;dep:serde_json&quot;]    # turning it on pulls in an optional dependency
+
+[dependencies]
+serde_json = { version = &quot;1&quot;, optional = true }
+</code></pre>
+<pre><code class="language-rust">#[cfg(feature = &quot;json&quot;)]
+pub fn to_json(report: &amp;Report) -&gt; String {
+    serde_json::to_string(report).unwrap()
+}
+</code></pre>
+<p>Code under <code>#[cfg(feature = &quot;json&quot;)]</code> is compiled only when the feature is on: <code>cargo build --features json</code>, or <code>--no-default-features</code> to turn off the defaults. Features should be <strong>additive</strong>: turning one on may add things, never break or remove them, because Cargo merges the features everybody in the build asks for.</p>
+<p>Other dependency sections: <code>[dev-dependencies]</code> are only for tests, examples and benchmarks; <code>[build-dependencies]</code> are for build scripts.</p>
+<h2>Workspaces</h2>
+<p>A <strong>workspace</strong> is several related packages developed together: one shared <code>Cargo.lock</code>, one <code>target/</code> folder, one command to build or test everything.</p>
+<pre><code class="language-text">shop/
+├── Cargo.toml          the workspace
+├── shop-core/          library: domain logic
+│   ├── Cargo.toml
+│   └── src/lib.rs
+└── shop-cli/           binary: the command-line tool
+    ├── Cargo.toml
+    └── src/main.rs
+</code></pre>
+<pre><code class="language-toml"># shop/Cargo.toml
+[workspace]
+members = [&quot;shop-core&quot;, &quot;shop-cli&quot;]
+resolver = &quot;3&quot;
+
+[workspace.dependencies]
+serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }
+</code></pre>
+<pre><code class="language-toml"># shop-cli/Cargo.toml
+[package]
+name = &quot;shop-cli&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+shop-core = { path = &quot;../shop-core&quot; }
+serde = { workspace = true }
+</code></pre>
+<p><code>cargo build</code> at the top builds every member; <code>cargo test -p shop-core</code> tests one package; <code>cargo run -p shop-cli</code> runs the tool. In <code>shop-cli</code>&#39;s code, the library is <code>shop_core::</code>. Most company codebases with more than one crate are workspaces.</p>
+<h2>Publishing on crates.io</h2>
+<ol>
+<li>Add metadata to <code>[package]</code>: <code>description</code>, <code>license</code> (often <code>&quot;MIT OR Apache-2.0&quot;</code>), <code>repository</code>, and optionally <code>readme</code>, <code>keywords</code>, <code>categories</code>.</li>
+<li>Document the public API with <code>///</code> comments: docs.rs builds and hosts the documentation of every published crate.</li>
+<li><code>cargo login</code> with an API token from your crates.io account.</li>
+<li><code>cargo publish --dry-run</code> to check, then <code>cargo publish</code>.</li>
+<li>A published version is <strong>permanent</strong>: it can&#39;t be overwritten or deleted. To fix a mistake, publish a new version. <code>cargo yank --version 1.0.1</code> stops new projects from choosing a broken version, while existing <code>Cargo.lock</code>s keep working.</li>
+</ol>
+<p>Most code at work is never published. Teams depend on internal crates through workspaces, <code>path</code> dependencies, git dependencies (<code>my-lib = { git = &quot;https://...&quot; }</code>) or a private registry.</p>
+
+<h2>Your task</h2>
+<p>Put Cargo&#39;s caret rule into code. Inside a module <code>semver</code>, write a private helper <code>parse</code> that turns <code>&quot;1.4.2&quot;</code> into the tuple <code>(1, 4, 2)</code>, and a public <code>caret_matches(req: &amp;str, version: &amp;str) -&gt; bool</code>: does <code>version</code> satisfy the caret requirement <code>req</code>? Both are full <code>MAJOR.MINOR.PATCH</code> strings. The rules:</p>
+<ul>
+<li><code>version</code> must be at least <code>req</code>, and</li>
+<li>if <code>req</code>&#39;s major is above 0, the majors must be equal;</li>
+<li>else if <code>req</code>&#39;s minor is above 0, major and minor must be equal (<code>0.14.x</code>);</li>
+<li>else (<code>0.0.z</code>), the versions must be exactly equal.</li>
+</ul>
+<p>Tuples compare element by element, so <code>(1, 4, 2) &lt;= (1, 10, 0)</code> is <code>true</code>, which is exactly what version comparison needs (comparing the <em>strings</em> would get <code>&quot;1.10.0&quot; &lt; &quot;1.4.2&quot;</code> wrong).</p>
+
+<h3>Challenge 2</h3>
+<p>Add <strong>tilde</strong> requirements to the module: <code>pub fn tilde_matches(req: &amp;str, version: &amp;str) -&gt; bool</code>. <code>~1.4.2</code> allows <code>&gt;= 1.4.2</code> and <code>&lt; 1.5.0</code>: the version must be at least <code>req</code>, with the same major and minor. <code>parse</code> is already written; use it.</p>
+
+<h3>Challenge 3</h3>
+<p>Use a real dependency. This site&#39;s compiler has <code>itertools</code> (as if <code>Cargo.toml</code> had <code>itertools = &quot;0.14&quot;</code>). Write <code>fn leaderboard_line(scores: &amp;[(&amp;str, u32)]) -&gt; String</code> that returns the players as <code>&quot;name:score&quot;</code> joined with <code>&quot;, &quot;</code>, highest score first, equal scores by name A to Z. For example <code>[(&quot;bo&quot;, 75), (&quot;ann&quot;, 90), (&quot;cy&quot;, 75)]</code> gives <code>&quot;ann:90, bo:75, cy:75&quot;</code>.</p>
+<p>Bring the <code>Itertools</code> trait into scope and use its iterator methods <code>sorted_by(|a, b| ...)</code> (sorts and gives back an iterator) and <code>join(&quot;, &quot;)</code> (joins displayable items into a <code>String</code>). No loops.</p>
+
+<p><a href="/RustArena/learn/modules/splitting-a-crate-into-files">Previous: Splitting a crate into files</a> </p></main></div>
+  </body>
+</html>

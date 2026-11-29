@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Reading elements with [] and get · Vectors (Rust) | RustArena</title>
+    <meta name="description" content="There are two ways to read an element. Indexing, v[i], gives you the element directly and panics if i is past the end. v.get(i) returns an Option:…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/vectors/reading-elements-with-and-get/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Reading elements with [] and get · Vectors (Rust) | RustArena" />
+    <meta property="og:description" content="There are two ways to read an element. Indexing, v[i], gives you the element directly and panics if i is past the end. v.get(i) returns an Option:…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/vectors/reading-elements-with-and-get/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Reading elements with [] and get","description":"There are two ways to read an element. Indexing, v[i], gives you the element directly and panics if i is past the end. v.get(i) returns an Option:…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/vectors/reading-elements-with-and-get/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Vectors</nav>
+<p>Step 2 of 7</p>
+<h1>Reading elements with [] and get</h1>
+<p>There are two ways to read an element. Indexing, <code>v[i]</code>, gives you the element directly and <strong>panics</strong> if <code>i</code> is past the end. <code>v.get(i)</code> returns an <code>Option</code>: <code>Some(&amp;element)</code> or <code>None</code>.</p>
+<pre><code class="language-rust">fn main() {
+    let podium = vec![&quot;Ferris&quot;, &quot;Corro&quot;, &quot;Bunny&quot;];
+    println!(&quot;winner: {}&quot;, podium[0]);
+    println!(&quot;third: {}&quot;, podium[2]);
+
+    match podium.get(5) {
+        Some(name) =&gt; println!(&quot;sixth: {name}&quot;),
+        None =&gt; println!(&quot;no sixth place&quot;),
+    }
+    println!(&quot;{:?} {:?}&quot;, podium.first(), podium.last());
+}
+</code></pre>
+<pre><code class="language-text">winner: Ferris
+third: Bunny
+no sixth place
+Some(&quot;Ferris&quot;) Some(&quot;Bunny&quot;)
+</code></pre>
+<p>Indexes start at 0, so the last valid index is <code>len() - 1</code>. <code>first()</code> and <code>last()</code> are <code>get(0)</code> and <code>get(len - 1)</code> with names, and return <code>None</code> on an empty vector.</p>
+<p>Here&#39;s what happens when indexing goes past the end:</p>
+<pre><code class="language-rust">fn main() {
+    let podium = vec![&quot;Ferris&quot;, &quot;Corro&quot;, &quot;Bunny&quot;];
+    println!(&quot;checking place 4&quot;);
+    println!(&quot;{}&quot;, podium[3]);
+}
+</code></pre>
+<pre><code class="language-text">checking place 4
+</code></pre>
+<p>The program stops with this message, plus the file and line of the bad index:</p>
+<pre><code class="language-text">index out of bounds: the len is 3 but the index is 3
+</code></pre>
+<p>A <strong>panic</strong> stops the program with a message. Unlike C or C++, Rust never reads whatever memory happens to be past the end: it always checks.</p>
+<h2>Which one to use</h2>
+<ul>
+<li>Use <code>v[i]</code> when an index past the end would be a <strong>bug</strong> in your own code (a loop bound you control). The panic points straight at the bug.</li>
+<li>Use <code>v.get(i)</code> when the index comes from <strong>outside</strong>: user input, a file, a request. A missing element is then a normal situation you handle with <code>match</code>, <code>if let</code> or <code>let ... else</code>.</li>
+</ul>
+<h2>Indexes are usize</h2>
+<p>Indexes and lengths have the type <code>usize</code>. An <code>i32</code> index doesn&#39;t compile:</p>
+<pre><code class="language-rust-error">fn main() {
+    let v = vec![10, 20, 30];
+    let i: i32 = 1;
+    println!(&quot;{}&quot;, v[i]);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: the type `[{integer}]` cannot be indexed by `i32`
+</code></pre>
+<p>Make the variable a <code>usize</code>, or convert with <code>i as usize</code> when you know it isn&#39;t negative.</p>
+<h2>Common mistake: moving out by index</h2>
+<p><code>v[0]</code> on a <code>Vec&lt;i32&gt;</code> copies the number. On a <code>Vec&lt;String&gt;</code> it would have to move the String out and leave a hole, which Rust doesn&#39;t allow:</p>
+<pre><code class="language-rust-error">fn main() {
+    let names = vec![String::from(&quot;Ana&quot;), String::from(&quot;Bo&quot;)];
+    let first = names[0];
+    println!(&quot;{first}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0507]: cannot move out of index of `Vec&lt;String&gt;`
+</code></pre>
+<p>Borrow it (<code>let first = &amp;names[0];</code>) or copy it explicitly (<code>names[0].clone()</code>). In the same way, <code>get</code> gives you a reference (<code>Option&lt;&amp;String&gt;</code>), never the value itself.</p>
+
+<h2>Your task</h2>
+<p>A game inventory has numbered slots. Write <code>fn inventory_line(items: &amp;[&amp;str], slot: usize) -&gt; String</code> that returns <code>&quot;slot 2: shield&quot;</code> for an existing slot and <code>&quot;slot 9: empty&quot;</code> for a slot past the end. Use <code>get</code>, so a big slot number can&#39;t crash the game.</p>
+
+<h3>Challenge 2</h3>
+<p>The first input line lists player names separated by spaces. Every line after that holds an index. For each index print the player&#39;s name, or <code>no player at index N</code> if there&#39;s no such player. The reading code is done; write the lookup with <code>get</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>fn median(sorted: &amp;[f64]) -&gt; Option&lt;f64&gt;</code> for a slice that is already sorted. Return <code>None</code> for an empty slice. With an odd number of values the median is the middle one; with an even number it&#39;s the average of the two middle values (<code>[1.0, 2.0, 3.0, 10.0]</code> gives <code>2.5</code>).</p>
+
+<p><a href="/RustArena/learn/vectors/creating-and-growing-a-vec">Previous: Creating and growing a Vec</a> <a href="/RustArena/learn/vectors/looping-and-v-and-mut-v-and-v">Next: Looping: &amp;v, &amp;mut v and v</a></p></main></div>
+  </body>
+</html>

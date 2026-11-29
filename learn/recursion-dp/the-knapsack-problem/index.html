@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>The knapsack problem · Recursion and Dynamic Programming (Rust) | RustArena</title>
+    <meta name="description" content="You're packing for a hike. Each item has a weight and a value, your backpack holds at most capacity, and each item can be taken once or not at all. Which…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/recursion-dp/the-knapsack-problem/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="The knapsack problem · Recursion and Dynamic Programming (Rust) | RustArena" />
+    <meta property="og:description" content="You're packing for a hike. Each item has a weight and a value, your backpack holds at most capacity, and each item can be taken once or not at all. Which…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/recursion-dp/the-knapsack-problem/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The knapsack problem","description":"You're packing for a hike. Each item has a weight and a value, your backpack holds at most capacity, and each item can be taken once or not at all. Which…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/recursion-dp/the-knapsack-problem/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Recursion and Dynamic Programming</nav>
+<p>Step 6 of 6</p>
+<h1>The knapsack problem</h1>
+<p>You&#39;re packing for a hike. Each item has a <strong>weight</strong> and a <strong>value</strong>, your backpack holds at most <code>capacity</code>, and each item can be taken once or not at all. Which items give the most value? This is the <strong>0/1 knapsack</strong> problem, and it shows up at work as budget allocation, choosing which features fit in a release, or picking ads for a time slot.</p>
+<p><strong>Greedy fails.</strong> &quot;Take the best value per kilo first&quot; sounds right: with capacity 10 and items tent (6 kg, 30), stove (5 kg, 20) and camera (5 kg, 20), the tent has the best ratio (5 per kilo), but after taking it nothing else fits: 30. The stove and camera together give 40.</p>
+<p><strong>Brute force</strong> tries all 2ⁿ subsets. <strong>DP</strong> does better. State: <code>best[i][w]</code> = the most value using only the first <code>i</code> items with capacity <code>w</code>. For item <code>i - 1</code> (with weight <code>wt</code> and value <code>val</code>), either skip it, or (if it fits) take it and add its value to the best you could do with the remaining capacity:</p>
+<p><code>best[i][w] = max(best[i - 1][w], best[i - 1][w - wt] + val)</code></p>
+<pre><code class="language-rust">fn knapsack(items: &amp;[(&amp;str, usize, u32)], capacity: usize) -&gt; u32 {
+    let n = items.len();
+    // best[i][w] = the most value using only the first i items with capacity w
+    let mut best = vec![vec![0u32; capacity + 1]; n + 1];
+    for i in 1..=n {
+        let (_, weight, value) = items[i - 1];
+        for w in 0..=capacity {
+            best[i][w] = best[i - 1][w]; // skip item i - 1
+            if weight &lt;= w {
+                best[i][w] = best[i][w].max(best[i - 1][w - weight] + value); // take it
+            }
+        }
+    }
+    best[n][capacity]
+}
+
+fn main() {
+    let items = [(&quot;tent&quot;, 6, 30), (&quot;stove&quot;, 5, 20), (&quot;camera&quot;, 5, 20)];
+    println!(&quot;best value: {}&quot;, knapsack(&amp;items, 10));
+}
+</code></pre>
+<pre><code class="language-text">best value: 40
+</code></pre>
+<p>That&#39;s O(n × capacity) time and memory. It&#39;s called <strong>pseudo-polynomial</strong>: it depends on the <em>numeric value</em> of the capacity, so a capacity of a billion grams needs a different approach (or coarser units).</p>
+<h2>One row is enough</h2>
+<p>Row <code>i</code> only reads row <code>i - 1</code>. So keep a single <code>Vec</code> of <code>capacity + 1</code> entries and update it in place for each item, going through the capacities <strong>from high to low</strong>: then <code>best[w - weight]</code> still holds the value from <em>before</em> this item was considered, so each item is used at most once. Going from low to high would let an item be added again and again (that&#39;s the &quot;unbounded&quot; knapsack, where you can take as many copies as you like).</p>
+<pre><code class="language-rust">for &amp;(weight, value) in items {
+    for w in (weight..=capacity).rev() {
+        best[w] = best[w].max(best[w - weight] + value);
+    }
+}
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Iterating capacities upward</strong> in the one-row version: items get reused.</li>
+<li><strong>Forgetting the &quot;skip&quot; option</strong>, so every item that fits is forced in.</li>
+<li><strong>Assuming the backpack must be full.</strong> <code>best[capacity]</code> is the best value with <em>at most</em> that weight.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn best_value(items: &amp;[(usize, u32)], capacity: usize) -&gt; u32</code> where each item is <code>(weight, value)</code>, using a <strong>single</strong> <code>Vec</code> of <code>capacity + 1</code> entries (no 2D table). The tests include 150 items and a capacity of 20,000.</p>
+
+<h3>Challenge 2</h3>
+<p>Two delivery vans must carry exactly the same total weight. Given the parcel weights, can they be split into two groups of equal total? Write <code>fn can_split_evenly(weights: &amp;[u32]) -&gt; bool</code> (no parcels: yes, two empty vans).</p>
+<p>If the total is odd, it&#39;s impossible. Otherwise it&#39;s a knapsack question with booleans: can some subset reach exactly half the total? Keep <code>can[s]</code> for every sum <code>s</code> up to half, start with <code>can[0] = true</code>, and for each weight go through the sums <strong>from high to low</strong>: <code>can[s] = can[s] || can[s - w]</code>. The tests include over 100 parcels.</p>
+
+<h3>Challenge 3</h3>
+<p>Now the hiker wants to know <strong>which</strong> items to pack. Standard input has the capacity on the first line, then one item per line: <code>name weight value</code>. Print the chosen items in input order, the total weight and the total value:</p>
+<pre><code>take: stove, camera
+weight: 10/10
+value: 40
+</code></pre>
+<p>If nothing fits, the first line is <code>take: nothing</code> (the <code>weight:</code> and <code>value:</code> lines still follow, with 0s). The tests always have exactly one best choice.</p>
+<p>Build the full 2D table from the lesson, then walk it backwards: starting at <code>i = n</code> and <code>w = capacity</code>, if <code>best[i][w]</code> differs from <code>best[i - 1][w]</code>, item <code>i - 1</code> was taken (subtract its weight from <code>w</code>). Reverse the list you collect to get input order.</p>
+
+<p><a href="/RustArena/learn/recursion-dp/two-dimensional-dp-grids-and-strings">Previous: Two-dimensional DP: grids and strings</a> </p></main></div>
+  </body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>From and Into in Rust: converting between types | RustArena</title>
+    <meta name="description" content="How From and Into work in Rust: implementing From for your types, calling .into(), TryFrom for fallible conversions, and From for ? errors." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/topics/from-and-into/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="From and Into in Rust: converting between types | RustArena" />
+    <meta property="og:description" content="How From and Into work in Rust: implementing From for your types, calling .into(), TryFrom for fallible conversions, and From for ? errors." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/topics/from-and-into/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From and Into in Rust: converting between types","description":"How From and Into work in Rust: implementing From for your types, calling .into(), TryFrom for fallible conversions, and From for ? errors.","proficiencyLevel":"Beginner","programmingLanguage":"Rust","inLanguage":"en","isAccessibleForFree":true,"url":"https://alecuba16.github.io/RustArena/topics/from-and-into/","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"}}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/topics">Topics</a> › Rust</nav>
+<h1>From and Into in Rust: converting between types</h1>
+<p>How From and Into work in Rust: implementing From for your types, calling .into(), TryFrom for fallible conversions, and From for ? errors.</p>
+<p><code>From</code> and <code>Into</code> are the standard traits for <strong>infallible conversions</strong>: turning one type into another when it can&#39;t fail.</p>
+<pre><code class="language-rust">let s = String::from(&quot;crab&quot;);     // &amp;str -&gt; String
+let n = i64::from(42_i32);         // i32 -&gt; i64 (always fits)
+let v: Vec&lt;u8&gt; = &quot;hi&quot;.into();      // &amp;str -&gt; Vec&lt;u8&gt;
+</code></pre>
+<h2>Implement From, get Into for free</h2>
+<p>You implement <code>From&lt;Source&gt; for Target</code>. The standard library has a <strong>blanket impl</strong> that then gives you <code>Into&lt;Target&gt; for Source</code> automatically, so never implement <code>Into</code> yourself.</p>
+<pre><code class="language-rust">struct Celsius(f64);
+struct Fahrenheit(f64);
+
+impl From&lt;Celsius&gt; for Fahrenheit {
+    fn from(c: Celsius) -&gt; Self {
+        Fahrenheit(c.0 * 9.0 / 5.0 + 32.0)
+    }
+}
+
+fn main() {
+    let boiling = Fahrenheit::from(Celsius(100.0));
+    let body: Fahrenheit = Celsius(37.0).into();
+    println!(&quot;{} {:.1}&quot;, boiling.0, body.0);
+}
+</code></pre>
+<pre><code class="language-text">212 98.6
+</code></pre>
+<p><code>.into()</code> needs to know the target type, from a <code>let</code> annotation, a function parameter, or a return type. Without one:</p>
+<pre><code class="language-rust-error">fn main() {
+    let x = 5_i32.into();
+    println!(&quot;{x}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0283]: type annotations needed
+</code></pre>
+<h2>Where From matters most: errors and ?</h2>
+<p>The <code>?</code> operator converts errors with <code>From::from</code>. If your error type implements <code>From&lt;std::io::Error&gt;</code> and <code>From&lt;ParseIntError&gt;</code>, one function can use <code>?</code> on both kinds of failure and get your error type out. <code>thiserror</code>&#39;s <code>#[from]</code> attribute writes those impls for you; <code>anyhow::Error</code> implements <code>From</code> for every standard error.</p>
+<h2>Flexible parameters with Into</h2>
+<p>A constructor that takes <code>impl Into&lt;String&gt;</code> accepts both <code>&amp;str</code> and <code>String</code>, without forcing callers to write <code>.to_string()</code>:</p>
+<pre><code class="language-rust">fn new(name: impl Into&lt;String&gt;) -&gt; Self {
+    Self { name: name.into() }
+}
+</code></pre>
+<p>Use this for public APIs where it helps callers; don&#39;t use it everywhere, since it makes signatures harder to read and every generic parameter adds compile time.</p>
+<h2>TryFrom and TryInto: conversions that can fail</h2>
+<p>When a conversion can fail (an <code>i64</code> to a <code>u8</code>, a string to an email address, a raw number to an enum), implement <strong><code>TryFrom</code></strong> instead. It returns a <code>Result</code> and has an associated <code>Error</code> type:</p>
+<pre><code class="language-rust">impl TryFrom&lt;u8&gt; for Level {
+    type Error = String;
+    fn try_from(n: u8) -&gt; Result&lt;Self, Self::Error&gt; { ... }
+}
+</code></pre>
+<p>You then get <code>try_into()</code> for free, just like <code>into()</code>.</p>
+<h2>Related traits</h2>
+<ul>
+<li><code>FromStr</code> powers <code>.parse()</code>: implement it to parse text into your type.</li>
+<li><code>AsRef&lt;str&gt;</code> / <code>AsRef&lt;Path&gt;</code>: cheap reference conversions for parameters (<code>fn open(path: impl AsRef&lt;Path&gt;)</code>).</li>
+<li><code>as</code> handles primitive numeric casts, with truncation; prefer <code>From</code>/<code>TryFrom</code> when they exist.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Implementing a lossy conversion as <code>From</code>.</strong> <code>From</code> should never fail or lose information. Use <code>TryFrom</code>, or a named method.</li>
+<li><strong>Expecting <code>From</code> in both directions.</strong> Each direction is a separate impl.</li>
+<li><strong>Implementing <code>Into</code> directly.</strong> Implement <code>From</code> and let the blanket impl do the rest.</li>
+<li><strong>An enum with a variant named <code>Error</code> implementing <code>TryFrom</code>.</strong> Inside the impl, <code>Self::Error</code> becomes ambiguous (the variant or the associated type?) and rustc rejects it. Write the concrete type instead: <code>-&gt; Result&lt;Self, String&gt;</code>.</li>
+</ul>
+
+<h2>Example</h2>
+<pre><code>use std::fmt;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Level {
+    Info,
+    Warn,
+    Critical,
+}
+
+impl TryFrom&lt;u8&gt; for Level {
+    type Error = String;
+
+    fn try_from(n: u8) -&gt; Result&lt;Self, Self::Error&gt; {
+        match n {
+            0 =&gt; Ok(Level::Info),
+            1 =&gt; Ok(Level::Warn),
+            2 =&gt; Ok(Level::Critical),
+            other =&gt; Err(format!(&quot;no level {other}&quot;)),
+        }
+    }
+}
+
+struct LogLine {
+    level: Level,
+    message: String,
+}
+
+impl LogLine {
+    fn new(level: Level, message: impl Into&lt;String&gt;) -&gt; Self {
+        Self { level, message: message.into() }
+    }
+}
+
+impl From&lt;LogLine&gt; for String {
+    fn from(line: LogLine) -&gt; Self {
+        format!(&quot;[{:?}] {}&quot;, line.level, line.message)
+    }
+}
+
+impl fmt::Display for Level {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        write!(f, &quot;{}&quot;, format!(&quot;{self:?}&quot;).to_uppercase())
+    }
+}
+
+fn main() {
+    let a = LogLine::new(Level::Info, &quot;server started&quot;);
+    let b = LogLine::new(Level::Warn, String::from(&quot;disk at 91%&quot;));
+    let rendered: Vec&lt;String&gt; = vec![a.into(), String::from(b)];
+    println!(&quot;{rendered:?}&quot;);
+
+    for raw in [1_u8, 2, 9] {
+        let parsed: Result&lt;Level, _&gt; = raw.try_into();
+        match parsed {
+            Ok(level) =&gt; println!(&quot;{raw} -&gt; {level}&quot;),
+            Err(e) =&gt; println!(&quot;{raw} -&gt; error: {e}&quot;),
+        }
+    }
+
+    let big: i64 = 300_i32.into();
+    println!(&quot;{big} {:?}&quot;, u8::try_from(big));
+}
+</code></pre>
+<p>Output:</p>
+<pre><code>[&quot;[Info] server started&quot;, &quot;[Warn] disk at 91%&quot;]
+1 -&gt; WARN
+2 -&gt; CRITICAL
+9 -&gt; error: no level 9
+300 Err(TryFromIntError(PosOverflow))
+</code></pre>
+<h2>Practice it</h2><ul><li><a href="/RustArena/learn/std-traits/from-and-into">Lesson: Standard Library Traits</a></li></ul></main></div>
+  </body>
+</html>

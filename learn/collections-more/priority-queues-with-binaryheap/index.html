@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Priority queues with BinaryHeap · Stacks, Queues, Heaps and Ordered Maps (Rust) | RustArena</title>
+    <meta name="description" content="A priority queue hands out the most important item first, not the oldest one: the patient in the worst condition, the job with the highest priority, the…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/collections-more/priority-queues-with-binaryheap/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Priority queues with BinaryHeap · Stacks, Queues, Heaps and Ordered Maps (Rust) | RustArena" />
+    <meta property="og:description" content="A priority queue hands out the most important item first, not the oldest one: the patient in the worst condition, the job with the highest priority, the…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/collections-more/priority-queues-with-binaryheap/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Priority queues with BinaryHeap","description":"A priority queue hands out the most important item first, not the oldest one: the patient in the worst condition, the job with the highest priority, the…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/collections-more/priority-queues-with-binaryheap/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Stacks, Queues, Heaps and Ordered Maps</nav>
+<p>Step 3 of 6</p>
+<h1>Priority queues with BinaryHeap</h1>
+<p>A <strong>priority queue</strong> hands out the most important item first, not the oldest one: the patient in the worst condition, the job with the highest priority, the closest unvisited city. In Rust that&#39;s <code>std::collections::BinaryHeap&lt;T&gt;</code>, a <strong>max-heap</strong>: <code>pop</code> always returns the <strong>largest</strong> item.</p>
+<p>Inside, it&#39;s a Vec arranged as a <strong>binary heap</strong>: a tree stored in an array where every parent is at least as large as its children. Keeping that shape after a change only walks one branch of the tree, so <code>push</code> and <code>pop</code> are <strong>O(log n)</strong> and <code>peek</code> is O(1). (log n grows very slowly: about 20 for a million items.)</p>
+<pre><code class="language-rust">use std::collections::BinaryHeap;
+
+fn main() {
+    let mut heap = BinaryHeap::new();
+    for severity in [3, 9, 1, 7] {
+        heap.push(severity);
+    }
+    println!(&quot;peek: {:?}&quot;, heap.peek());
+    println!(&quot;len: {}&quot;, heap.len());
+    while let Some(s) = heap.pop() {
+        print!(&quot;{s} &quot;);
+    }
+    println!();
+}
+</code></pre>
+<pre><code class="language-text">peek: Some(9)
+len: 4
+9 7 3 1
+</code></pre>
+<h2>A min-heap with Reverse</h2>
+<p>To get the <strong>smallest</strong> item first, wrap values in <code>std::cmp::Reverse</code>. <code>Reverse(x)</code> is a tiny struct whose ordering is the opposite of <code>x</code>&#39;s, so the &quot;largest&quot; <code>Reverse</code> holds the smallest value. Unwrap it with <code>.0</code> or with a pattern:</p>
+<pre><code class="language-rust">use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn main() {
+    let mut deadlines = BinaryHeap::new();
+    for day in [12, 3, 30, 7] {
+        deadlines.push(Reverse(day));
+    }
+    println!(&quot;soonest: {}&quot;, deadlines.peek().unwrap().0);
+    while let Some(Reverse(day)) = deadlines.pop() {
+        print!(&quot;{day} &quot;);
+    }
+    println!();
+}
+</code></pre>
+<pre><code class="language-text">soonest: 3
+3 7 12 30
+</code></pre>
+<h2>Tuples as priorities</h2>
+<p>Tuples compare field by field: first fields first, and only on a tie the second, and so on. That makes them perfect priority keys. In an emergency room, higher severity goes first, and between equal severities whoever arrived first. &quot;Arrived first&quot; means the <em>smaller</em> arrival number should win, so it&#39;s wrapped in <code>Reverse</code>:</p>
+<pre><code class="language-rust">use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn main() {
+    // (severity, Reverse(arrival), case)
+    let mut er = BinaryHeap::new();
+    er.push((2, Reverse(1), &quot;sprained ankle&quot;));
+    er.push((5, Reverse(2), &quot;chest pain&quot;));
+    er.push((2, Reverse(3), &quot;deep cut&quot;));
+    er.push((5, Reverse(4), &quot;broken leg&quot;));
+    while let Some((severity, Reverse(arrival), case)) = er.pop() {
+        println!(&quot;{severity} #{arrival} {case}&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-text">5 #2 chest pain
+5 #4 broken leg
+2 #1 sprained ankle
+2 #3 deep cut
+</code></pre>
+<p>A struct works too: <code>#[derive(PartialEq, Eq, PartialOrd, Ord)]</code> compares fields in the order they&#39;re declared, or you implement <code>Ord</code> yourself (module 23).</p>
+<h2>Top-k with a small heap</h2>
+<p>To keep the k largest of n values, you don&#39;t need to sort all n. Keep a <strong>min-heap of at most k items</strong>: push each value, and when the heap holds more than k, pop (that removes the smallest). What&#39;s left are the k largest. That&#39;s O(n log k) time and O(k) memory, and it works on a stream of data that never fits in memory at once.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Expecting the smallest first.</strong> <code>BinaryHeap</code> is a max-heap. Use <code>Reverse</code> for a min-heap.</li>
+<li><strong>Printing the heap and expecting sorted order.</strong> <code>{:?}</code> and <code>.iter()</code> show the internal array order, which is <em>not</em> sorted. Pop in a loop, or call <code>into_sorted_vec()</code> (ascending).</li>
+<li><strong>Floats.</strong> The items must implement <code>Ord</code>, and <code>f64</code> doesn&#39;t (because of NaN):</li>
+</ul>
+<pre><code class="language-rust-error">use std::collections::BinaryHeap;
+
+fn main() {
+    let mut heap = BinaryHeap::new();
+    heap.push(2.5_f64);
+    println!(&quot;{:?}&quot;, heap.pop());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0277]: the trait bound `f64: Ord` is not satisfied
+</code></pre>
+<p>Store integers instead (cents, milliseconds, scores times 100), or wrap the float in your own type that implements <code>Ord</code> with <code>total_cmp</code>.</p>
+
+<h2>Your task</h2>
+<p>Write <code>fn top_k(scores: &amp;[u32], k: usize) -&gt; Vec&lt;u32&gt;</code> that returns the <code>k</code> highest scores, highest first (all of them if there are fewer than <code>k</code>). Use a <code>BinaryHeap&lt;Reverse&lt;u32&gt;&gt;</code> that never holds more than <code>k</code> items, then pop it empty and reverse. Don&#39;t sort.</p>
+
+<h3>Challenge 2</h3>
+<p>Several services each write a log already sorted by timestamp. Merge them into one sorted list. Write <code>fn merge_sorted(lists: &amp;[Vec&lt;i32&gt;]) -&gt; Vec&lt;i32&gt;</code>.</p>
+<p>Concatenating and sorting would work, but the classic approach uses the fact that each list is already sorted: keep a min-heap with the <strong>next</strong> item of each list as <code>Reverse((value, list_index, position))</code>. Pop the smallest, add it to the result, and push the following item from the same list. With N items in k lists that&#39;s O(N log k). Don&#39;t sort.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a job scheduler. Standard input has one job per line: a name and a priority from 1 to 9, like <code>deploy 9</code>. Process the jobs highest priority first; jobs with the <strong>same</strong> priority run in the order they were submitted. Print one line per job:</p>
+<pre><code>1. deploy (p9)
+2. backup (p5)
+</code></pre>
+<p>Use a <code>BinaryHeap</code>. The trick for &quot;first submitted first&quot; is the one from the emergency room: push <code>(priority, Reverse(line_number), name)</code>. Skip blank lines.</p>
+
+<p><a href="/RustArena/learn/collections-more/queues-with-vecdeque">Previous: Queues with VecDeque</a> <a href="/RustArena/learn/collections-more/range-queries-with-btreemap-and-btreeset">Next: Range queries with BTreeMap and BTreeSet</a></p></main></div>
+  </body>
+</html>

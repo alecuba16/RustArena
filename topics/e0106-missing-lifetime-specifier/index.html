@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Rust error E0106: missing lifetime specifier | RustArena</title>
+    <meta name="description" content="How to fix Rust's E0106 missing lifetime specifier: adding &lt;'a&gt; to functions and structs, the elision rules, and when to return owned data." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/topics/e0106-missing-lifetime-specifier/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Rust error E0106: missing lifetime specifier | RustArena" />
+    <meta property="og:description" content="How to fix Rust's E0106 missing lifetime specifier: adding &lt;'a&gt; to functions and structs, the elision rules, and when to return owned data." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/topics/e0106-missing-lifetime-specifier/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rust error E0106: missing lifetime specifier","description":"How to fix Rust's E0106 missing lifetime specifier: adding \u003c'a> to functions and structs, the elision rules, and when to return owned data.","proficiencyLevel":"Beginner","programmingLanguage":"Rust","inLanguage":"en","isAccessibleForFree":true,"url":"https://alecuba16.github.io/RustArena/topics/e0106-missing-lifetime-specifier/","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"}}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/topics">Topics</a> › Rust</nav>
+<h1>Rust error E0106: missing lifetime specifier</h1>
+<p>How to fix Rust's E0106 missing lifetime specifier: adding &lt;'a&gt; to functions and structs, the elision rules, and when to return owned data.</p>
+<p><strong>E0106</strong> appears when a function returns a reference, or a struct holds one, and the compiler can&#39;t tell <strong>which data the reference borrows from</strong>. It needs that to check that the reference never outlives the data. You answer with a <strong>lifetime parameter</strong> (a name like <code>&#39;a</code>), or by not returning a reference at all.</p>
+<h2>Case 1: two reference parameters, one returned reference</h2>
+<pre><code class="language-rust-error">fn longest(a: &amp;str, b: &amp;str) -&gt; &amp;str {
+    if a.len() &gt;= b.len() { a } else { b }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, longest(&quot;arena&quot;, &quot;crab&quot;));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0106]: missing lifetime specifier
+ --&gt; src/main.rs:1:33
+  |
+1 | fn longest(a: &amp;str, b: &amp;str) -&gt; &amp;str {
+  |               ----     ----     ^ expected named lifetime parameter
+  |
+  = help: this function&#39;s return type contains a borrowed value, but the signature does not say whether it is borrowed from `a` or `b`
+help: consider introducing a named lifetime parameter
+  |
+1 | fn longest&lt;&#39;a&gt;(a: &amp;&#39;a str, b: &amp;&#39;a str) -&gt; &amp;&#39;a str {
+  |           ++++     ++          ++          ++
+</code></pre>
+<p>The suggested fix is right: <code>fn longest&lt;&#39;a&gt;(a: &amp;&#39;a str, b: &amp;&#39;a str) -&gt; &amp;&#39;a str</code> says &quot;the result borrows from <code>a</code> or <code>b</code>, so it&#39;s only valid while both are&quot;. Annotations don&#39;t change how long anything lives; they describe the relationship so the compiler can check every caller.</p>
+<h2>Case 2: a struct that holds a reference</h2>
+<pre><code class="language-rust-error">struct Excerpt {
+    text: &amp;str,
+}
+
+fn main() {
+    let e = Excerpt { text: &quot;call me Ferris&quot; };
+    println!(&quot;{}&quot;, e.text);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0106]: missing lifetime specifier
+</code></pre>
+<p>Write <code>struct Excerpt&lt;&#39;a&gt; { text: &amp;&#39;a str }</code>: an <code>Excerpt</code> can&#39;t outlive the text it points into. But first ask whether the struct should just own its data (<code>text: String</code>). For most structs (config, records, API types) owning is simpler. Reference-holding structs make sense for short-lived views: parsers, iterators, borrowed wrappers.</p>
+<h2>Case 3: returning a reference with nothing to borrow from</h2>
+<p><code>fn default_name() -&gt; &amp;str</code> fails because there&#39;s no input to borrow from. rustc offers two fixes: <code>&amp;&#39;static str</code> if you return a string literal (literals live for the whole program), or, as it says, &quot;instead, you are more likely to want to return an owned value&quot;: <code>-&gt; String</code>.</p>
+<h2>When you don&#39;t need annotations: elision</h2>
+<p>Most functions with references need no lifetimes because of three <strong>elision rules</strong>:</p>
+<ol>
+<li>Each reference parameter gets its own lifetime.</li>
+<li>If there&#39;s exactly one reference parameter, the output gets its lifetime. So <code>fn first_word(s: &amp;str) -&gt; &amp;str</code> is fine.</li>
+<li>In methods with <code>&amp;self</code> or <code>&amp;mut self</code>, the output gets <code>self</code>&#39;s lifetime. So <code>fn name(&amp;self) -&gt; &amp;str</code> is fine.</li>
+</ol>
+<p>E0106 means none of the rules applied, and you must say which input the output comes from.</p>
+<h2>Choosing the fix</h2>
+<ul>
+<li>The result really points into one of the inputs: add <code>&lt;&#39;a&gt;</code> and tie the output to that input only (<code>fn pick&lt;&#39;a&gt;(a: &amp;&#39;a str, _b: &amp;str) -&gt; &amp;&#39;a str</code>).</li>
+<li>The function creates new data: return <code>String</code>, <code>Vec&lt;T&gt;</code> or another owned type.</li>
+<li>Adding <code>&#39;static</code> everywhere to silence the error is almost always wrong: it forces callers to pass literals or leaked data.</li>
+</ul>
+
+<h2>Example</h2>
+<pre><code>fn longest&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}
+
+fn first_word(s: &amp;str) -&gt; &amp;str {
+    s.split_whitespace().next().unwrap_or(&quot;&quot;)
+}
+
+fn default_name() -&gt; &amp;'static str {
+    &quot;guest&quot;
+}
+
+fn shout(s: &amp;str) -&gt; String {
+    s.to_uppercase()
+}
+
+struct Excerpt&lt;'a&gt; {
+    text: &amp;'a str,
+}
+
+impl&lt;'a&gt; Excerpt&lt;'a&gt; {
+    fn first_sentence(&amp;self) -&gt; &amp;'a str {
+        self.text.split('.').next().unwrap_or(self.text)
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, longest(&quot;arena&quot;, &quot;crab&quot;));
+    println!(&quot;{}&quot;, first_word(&quot;ownership rules everything&quot;));
+    println!(&quot;{}&quot;, default_name());
+    println!(&quot;{}&quot;, shout(&quot;borrow checker&quot;));
+
+    let book = String::from(&quot;Call me Ferris. Some years ago I learned Rust.&quot;);
+    let e = Excerpt { text: &amp;book };
+    println!(&quot;{}&quot;, e.first_sentence());
+}
+</code></pre>
+<p>Output:</p>
+<pre><code>arena
+ownership
+guest
+BORROW CHECKER
+Call me Ferris
+</code></pre>
+<h2>Practice it</h2><ul><li><a href="/RustArena/learn/lifetimes/why-lifetimes-exist-scopes-and-dangling-references">Lesson: Lifetimes</a></li></ul></main></div>
+  </body>
+</html>

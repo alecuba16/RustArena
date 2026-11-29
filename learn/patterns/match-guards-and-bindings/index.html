@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Match guards and @ bindings · Patterns and matching (Rust) | RustArena</title>
+    <meta name="description" content="A plain name in a pattern is a binding: it matches any value and gives it that name inside the arm. On its own that's not very selective, so you can add…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/patterns/match-guards-and-bindings/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Match guards and @ bindings · Patterns and matching (Rust) | RustArena" />
+    <meta property="og:description" content="A plain name in a pattern is a binding: it matches any value and gives it that name inside the arm. On its own that's not very selective, so you can add…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/patterns/match-guards-and-bindings/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Match guards and @ bindings","description":"A plain name in a pattern is a binding: it matches any value and gives it that name inside the arm. On its own that's not very selective, so you can add…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/patterns/match-guards-and-bindings/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Patterns and matching</nav>
+<p>Step 2 of 6</p>
+<h1>Match guards and @ bindings</h1>
+<p>A plain name in a pattern is a <strong>binding</strong>: it matches any value and gives it that name inside the arm. On its own that&#39;s not very selective, so you can add a <strong>match guard</strong>: <code>if condition</code> after the pattern. The arm only runs when the pattern matches <em>and</em> the condition is true.</p>
+<pre><code class="language-rust">fn describe(balance: i64, overdraft_limit: i64) -&gt; String {
+    match balance {
+        0 =&gt; String::from(&quot;empty&quot;),
+        b if b &lt; -overdraft_limit =&gt; format!(&quot;{b}: over the limit!&quot;),
+        b if b &lt; 0 =&gt; format!(&quot;{b}: overdrawn&quot;),
+        b =&gt; format!(&quot;{b}: in credit&quot;),
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, describe(0, 100));
+    println!(&quot;{}&quot;, describe(-250, 100));
+    println!(&quot;{}&quot;, describe(-40, 100));
+    println!(&quot;{}&quot;, describe(900, 100));
+}
+</code></pre>
+<pre><code class="language-text">empty
+-250: over the limit!
+-40: overdrawn
+900: in credit
+</code></pre>
+<ul>
+<li><code>b if b &lt; -overdraft_limit</code> binds the value to <code>b</code>, then checks the guard. A guard can use any expression, including other variables like <code>overdraft_limit</code>. Patterns alone can only contain fixed values, so guards are how you compare with a variable.</li>
+<li>The arms are tried in order, so the second guard only sees balances that aren&#39;t over the limit.</li>
+<li>The last arm <code>b</code> has no guard: it matches everything left, like <code>_</code>, but keeps the value.</li>
+</ul>
+<h2>@ bindings: test a pattern and keep the value</h2>
+<p><code>name @ pattern</code> checks the value against the pattern <strong>and</strong> binds it to <code>name</code>. It shines when the value is buried inside something, like a number inside <code>Some</code>:</p>
+<pre><code class="language-rust">fn main() {
+    let readings = [Some(3), Some(42), Some(-1), Some(250), None];
+    for r in readings {
+        let text = match r {
+            Some(n @ 0..=9) =&gt; format!(&quot;one digit: {n}&quot;),
+            Some(n @ 10..=99) =&gt; format!(&quot;two digits: {n}&quot;),
+            Some(n) if n &lt; 0 =&gt; format!(&quot;sensor error {n}&quot;),
+            Some(n) =&gt; format!(&quot;large: {n}&quot;),
+            None =&gt; String::from(&quot;no reading&quot;),
+        };
+        println!(&quot;{text}&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-text">one digit: 3
+two digits: 42
+sensor error -1
+large: 250
+no reading
+</code></pre>
+<p>Without <code>@</code> you&#39;d have to write <code>Some(n) if n &gt;= 0 &amp;&amp; n &lt;= 9</code>, which is longer and easier to get wrong.</p>
+<p>With <code>|</code>, a guard applies to <strong>all</strong> the alternatives: <code>1 | 2 if urgent =&gt;</code> means &quot;(1 or 2) and urgent&quot;.</p>
+<h2>Guards don&#39;t count for exhaustiveness</h2>
+<p>The compiler checks patterns, but it doesn&#39;t try to prove things about your guard conditions. To it, these two arms might both be false:</p>
+<pre><code class="language-rust-error">fn main() {
+    let n: i32 = 7;
+    let sign = match n {
+        x if x &lt; 0 =&gt; &quot;negative&quot;,
+        x if x &gt;= 0 =&gt; &quot;zero or positive&quot;,
+    };
+    println!(&quot;{sign}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0004]: non-exhaustive patterns: `i32::MIN..=i32::MAX` not covered
+</code></pre>
+<p>The fix is to make the last arm unguarded: <code>_ =&gt; &quot;zero or positive&quot;</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><p><strong>A name where you meant a comparison.</strong> This doesn&#39;t check <code>guess == target</code>; <code>target</code> is a brand-new variable that matches anything, so the first arm always runs (the compiler warns about it):</p>
+<pre><code class="language-rust">match guess {
+    target =&gt; println!(&quot;correct!&quot;),
+    _ =&gt; println!(&quot;try again&quot;),
+}
+</code></pre>
+<p>Write <code>g if g == target =&gt; ...</code> instead.</p>
+</li>
+<li><p><strong>Guarding every arm.</strong> End with an unguarded arm so the match is exhaustive.</p>
+</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn speed_check(speed: u32, limit: u32) -&gt; String</code> using a <code>match</code> on <code>speed</code> with guards:</p>
+<ul>
+<li>at or under the limit: <code>&quot;ok&quot;</code></li>
+<li>up to 10 km/h over: <code>&quot;warning: N over&quot;</code> (for example <code>&quot;warning: 7 over&quot;</code>)</li>
+<li>more than 10 over: <code>&quot;fine: N over&quot;</code></li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>Fill in the blank with an <code>@</code> binding so the first arm catches 1 to 5 tickets left and names the number <code>n</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>A smart thermostat reports <code>Option&lt;i32&gt;</code> (degrees Celsius, <code>None</code> when the sensor is offline). Write <code>fn room_status(temp: Option&lt;i32&gt;) -&gt; String</code>:</p>
+<ul>
+<li><code>None</code>: <code>&quot;sensor offline&quot;</code></li>
+<li>18 to 24 inclusive: <code>&quot;comfortable at T&quot;</code> (use an <code>@</code> binding)</li>
+<li>below 18: <code>&quot;too cold at T&quot;</code> (use a guard)</li>
+<li>anything else: <code>&quot;too hot at T&quot;</code></li>
+</ul>
+
+<p><a href="/RustArena/learn/patterns/literals-ranges-and">Previous: Literals, ranges and |</a> <a href="/RustArena/learn/patterns/destructuring-structs-and-tuples">Next: Destructuring structs and tuples</a></p></main></div>
+  </body>
+</html>

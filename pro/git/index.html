@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Git and pull requests | Pro Track | RustArena</title>
+    <meta name="description" content="Work the way teams do. Feature branches, pull requests, a real merge conflict in Rust code, undoing mistakes and tagging a release." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/pro/git/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Git and pull requests | Pro Track | RustArena" />
+    <meta property="og:description" content="Work the way teams do. Feature branches, pull requests, a real merge conflict in Rust code, undoing mistakes and tagging a release." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/pro/git/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><h1>Git and pull requests</h1><p>Every professional team uses Git, and almost all of them work through <strong>pull requests</strong> (PRs): you change code on a branch, open a PR, the CI checks run, a teammate reviews it, and then it&#39;s merged. This project walks you through that whole loop on a small Rust crate, including the parts that scare beginners: a merge conflict in Rust code, undoing a commit that broke the build, and tagging a release.</p>
+<p>There&#39;s little code to write. The grader reads your repository&#39;s <strong>history</strong>, then checks that the merged code still compiles, is formatted, and passes its tests.</p>
+<p><strong>You&#39;ll practice:</strong> commits and commit messages, branches, pull requests, merge conflicts, <code>git revert</code>, semantic versioning and annotated tags.</p>
+<h2>Background</h2>
+<h3>The mental model</h3>
+<ul>
+<li>A <strong>commit</strong> is a snapshot of the whole project, plus a message and a pointer to its parent commit(s).</li>
+<li>A <strong>branch</strong> is just a movable name pointing at a commit. <code>main</code> is the shared branch; you work on your own.</li>
+<li>A <strong>merge commit</strong> has two parents and joins two lines of history.</li>
+<li>A <strong>remote</strong> (<code>origin</code>) is the copy on GitHub. <code>git push</code> sends your commits there; <code>git pull</code> brings other people&#39;s here.</li>
+</ul>
+<pre><code class="language-bash">git status                        # what changed?
+git diff                          # exactly how?
+git add path/to/file              # stage it for the next commit
+git commit -m &quot;Add the parser&quot;    # take the snapshot
+git log --oneline --graph --all   # the history as a graph
+</code></pre>
+<h3>Commit messages</h3>
+<p>Teams read history all the time (<code>git log</code>, <code>git blame</code>, release notes), so messages follow conventions: a <strong>subject line</strong> of at most 72 characters (50 is better), in the <strong>imperative</strong> (&quot;Add parser&quot;, not &quot;Added parser&quot;), starting with a capital letter, with <strong>no trailing period</strong>. If it needs explaining, add a blank line and a body that says <strong>why</strong>; the diff already shows what.</p>
+<h3>Pull requests</h3>
+<p>A PR asks &quot;please merge my branch into <code>main</code>&quot;. It shows the diff, runs CI (here, the <strong>Grade</strong> workflow) and collects review comments. Keep PRs small and focused, describe what changed and how you tested it, and only merge when the checks are green. Teams usually protect <code>main</code> so a PR is the only way in.</p>
+<h3>Merge conflicts</h3>
+<p>When two branches change the <strong>same lines</strong>, Git can&#39;t decide which version wins and stops with markers in the file:</p>
+<pre><code class="language-rust">pub fn captain() -&gt; &amp;&#39;static str {
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+    &quot;ferris&quot;
+=======
+    &quot;nova&quot;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/captain-b
+}
+</code></pre>
+<p>You edit the file into the version you want (often a mix of both), delete every marker line, then <code>git add</code> and <code>git commit</code> to finish the merge. In Rust, <strong>always run <code>cargo test</code> before committing the resolution</strong>: a leftover marker doesn&#39;t compile, and two changes that merge without a conflict can still break each other (one branch renames a function that the other starts calling). That&#39;s why CI runs again after every merge.</p>
+<h3>Undoing things safely</h3>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unstage a file</td>
+<td><code>git restore --staged file</code></td>
+</tr>
+<tr>
+<td>Throw away uncommitted edits</td>
+<td><code>git restore file</code></td>
+</tr>
+<tr>
+<td>Undo a commit that&#39;s already pushed</td>
+<td><code>git revert &lt;commit&gt;</code>: a <strong>new</strong> commit that reverses it</td>
+</tr>
+<tr>
+<td>Rewrite commits you haven&#39;t pushed yet</td>
+<td><code>git commit --amend</code>, <code>git rebase -i</code></td>
+</tr>
+</tbody></table>
+<p>Never rewrite history other people already have (no <code>git push --force</code> on <code>main</code>). <code>revert</code> is the safe tool once something is public.</p>
+<h3>Releases and tags</h3>
+<p>Rust crates use <strong>semantic versioning</strong> (<code>MAJOR.MINOR.PATCH</code>) in <code>Cargo.toml</code>. A release is a commit that sets the version, marked with a <strong>tag</strong>. Use an <strong>annotated</strong> tag (<code>git tag -a</code>): it records who tagged, when and why, like a commit does. A plain <code>git tag</code> is just a name.</p>
+<h2>Your tasks</h2>
+<p>Run the commands from the repository root. You can use the GitHub website for the PR steps.</p>
+<ol>
+<li><strong>Set your identity</strong> (once per machine):<pre><code class="language-bash">git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;
+</code></pre>
+</li>
+<li><strong>A feature branch and a pull request.</strong><pre><code class="language-bash">git switch -c feature/intro
+# create projects/02-git/intro.md with at least 3 lines about you
+git add projects/02-git/intro.md
+git commit -m &quot;Add an introduction&quot;
+git push -u origin feature/intro
+</code></pre>
+On GitHub, open <strong>Pull requests &gt; New pull request</strong>, pick <code>feature/intro</code>, create it, look at the checks, then <strong>Merge pull request</strong> with <em>Create a merge commit</em>. Back in the terminal: <code>git switch main &amp;&amp; git pull</code>.</li>
+<li><strong>Make (and fix) a merge conflict.</strong> Two teammates pick a captain in <code>src/lib.rs</code> at the same time:<pre><code class="language-bash">git switch -c feature/captain-a
+# in projects/02-git/src/lib.rs, change &quot;TBD&quot; to one name from PLAYERS
+git commit -am &quot;Make ferris the captain&quot;
+git push -u origin feature/captain-a
+git switch main
+git switch -c feature/captain-b
+# change &quot;TBD&quot; to a DIFFERENT name from PLAYERS
+git commit -am &quot;Make nova the captain&quot;
+git push -u origin feature/captain-b
+</code></pre>
+Open and merge a PR for <code>feature/captain-a</code>. Then open a PR for <code>feature/captain-b</code>: GitHub reports a conflict. Resolve it locally:<pre><code class="language-bash">git fetch origin
+git switch feature/captain-b
+git merge origin/main             # CONFLICT in projects/02-git/src/lib.rs
+# edit the file: keep one captain, and add a vice_captain() function
+# returning the other name, if you like; delete the marker lines
+cargo test --manifest-path projects/02-git/Cargo.toml
+git add projects/02-git/src/lib.rs
+git commit                        # finishes the merge
+git push
+</code></pre>
+Merge the PR once it&#39;s green, then <code>git switch main &amp;&amp; git pull</code>.</li>
+<li><strong>Undo a mistake with revert.</strong> On <code>main</code>, set <code>MAX_PLAYERS</code> to <code>6</code>, commit it as &quot;Allow six players&quot; and push. The Grade check for 02-git fails because a test enforces the rules. Undo it the safe way:<pre><code class="language-bash">git revert HEAD
+git push
+</code></pre>
+</li>
+<li><strong>Release 0.1.0.</strong> In <code>projects/02-git/Cargo.toml</code> change <code>version = &quot;0.0.0&quot;</code> to <code>&quot;0.1.0&quot;</code>, run <code>cargo build</code> in that folder so <code>Cargo.lock</code> picks it up, and commit both files as &quot;Release 0.1.0&quot;. Then:<pre><code class="language-bash">git tag -a v0.1.0 -m &quot;roster 0.1.0&quot;
+git push origin main v0.1.0
+</code></pre>
+</li>
+<li><strong>Check yourself:</strong> <code>bash tools/grade.sh 02-git</code>.</li>
+</ol>
+<h2>What the grader checks</h2>
+<ul>
+<li><code>intro.md</code> exists with at least 3 non-empty lines,</li>
+<li>at least three <code>feature/</code> branches were merged (PR merge commits or <code>git merge</code>),</li>
+<li>a merge commit joins two branches that both changed <code>src/lib.rs</code>, and no conflict markers are left,</li>
+<li><code>tests/roster.rs</code> is unchanged, and the crate passes <code>cargo fmt --check</code>, clippy and its tests,</li>
+<li>a <code>Revert &quot;...&quot;</code> commit touches this project,</li>
+<li><code>v0.1.0</code> is an annotated tag in your history, on a commit whose <code>Cargo.toml</code> says <code>version = &quot;0.1.0&quot;</code>,</li>
+<li>your commit subjects in this project are at most 72 characters, start with a capital letter and don&#39;t end with a period.</li>
+</ul>
+<h2>Hints</h2>
+<ul>
+<li>Lost? <code>git log --oneline --graph --all</code> shows where every branch points. <code>git merge --abort</code> gets you out of a merge you want to restart.</li>
+<li>A lightweight tag fails the check. Delete it (<code>git tag -d v0.1.0</code>, plus <code>git push origin :refs/tags/v0.1.0</code> if pushed) and use <code>-a</code>.</li>
+<li>Your editor or VS Code shows <em>Accept Current / Incoming / Both</em> buttons on conflicts. Handy, but read the result before committing.</li>
+</ul>
+<h2>Going further</h2>
+<ul>
+<li>Protect <code>main</code> (<strong>Settings &gt; Branches</strong>): require pull requests and a passing Grade check. That&#39;s how most companies configure it.</li>
+<li>Try <code>git rebase main</code> on a branch instead of merging, and compare the graph.</li>
+<li>Find the commit that broke a test with <code>git bisect run cargo test</code>.</li>
+<li>Turn your tag into a <strong>GitHub Release</strong> with notes (Releases &gt; Draft a new release).</li>
+</ul>
+</main></div>
+  </body>
+</html>

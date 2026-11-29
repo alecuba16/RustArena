@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Recursion: a function that calls itself · Recursion and Dynamic Programming (Rust) | RustArena</title>
+    <meta name="description" content="A recursive function solves a problem by calling itself on a smaller version of the same problem. Every recursive function has two parts: a base case: an…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/recursion-dp/recursion-a-function-that-calls-itself/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Recursion: a function that calls itself · Recursion and Dynamic Programming (Rust) | RustArena" />
+    <meta property="og:description" content="A recursive function solves a problem by calling itself on a smaller version of the same problem. Every recursive function has two parts: a base case: an…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/recursion-dp/recursion-a-function-that-calls-itself/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Recursion: a function that calls itself","description":"A recursive function solves a problem by calling itself on a smaller version of the same problem. Every recursive function has two parts: a base case: an…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/recursion-dp/recursion-a-function-that-calls-itself/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Recursion and Dynamic Programming</nav>
+<p>Step 1 of 6</p>
+<h1>Recursion: a function that calls itself</h1>
+<p>A <strong>recursive</strong> function solves a problem by calling itself on a <strong>smaller</strong> version of the same problem. Every recursive function has two parts:</p>
+<ul>
+<li>a <strong>base case</strong>: an input small enough to answer directly, without recursing;</li>
+<li>a <strong>recursive case</strong>: shrink the problem, call yourself, and build the answer from the result.</li>
+</ul>
+<pre><code class="language-rust">fn factorial(n: u64) -&gt; u64 {
+    if n &lt;= 1 {
+        1 // base case
+    } else {
+        n * factorial(n - 1) // recursive case: a smaller problem
+    }
+}
+
+fn countdown(n: u32) {
+    if n == 0 {
+        println!(&quot;liftoff!&quot;);
+        return;
+    }
+    println!(&quot;{n}...&quot;);
+    countdown(n - 1);
+}
+
+fn main() {
+    println!(&quot;5! = {}&quot;, factorial(5));
+    println!(&quot;20! = {}&quot;, factorial(20));
+    countdown(3);
+}
+</code></pre>
+<pre><code class="language-text">5! = 120
+20! = 2432902008176640000
+3...
+2...
+1...
+liftoff!
+</code></pre>
+<h2>The call stack</h2>
+<p>Each call gets its own <strong>stack frame</strong> holding its parameters and local variables. <code>factorial(5)</code> can&#39;t finish until <code>factorial(4)</code> returns, which waits for <code>factorial(3)</code>, and so on: five frames stacked up, then unwinding as each returns its answer to the one below. The depth of recursion is how many frames pile up at once.</p>
+<p>The stack is small (8 MB for the main thread on Linux) and Rust doesn&#39;t promise <strong>tail-call optimization</strong> (reusing the frame when the recursive call is the last thing a function does). Recursing a few hundred thousand levels deep crashes the program with <code>thread &#39;main&#39; (4242) has overflowed its stack</code>. That&#39;s an abort, not a panic you can recover from. So:</p>
+<ul>
+<li>Recursion is a great fit when the depth stays small: halving problems (depth log n), trees, nested folders, parsing nested expressions, trying choices.</li>
+<li>For simple &quot;do this for each of n items&quot; work, use a loop or an iterator.</li>
+</ul>
+<h2>Recursion on slices</h2>
+<p>Slice patterns (from the patterns module) make recursive code on lists read like its definition: &quot;the total of an empty list is 0; otherwise it&#39;s the first price plus the total of the rest&quot;:</p>
+<pre><code class="language-rust">fn total(prices: &amp;[u32]) -&gt; u32 {
+    match prices {
+        [] =&gt; 0,
+        [first, rest @ ..] =&gt; first + total(rest),
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, total(&amp;[250, 199, 1200]));
+}
+</code></pre>
+<pre><code class="language-text">1649
+</code></pre>
+<p>(This one is just for illustration: <code>prices.iter().sum()</code> is the idiomatic way, and doesn&#39;t use one stack frame per item.)</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>No base case, or one the recursion never reaches.</strong> The calls never stop and the stack overflows. Rust even warns about some of these: <code>function cannot return without recursing</code>.</li>
+<li><strong>Not shrinking the problem.</strong> <code>f(n)</code> calling <code>f(n)</code> (or <code>f(n + 1)</code>) never reaches the base case.</li>
+<li><strong>Unsigned underflow.</strong> With <code>u32</code>/<code>u64</code>, a base case of <code>n == 1</code> lets <code>f(0)</code> compute <code>0 - 1</code>, which panics with <code>attempt to subtract with overflow</code>. Make the base case cover the smallest inputs.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn sum_digits(n: u64) -&gt; u64</code> recursively, without loops: the sum of the decimal digits of <code>n</code> (<code>sum_digits(1234)</code> is 10). The last digit is <code>n % 10</code> and the rest of the number is <code>n / 10</code>; the sum of the digits of 0 is 0.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn is_palindrome(chars: &amp;[char]) -&gt; bool</code> recursively with slice patterns, no loops: a slice with zero or one characters is a palindrome; a longer one is a palindrome if its first and last characters are equal <strong>and</strong> the middle part is a palindrome. The pattern <code>[first, middle @ .., last]</code> splits off both ends at once.</p>
+
+<h3>Challenge 3</h3>
+<p><strong>Fast exponentiation.</strong> Hashing and cryptography need <code>base</code> to the power <code>exp</code>, modulo <code>m</code>, for exponents like 10^18. Multiplying <code>exp</code> times would take centuries. Recursion halves the exponent instead:</p>
+<ul>
+<li><code>exp == 0</code>: the answer is <code>1 % m</code></li>
+<li>otherwise compute <code>half = pow_mod(base, exp / 2, m)</code>; the answer is <code>half * half % m</code>, times one more <code>base % m</code> (then <code>% m</code>) if <code>exp</code> is odd</li>
+</ul>
+<p>That&#39;s O(log exp) work: about 60 halvings (at most two multiplications each) for 10^18. Write <code>fn pow_mod(base: u64, exp: u64, m: u64) -&gt; u64</code>. The modulus is between 1 and 1,000,000,007, so the product of two numbers below <code>m</code> fits in a <code>u64</code>. Reduce <code>base</code> with <code>% m</code> before multiplying, since it can be bigger than <code>m</code>.</p>
+
+<p> <a href="/RustArena/learn/recursion-dp/branching-recursion-and-backtracking">Next: Branching recursion and backtracking</a></p></main></div>
+  </body>
+</html>

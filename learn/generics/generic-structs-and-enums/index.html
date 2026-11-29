@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Generic structs and enums · Generics (Rust) | RustArena</title>
+    <meta name="description" content="Types can have type parameters too. A point on a game grid uses whole numbers; a GPS position uses decimals. One definition covers both: struct Point&lt;T&gt;…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/generics/generic-structs-and-enums/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Generic structs and enums · Generics (Rust) | RustArena" />
+    <meta property="og:description" content="Types can have type parameters too. A point on a game grid uses whole numbers; a GPS position uses decimals. One definition covers both: struct Point&lt;T&gt;…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/generics/generic-structs-and-enums/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Generic structs and enums","description":"Types can have type parameters too. A point on a game grid uses whole numbers; a GPS position uses decimals. One definition covers both: struct Point\u003cT>…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/generics/generic-structs-and-enums/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Generics</nav>
+<p>Step 3 of 6</p>
+<h1>Generic structs and enums</h1>
+<p>Types can have type parameters too. A point on a game grid uses whole numbers; a GPS position uses decimals. One definition covers both:</p>
+<pre><code class="language-rust">struct Point&lt;T&gt; {
+    x: T,
+    y: T,
+}
+
+struct Labeled&lt;T&gt; {
+    label: String,
+    value: T,
+}
+
+#[derive(Debug)]
+enum Reading&lt;T&gt; {
+    Value(T),
+    OutOfRange,
+    Missing,
+}
+
+fn main() {
+    let tile = Point { x: 3, y: 7 };
+    let gps = Point { x: 52.52, y: 13.40 };
+    println!(&quot;tile at ({}, {}), gps at ({}, {})&quot;, tile.x, tile.y, gps.x, gps.y);
+
+    let temp = Labeled { label: String::from(&quot;kitchen&quot;), value: 21.5 };
+    let door = Labeled { label: String::from(&quot;front door open&quot;), value: false };
+    println!(&quot;{}: {}&quot;, temp.label, temp.value);
+    println!(&quot;{}: {}&quot;, door.label, door.value);
+
+    let readings: [Reading&lt;u32&gt;; 3] = [Reading::Value(19), Reading::OutOfRange, Reading::Missing];
+    for r in &amp;readings {
+        match r {
+            Reading::Value(v) =&gt; println!(&quot;{v} degrees&quot;),
+            other =&gt; println!(&quot;no value: {other:?}&quot;),
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">tile at (3, 7), gps at (52.52, 13.4)
+kitchen: 21.5
+front door open: false
+19 degrees
+no value: OutOfRange
+no value: Missing
+</code></pre>
+<ul>
+<li><code>struct Point&lt;T&gt;</code> declares the parameter; the fields use it. <code>tile</code> is a <code>Point&lt;i32&gt;</code> and <code>gps</code> is a <code>Point&lt;f64&gt;</code>. They&#39;re two different types, built from one definition.</li>
+<li><code>Labeled&lt;T&gt;</code> mixes a fixed type (<code>label</code> is always a <code>String</code>) with a generic one: <code>temp</code> is a <code>Labeled&lt;f64&gt;</code>, <code>door</code> a <code>Labeled&lt;bool&gt;</code>.</li>
+<li>To write the full type, put the parameter in angle brackets: <code>let origin: Point&lt;f64&gt; = Point { x: 0.0, y: 0.0 };</code>, or <code>[Reading&lt;u32&gt;; 3]</code> above.</li>
+<li>If two fields may have <em>different</em> types, use two parameters: <code>struct Pair&lt;K, V&gt; { key: K, value: V }</code>.</li>
+</ul>
+<h2>Option and Result are generic enums</h2>
+<p><code>Reading&lt;T&gt;</code> is your own generic enum, and it follows the same pattern as the two most important enums in Rust:</p>
+<pre><code class="language-rust">enum Option&lt;T&gt; {
+    Some(T),
+    None,
+}
+
+enum Result&lt;T, E&gt; {
+    Ok(T),
+    Err(E),
+}
+</code></pre>
+<p>Nothing magic: <code>Option&lt;String&gt;</code> and <code>Result&lt;u32, ParseIntError&gt;</code> are these definitions with the parameters filled in.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Mixing types in fields that share one parameter.</strong> In <code>Point&lt;T&gt;</code>, <code>x</code> and <code>y</code> are both <code>T</code>:</li>
+</ul>
+<pre><code class="language-rust-error">struct Point&lt;T&gt; {
+    x: T,
+    y: T,
+}
+
+fn main() {
+    let p = Point { x: 5, y: 4.0 };
+    println!(&quot;{} {}&quot;, p.x, p.y);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+  |     let p = Point { x: 5, y: 4.0 };
+  |                              ^^^ expected integer, found floating-point number
+</code></pre>
+<ul>
+<li><strong>A variant with no data, and no other hint.</strong> <code>let r = Reading::Missing;</code> alone gives <code>type annotations needed for `Reading&lt;_&gt;` </code>: a missing reading of <em>what</em>? Write the type, <code>let r: Reading&lt;u32&gt; = Reading::Missing;</code>. The same happens with <code>None</code> and <code>Vec::new()</code>.</li>
+<li><strong>Leaving out the parameter in a signature.</strong> <code>fn show(p: &amp;Point)</code> gives <code>missing generics for struct `Point` </code>. Write <code>&amp;Point&lt;i32&gt;</code> for one specific type, or make the function generic: <code>fn show&lt;T: Display&gt;(p: &amp;Point&lt;T&gt;)</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill in the blanks: declare the type parameter of <code>Pair</code>, use it for <code>second</code>, and make <code>total</code> accept only pairs of <code>i32</code>. The program prints:</p>
+<pre><code>90 vs 75
+ana vs bo
+total 165
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>A sensor log is a slice of <code>Reading&lt;T&gt;</code> (in the starter). Write <code>fn first_value&lt;T: Copy&gt;(readings: &amp;[Reading&lt;T&gt;]) -&gt; Option&lt;T&gt;</code> that returns the first <code>Value</code> in the slice, skipping <code>Missing</code> entries, or <code>None</code> if there&#39;s no value at all.</p>
+
+<h3>Challenge 3</h3>
+<p>From scratch: define a generic struct <code>Labeled&lt;T&gt;</code> with the fields <code>label: String</code> and <code>value: T</code>, then write <code>fn label_all&lt;T&gt;(label: &amp;str, values: Vec&lt;T&gt;) -&gt; Vec&lt;Labeled&lt;T&gt;&gt;</code>, which labels each value <code>&lt;label&gt; #1</code>, <code>&lt;label&gt; #2</code>, and so on. <code>label_all(&quot;sensor&quot;, vec![21.5, 19.0])</code> gives two items labeled <code>sensor #1</code> and <code>sensor #2</code>.</p>
+
+<p><a href="/RustArena/learn/generics/trait-bounds-what-t-is-allowed-to-do">Previous: Trait bounds: what T is allowed to do</a> <a href="/RustArena/learn/generics/methods-on-generic-types-impl-t">Next: Methods on generic types: impl&lt;T&gt;</a></p></main></div>
+  </body>
+</html>

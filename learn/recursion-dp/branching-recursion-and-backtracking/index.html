@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Branching recursion and backtracking · Recursion and Dynamic Programming (Rust) | RustArena</title>
+    <meta name="description" content="When a function calls itself more than once, the calls branch out into a recursion tree. The classic example is Fibonacci: fib(n) = fib(n - 1) + fib(n -…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/recursion-dp/branching-recursion-and-backtracking/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Branching recursion and backtracking · Recursion and Dynamic Programming (Rust) | RustArena" />
+    <meta property="og:description" content="When a function calls itself more than once, the calls branch out into a recursion tree. The classic example is Fibonacci: fib(n) = fib(n - 1) + fib(n -…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/recursion-dp/branching-recursion-and-backtracking/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Branching recursion and backtracking","description":"When a function calls itself more than once, the calls branch out into a recursion tree. The classic example is Fibonacci: fib(n) = fib(n - 1) + fib(n -…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/recursion-dp/branching-recursion-and-backtracking/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Recursion and Dynamic Programming</nav>
+<p>Step 2 of 6</p>
+<h1>Branching recursion and backtracking</h1>
+<p>When a function calls itself <strong>more than once</strong>, the calls branch out into a <strong>recursion tree</strong>. The classic example is Fibonacci: <code>fib(n) = fib(n - 1) + fib(n - 2)</code>. Written directly, it&#39;s a beautiful one-liner and a terrible program. Count the calls:</p>
+<pre><code class="language-rust">fn fib(n: u32, calls: &amp;mut u64) -&gt; u64 {
+    *calls += 1;
+    if n &lt; 2 {
+        return n as u64;
+    }
+    fib(n - 1, calls) + fib(n - 2, calls)
+}
+
+fn main() {
+    for n in [10, 20, 30] {
+        let mut calls = 0;
+        let value = fib(n, &amp;mut calls);
+        println!(&quot;fib({n}) = {value} after {calls} calls&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-text">fib(10) = 55 after 177 calls
+fib(20) = 6765 after 21891 calls
+fib(30) = 832040 after 2692537 calls
+</code></pre>
+<p>Each extra n multiplies the work by about 1.6: that&#39;s <strong>exponential</strong>, O(1.6ⁿ). <code>fib(60)</code> this way would take longer than you want to wait. The cause is that the same values are computed over and over (<code>fib(28)</code> is computed twice for <code>fib(30)</code>, <code>fib(27)</code> three times...). The next step fixes that.</p>
+<h2>Backtracking: exploring every choice</h2>
+<p>Sometimes branching is the point: you really do want to try every combination of choices, like every set of toppings, every team, every move. <strong>Backtracking</strong> does it with one shared, growing &quot;path&quot;:</p>
+<ol>
+<li><strong>choose</strong>: add an option to the path,</li>
+<li><strong>explore</strong>: recurse to make the remaining choices,</li>
+<li><strong>un-choose</strong>: remove it again, so the next branch starts clean.</li>
+</ol>
+<pre><code class="language-rust">fn explore&lt;&#39;a&gt;(toppings: &amp;[&amp;&#39;a str], i: usize, chosen: &amp;mut Vec&lt;&amp;&#39;a str&gt;) {
+    if i == toppings.len() {
+        println!(&quot;{{{}}}&quot;, chosen.join(&quot;, &quot;));
+        return;
+    }
+    chosen.push(toppings[i]); // choose: take toppings[i]
+    explore(toppings, i + 1, chosen); // explore with it
+    chosen.pop(); // un-choose
+    explore(toppings, i + 1, chosen); // explore without it
+}
+
+fn main() {
+    explore(&amp;[&quot;cheese&quot;, &quot;olives&quot;, &quot;basil&quot;], 0, &amp;mut Vec::new());
+}
+</code></pre>
+<pre><code class="language-text">{cheese, olives, basil}
+{cheese, olives}
+{cheese, basil}
+{cheese}
+{olives, basil}
+{olives}
+{basil}
+{}
+</code></pre>
+<p>Each item is either taken or not, so n items give 2ⁿ subsets: fine for 20 items (a million), hopeless for 60. The <code>&#39;a</code> lifetime says the chosen names borrow from the same place as <code>toppings</code>, so the path can hold <code>&amp;str</code> without copying any strings.</p>
+<p><strong>Pruning</strong> makes backtracking practical: stop exploring a branch as soon as it can&#39;t lead to an answer (the budget is already exceeded, not enough items remain to fill a team). A pruned search can be thousands of times faster than the full tree.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting to un-choose.</strong> Without the <code>pop()</code>, later branches see leftovers from earlier ones.</li>
+<li><strong>Copying the whole path at every step.</strong> Clone the path only when you record a finished answer.</li>
+<li><strong>Branching recursion on big inputs.</strong> 2ⁿ or n! grows absurdly fast. If the same subproblems repeat, you need memoization (next step), not a faster computer.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>A customer has gift cards with the given values and wants to spend exactly <code>target</code>. Write <code>fn count_subsets_with_sum(cards: &amp;[u32], target: u32) -&gt; usize</code>: the number of different sets of cards (each card used at most once; equal values on different cards count as different cards) whose values add up to exactly <code>target</code>. The empty set adds up to 0. Use recursion that, for each card, counts the ways <strong>with</strong> it and <strong>without</strong> it, and prune: never take a card bigger than what&#39;s left. The tests go up to 20 cards.</p>
+
+<h3>Challenge 2</h3>
+<p>The coach picks teams of exactly <code>k</code> players. Write <code>fn team_options(players: &amp;[&amp;str], k: usize) -&gt; Vec&lt;String&gt;</code> that lists every team, each written as the names joined with <code>+</code> in the players&#39; order, with the teams in order too: for <code>[&quot;ana&quot;, &quot;ben&quot;, &quot;cy&quot;]</code> and <code>k = 2</code> that&#39;s <code>[&quot;ana+ben&quot;, &quot;ana+cy&quot;, &quot;ben+cy&quot;]</code>. <code>k</code> is at least 1; if it&#39;s bigger than the number of players, there are no teams.</p>
+<p>Use backtracking with a <code>Vec&lt;&amp;str&gt;</code> path: for each player from a start position, choose them, explore the rest, un-choose. Prune when there aren&#39;t enough players left to fill the team.</p>
+
+<h3>Challenge 3</h3>
+<p><strong>The N-Queens puzzle</strong>, a backtracking classic: place <code>n</code> queens on an <code>n</code> by <code>n</code> chessboard so that no two attack each other (no two share a row, a column or a diagonal). Write <code>fn n_queens(n: usize) -&gt; usize</code> that counts the solutions. There are 92 for the standard 8 by 8 board.</p>
+<p>Place one queen per row, recursively. Keep three <code>Vec&lt;bool&gt;</code> of &quot;taken&quot; markers: columns (<code>n</code>), diagonals going one way (<code>row + col</code>, <code>2n</code> of them) and the other way (<code>row + n - 1 - col</code>). For each column of the current row that is free on all three, mark, recurse into the next row, unmark. Reaching row <code>n</code> means you found a solution.</p>
+
+<p><a href="/RustArena/learn/recursion-dp/recursion-a-function-that-calls-itself">Previous: Recursion: a function that calls itself</a> <a href="/RustArena/learn/recursion-dp/memoization-with-a-hashmap">Next: Memoization with a HashMap</a></p></main></div>
+  </body>
+</html>

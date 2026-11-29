@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>A command-line tool with clap | Pro Track | RustArena</title>
+    <meta name="description" content="Build a real CLI with subcommands, flags, files, helpful errors and proper exit codes, tested end to end like a user would run it." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/pro/cli/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="A command-line tool with clap | Pro Track | RustArena" />
+    <meta property="og:description" content="Build a real CLI with subcommands, flags, files, helpful errors and proper exit codes, tested end to end like a user would run it." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/pro/cli/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><h1>A command-line tool with clap</h1><p>Command-line tools are everywhere at work: internal tools, deploy scripts, developer tooling. Rust is a favorite for them (ripgrep, fd, bat and Cargo itself are Rust CLIs) because the result is one fast binary with no runtime to install. In this project you finish <code>taskr</code>, a to-do manager that stores its tasks in a JSON file, built the way production CLIs are: <strong>clap</strong> for arguments, <strong>anyhow</strong> for errors, <strong>serde</strong> for data, and end-to-end tests with <strong>assert_cmd</strong>.</p>
+<p><strong>You&#39;ll practice:</strong> clap&#39;s derive API, subcommands and options, environment variables, error context with anyhow, JSON with serde, exit codes, stdout vs. stderr, and testing a binary like a user would.</p>
+<h2>Background</h2>
+<h3>What users expect from a CLI</h3>
+<pre><code>taskr [OPTIONS] &lt;COMMAND&gt;
+taskr add &quot;Buy milk&quot; --priority high      # a subcommand, a positional argument, an option
+taskr list --all                          # a flag
+taskr --file work.json list               # an option that applies to every subcommand
+</code></pre>
+<ul>
+<li><code>--help</code> and <code>--version</code> work, and every argument is documented in the help.</li>
+<li><strong>Standard output is for results</strong>: users pipe it into other programs (<code>taskr list --json | jq</code>) or files. <strong>Errors go to standard error</strong>, so they still reach the user&#39;s screen and never corrupt the data in a pipe.</li>
+<li><strong>The exit code</strong> tells scripts what happened: <code>0</code> success, <code>1</code> the command failed (a missing task, an unreadable file), <code>2</code> it was used wrongly (unknown option, missing argument). Check it with <code>echo $?</code>.</li>
+<li>Settings can come from <strong>environment variables</strong> (<code>TASKR_FILE</code>), so users don&#39;t retype them. A flag on the command line beats the variable, which beats the default.</li>
+</ul>
+<h3>clap&#39;s derive API</h3>
+<p>You describe the command line as Rust types and clap generates the parser, the help text and the error messages. Doc comments become help text.</p>
+<pre><code class="language-rust">#[derive(Parser)]
+#[command(version, about)]                // --version reads Cargo.toml
+struct Cli {
+    /// The tasks file
+    #[arg(long, short, global = true, default_value = &quot;tasks.json&quot;, env = &quot;TASKR_FILE&quot;)]
+    file: PathBuf,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Mark a task as done
+    Done {
+        /// The task&#39;s id, as shown by `taskr list`
+        id: u32,                         // positional; &quot;abc&quot; is rejected with exit code 2
+    },
+    /// Delete every task that is done
+    Clear,
+}
+</code></pre>
+<p><code>Cli::parse()</code> handles <code>--help</code>, <code>--version</code> and usage errors itself, and exits with code 2 on errors. Some attributes need a Cargo <strong>feature</strong> of clap: <code>env = ...</code> only compiles with <code>features = [&quot;derive&quot;, &quot;env&quot;]</code> in <code>Cargo.toml</code>. Features let crates keep rarely used code out of your build.</p>
+<h3>Errors with anyhow</h3>
+<p>In an application, most errors end the same way: tell the user, exit with 1. <code>anyhow::Result&lt;T&gt;</code> holds any error type, <code>?</code> converts errors for you, and <strong>context</strong> says what you were doing when it failed:</p>
+<pre><code class="language-rust">use anyhow::{Context, Result};
+
+let text = fs::read_to_string(path)
+    .with_context(|| format!(&quot;could not read {}&quot;, path.display()))?;
+let task = tasks.iter_mut().find(|t| t.id == id)
+    .with_context(|| format!(&quot;no task with id {id}&quot;))?;      // works on Option too
+</code></pre>
+<p><code>main</code> prints errors with <code>{:#}</code>, which shows the whole chain on one line: <code>error: could not parse tasks.json: expected value at line 1 column 1</code>. Compare that with a bare <code>No such file or directory (os error 2)</code>: which file? Use anyhow in applications; libraries define their own error types with thiserror (project 05).</p>
+<h3>Data with serde</h3>
+<p><code>#[derive(Serialize, Deserialize)]</code> lets <code>serde_json::from_str</code> and <code>serde_json::to_string_pretty</code> convert your structs to and from JSON; <code>#[serde(rename_all = &quot;lowercase&quot;)]</code> makes <code>Priority::High</code> the string <code>&quot;high&quot;</code>. Two habits of careful tools: a <strong>missing</strong> file means &quot;no tasks yet&quot;, but a <strong>corrupt</strong> file is an error and is never overwritten, because it&#39;s the user&#39;s data. And save <strong>atomically</strong>: write a temporary file, then <code>fs::rename</code> it over the real one. A rename is all-or-nothing, so a crash or a full disk mid-write can&#39;t leave half a file behind.</p>
+<h3>Testing a CLI end to end</h3>
+<p><code>tests/cli.rs</code> runs the real binary in a fresh temporary folder for every test:</p>
+<pre><code class="language-rust">let dir = tempfile::TempDir::new().unwrap();      // deleted when dropped
+assert_cmd::Command::new(env!(&quot;CARGO_BIN_EXE_taskr&quot;))
+    .current_dir(dir.path())
+    .args([&quot;done&quot;, &quot;42&quot;])
+    .assert()
+    .code(1)
+    .stdout(&quot;&quot;)
+    .stderr(predicates::str::contains(&quot;no task with id 42&quot;));
+</code></pre>
+<p><code>assert()</code> runs the command; <code>success()</code>, <code>code(n)</code>, <code>stdout(...)</code> and <code>stderr(...)</code> check the result, with exact strings or <strong>predicates</strong> (<code>contains</code>, <code>starts_with</code>, <code>is_empty().not()</code>). On failure you see the command, its exit code and both outputs. A temporary folder per test keeps tests independent, so Cargo can run them in parallel.</p>
+<h2>Your tasks</h2>
+<p>Work in <code>projects/04-cli</code>. <code>tests/cli.rs</code> is the specification: read it first.</p>
+<ol>
+<li><strong>Explore.</strong> <code>cargo run -- --help</code>, <code>cargo run -- add --help</code>. Note the <code>--</code> between Cargo&#39;s arguments and taskr&#39;s.</li>
+<li><strong>Load and save</strong> (TODO 1 and 2 in <code>src/task.rs</code>), with the error messages the comments give: <code>could not read &lt;file&gt;</code>, <code>could not parse &lt;file&gt;</code>, <code>could not write &lt;file&gt;</code>.</li>
+<li><strong>New subcommands</strong> (TODO 3 in <code>src/main.rs</code>): <code>Done { id: u32 }</code>, <code>Remove { id: u32 }</code> and <code>Clear</code>, each with a doc comment.</li>
+<li><strong>Handle them</strong> (TODO 4):<ul>
+<li><code>done ID</code> marks the task done and prints <code>Completed task 1: Buy milk</code>,</li>
+<li><code>remove ID</code> deletes it and prints <code>Removed task 1: Buy milk</code>,</li>
+<li>an unknown id is an error: <code>no task with id 42</code>,</li>
+<li><code>clear</code> deletes every task that is done and prints <code>Removed 2 done tasks</code> (with the real count).</li>
+</ul>
+</li>
+<li><strong>The environment variable</strong> (TODO 5): enable clap&#39;s <code>env</code> feature in <code>Cargo.toml</code> and add <code>env = &quot;TASKR_FILE&quot;</code> to <code>--file</code>.</li>
+<li><strong>Your own tests</strong>: create <code>tests/clear.rs</code> with at least 2 tests for <code>clear</code>, in the style of <code>tests/cli.rs</code>.</li>
+<li>Run <code>cargo fmt</code>, <code>cargo clippy --all-targets</code> and <code>bash ../../tools/grade.sh 04-cli</code>. Commit and push.</li>
+<li>Use it for real: <code>cargo install --path .</code>, then <code>export TASKR_FILE=~/tasks.json</code> and <code>taskr add &quot;Finish project 05&quot;</code>.</li>
+</ol>
+<h2>What the grader checks</h2>
+<ul>
+<li><code>tests/cli.rs</code> is unchanged and every test passes: output, exit codes, files, <code>--file</code> and <code>TASKR_FILE</code>, error messages on standard error,</li>
+<li><code>cargo fmt --check</code> and <code>cargo clippy --all-targets -- -D warnings</code> are clean,</li>
+<li>it runs your <code>taskr</code> itself: add three tasks, complete tasks 1 and 3, then <code>clear</code> must print <code>Removed 2 done tasks</code> and leave only task 2,</li>
+<li><code>tests/</code> has at least 2 tests of your own besides <code>cli.rs</code>.</li>
+</ul>
+<h2>Hints</h2>
+<ul>
+<li>One test at a time: <code>cargo test --test cli remove</code>. Add <code>-- --nocapture</code> to see what you print.</li>
+<li><code>iter_mut().find(...)</code> gives the task to change; <code>iter().position(...)</code> gives an index for <code>Vec::remove</code>; <code>Vec::retain</code> keeps the elements you choose.</li>
+<li><code>error[E0599]: no method named env</code> means the <code>env</code> feature isn&#39;t enabled yet.</li>
+<li>Save the file <em>before</em> printing the confirmation, so you never claim a change that wasn&#39;t saved.</li>
+</ul>
+<h2>Going further</h2>
+<ul>
+<li>Generate shell completions with the <code>clap_complete</code> crate (a hidden <code>completions</code> subcommand).</li>
+<li>Default to the user&#39;s data folder instead of the current directory, with the <code>directories</code> crate.</li>
+<li>Add <code>taskr edit ID [--title ...] [--priority ...]</code>, with tests first.</li>
+<li>Color the list only when standard output is a terminal (<code>std::io::IsTerminal</code>) and <code>NO_COLOR</code> isn&#39;t set.</li>
+</ul>
+</main></div>
+  </body>
+</html>

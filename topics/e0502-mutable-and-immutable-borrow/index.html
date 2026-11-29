@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Rust error E0502: cannot borrow as mutable because it is also borrowed as immutable | RustArena</title>
+    <meta name="description" content="Why Rust reports E0502 when you modify a Vec or String while a reference to it is alive, and five ways to fix it." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/topics/e0502-mutable-and-immutable-borrow/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Rust error E0502: cannot borrow as mutable because it is also borrowed as immutable | RustArena" />
+    <meta property="og:description" content="Why Rust reports E0502 when you modify a Vec or String while a reference to it is alive, and five ways to fix it." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/topics/e0502-mutable-and-immutable-borrow/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rust error E0502: cannot borrow as mutable because it is also borrowed as immutable","description":"Why Rust reports E0502 when you modify a Vec or String while a reference to it is alive, and five ways to fix it.","proficiencyLevel":"Beginner","programmingLanguage":"Rust","inLanguage":"en","isAccessibleForFree":true,"url":"https://alecuba16.github.io/RustArena/topics/e0502-mutable-and-immutable-borrow/","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"}}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/topics">Topics</a> › Rust</nav>
+<h1>Rust error E0502: cannot borrow as mutable because it is also borrowed as immutable</h1>
+<p>Why Rust reports E0502 when you modify a Vec or String while a reference to it is alive, and five ways to fix it.</p>
+<p><strong>E0502</strong> is the borrow checker enforcing &quot;many readers or one writer&quot;: you tried to take a mutable borrow (<code>&amp;mut</code>, often implicitly through a method like <code>push</code>) while a shared borrow (<code>&amp;</code>) of the same value is still going to be used. Or the reverse: a shared borrow while a mutable one is alive.</p>
+<h2>The classic: a reference into a Vec, then push</h2>
+<pre><code class="language-rust-error">fn main() {
+    let mut scores = vec![10, 20, 30];
+    let first = &amp;scores[0];
+    scores.push(40);
+    println!(&quot;first is {first}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0502]: cannot borrow `scores` as mutable because it is also borrowed as immutable
+ --&gt; src/main.rs:4:5
+  |
+3 |     let first = &amp;scores[0];
+  |                  ------ immutable borrow occurs here
+4 |     scores.push(40);
+  |     ^^^^^^^^^^^^^^^ mutable borrow occurs here
+5 |     println!(&quot;first is {first}&quot;);
+  |                         ----- immutable borrow later used here
+</code></pre>
+<p>This isn&#39;t the compiler being fussy. If <code>push</code> finds the vector full, it allocates a bigger heap block, moves the elements there, and frees the old block. <code>first</code> would then point at freed memory. In C++ this is the infamous <strong>iterator invalidation</strong> bug; in Rust it doesn&#39;t compile.</p>
+<p>Read the three labels: where the shared borrow starts, where the conflicting mutable borrow happens, and where the shared borrow is <strong>later used</strong>. The fix is always to make those ranges stop overlapping.</p>
+<h2>Modifying a collection while looping over it</h2>
+<pre><code class="language-rust-error">fn main() {
+    let mut queue = vec![1, 2, 3];
+    for job in &amp;queue {
+        if *job == 2 {
+            queue.push(4);
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0502]: cannot borrow `queue` as mutable because it is also borrowed as immutable
+</code></pre>
+<p>The loop holds a borrow of <code>queue</code> for its whole duration.</p>
+<h2>The fixes</h2>
+<ol>
+<li><strong>Copy the value out</strong> instead of holding a reference: <code>let first = scores[0];</code> (works for <code>Copy</code> types like numbers), or <code>.clone()</code> a small <code>String</code>.</li>
+<li><strong>Reorder:</strong> finish using the reference before mutating. Borrows end at their last use, so moving the <code>println!</code> above the <code>push</code> is enough.</li>
+<li><strong>Collect first, then modify:</strong> loop to gather what to add (<code>let extra: Vec&lt;_&gt; = ...</code>), then <code>queue.extend(extra)</code> after the loop.</li>
+<li><strong>Use indices</strong> when you must modify during a loop: <code>for i in 0..queue.len() { ... queue[i] ... }</code>. Indexing borrows only for that one expression.</li>
+<li><strong>Use the method made for it:</strong> <code>retain</code> to remove while scanning, <code>iter_mut</code> to change elements in place, <code>entry</code> for maps, <code>sort_by_key</code> instead of reading and writing by hand.</li>
+</ol>
+<h2>In methods: borrowing <code>self</code> twice</h2>
+<p>A common variant at work: inside a <code>&amp;mut self</code> method, you loop over <code>self.items</code> and call another <code>&amp;mut self</code> method in the loop body. The call borrows <em>all</em> of <code>self</code> mutably while <code>self.items</code> is borrowed. Fixes: access the other field directly (Rust tracks borrows of separate fields separately), make the helper a free function that takes only the fields it needs, or collect results first and apply them after the loop.</p>
+<h2>The reverse wording</h2>
+<p><code>s.push_str(&amp;s)</code> gives &quot;cannot borrow <code>s</code> as <strong>immutable</strong> because it is also borrowed as <strong>mutable</strong>&quot;: <code>push_str</code> needs <code>&amp;mut s</code> while its argument borrows <code>s</code>. Clone first: <code>let copy = s.clone(); s.push_str(&amp;copy);</code>.</p>
+
+<h2>Example</h2>
+<pre><code>fn main() {
+    // Fix 1: copy the value out instead of holding a reference.
+    let mut scores = vec![10, 20, 30];
+    let first = scores[0];
+    scores.push(40);
+    println!(&quot;first is {first}, all {scores:?}&quot;);
+
+    // Fix 3: collect the changes, then apply them after the loop.
+    let mut queue = vec![1, 2, 3];
+    let mut extra = Vec::new();
+    for job in &amp;queue {
+        if *job % 2 == 0 {
+            extra.push(job * 100);
+        }
+    }
+    queue.extend(extra);
+    println!(&quot;queue {queue:?}&quot;);
+
+    // Fix 4: indices borrow only for one expression.
+    let mut stock = vec![5, 0, 2];
+    for i in 0..stock.len() {
+        if stock[i] == 0 {
+            stock[i] = 10;
+        }
+    }
+    println!(&quot;stock {stock:?}&quot;);
+
+    // Fix 5: retain removes while scanning.
+    let mut names = vec![&quot;ok&quot;, &quot;spam&quot;, &quot;fine&quot;, &quot;spam&quot;];
+    names.retain(|n| *n != &quot;spam&quot;);
+    println!(&quot;{names:?}&quot;);
+
+    // The reverse case: clone before pushing a string onto itself.
+    let mut chant = String::from(&quot;go &quot;);
+    let copy = chant.clone();
+    chant.push_str(&amp;copy);
+    println!(&quot;{chant}&quot;);
+}
+</code></pre>
+<p>Output:</p>
+<pre><code>first is 10, all [10, 20, 30, 40]
+queue [1, 2, 3, 200]
+stock [5, 10, 2]
+[&quot;ok&quot;, &quot;fine&quot;]
+go go 
+</code></pre>
+<h2>Practice it</h2><ul><li><a href="/RustArena/learn/borrowing/references-borrowing-a-value">Lesson: Borrowing</a></li><li><a href="/RustArena/learn/vectors/creating-and-growing-a-vec">Lesson: Vectors</a></li></ul></main></div>
+  </body>
+</html>

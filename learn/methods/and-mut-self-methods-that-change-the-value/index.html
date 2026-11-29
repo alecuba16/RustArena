@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>&amp;mut self: methods that change the value · Methods (Rust) | RustArena</title>
+    <meta name="description" content="A method that changes the value takes &amp;mut self: a mutable borrow of the value it's called on. Everything you know about &amp;mut applies: you can change…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/methods/and-mut-self-methods-that-change-the-value/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="&amp;mut self: methods that change the value · Methods (Rust) | RustArena" />
+    <meta property="og:description" content="A method that changes the value takes &amp;mut self: a mutable borrow of the value it's called on. Everything you know about &amp;mut applies: you can change…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/methods/and-mut-self-methods-that-change-the-value/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"&mut self: methods that change the value","description":"A method that changes the value takes &mut self: a mutable borrow of the value it's called on. Everything you know about &mut applies: you can change…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/methods/and-mut-self-methods-that-change-the-value/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Methods</nav>
+<p>Step 2 of 7</p>
+<h1>&amp;mut self: methods that change the value</h1>
+<p>A method that changes the value takes <strong><code>&amp;mut self</code></strong>: a mutable borrow of the value it&#39;s called on. Everything you know about <code>&amp;mut</code> applies: you can change fields through it, and while the method runs nothing else can use the value.</p>
+<pre><code class="language-rust">struct Fighter {
+    name: String,
+    hp: u32,
+}
+
+impl Fighter {
+    fn take_hit(&amp;mut self, damage: u32) {
+        self.hp = self.hp.saturating_sub(damage);
+    }
+
+    fn is_down(&amp;self) -&gt; bool {
+        self.hp == 0
+    }
+}
+
+fn main() {
+    let mut crab = Fighter { name: String::from(&quot;Ferris&quot;), hp: 30 };
+    crab.take_hit(12);
+    println!(&quot;{} has {} hp&quot;, crab.name, crab.hp);
+    crab.take_hit(25);
+    println!(&quot;{} has {} hp, down: {}&quot;, crab.name, crab.hp, crab.is_down());
+}
+</code></pre>
+<pre><code class="language-text">Ferris has 18 hp
+Ferris has 0 hp, down: true
+</code></pre>
+<ul>
+<li><code>crab.take_hit(12)</code> borrows <code>crab</code> mutably for the call. Rust adds the <code>&amp;mut</code> for you, just like it adds <code>&amp;</code> for <code>&amp;self</code> methods.</li>
+<li>Because the method needs a mutable borrow, the variable must be declared <code>let mut crab</code>.</li>
+<li><code>is_down</code> only reads, so it takes <code>&amp;self</code>. Pick the weakest receiver that does the job: readers take <code>&amp;self</code>, so they can be called on any value, mutable or not.</li>
+</ul>
+<h2>Returning whether it worked</h2>
+<p>Some changes are not always allowed: you can&#39;t sell more than you have, or withdraw more than your balance. A simple way to say so is to return a <code>bool</code> and leave the value untouched when the answer is no:</p>
+<pre><code class="language-rust">struct Stock {
+    quantity: u32,
+}
+
+impl Stock {
+    fn sell(&amp;mut self, amount: u32) -&gt; bool {
+        if amount &gt; self.quantity {
+            return false;
+        }
+        self.quantity -= amount;
+        true
+    }
+}
+
+fn main() {
+    let mut tea = Stock { quantity: 5 };
+    println!(&quot;sell 3: {}&quot;, tea.sell(3));
+    println!(&quot;sell 3: {}&quot;, tea.sell(3));
+    println!(&quot;left: {}&quot;, tea.quantity);
+}
+</code></pre>
+<pre><code class="language-text">sell 3: true
+sell 3: false
+left: 2
+</code></pre>
+<p>The caller decides what to do with a <code>false</code>: print a message, try a smaller amount, and so on. Later you&#39;ll return richer answers with enums (the next module) and <code>Result</code> (the errors module).</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Calling a <code>&amp;mut self</code> method on a variable that isn&#39;t <code>mut</code></strong>:</li>
+</ul>
+<pre><code class="language-rust-error">struct Account {
+    balance: u32,
+}
+
+impl Account {
+    fn deposit(&amp;mut self, amount: u32) {
+        self.balance += amount;
+    }
+}
+
+fn main() {
+    let acct = Account { balance: 0 };
+    acct.deposit(50);
+    println!(&quot;{}&quot;, acct.balance);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0596]: cannot borrow `acct` as mutable, as it is not declared as mutable
+</code></pre>
+<ul>
+<li><strong>Changing a field in a <code>&amp;self</code> method</strong>: <code>error[E0594]: cannot assign to `self.count`, which is behind a `&amp;` reference</code>. The compiler&#39;s help suggests <code>&amp;mut self</code>, which is right if the method really should change the value.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Finish the bank account. <code>deposit</code> adds <code>amount</code> to the balance. <code>withdraw</code> takes <code>amount</code> out only if the balance is big enough and returns <code>true</code>; otherwise it changes nothing and returns <code>false</code>. Every <strong>successful</strong> deposit or withdrawal adds 1 to <code>transactions</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Add <code>fn transfer(&amp;mut self, to: &amp;mut Account, amount: u64) -&gt; bool</code>. It moves <code>amount</code> from <code>self</code> into <code>to</code> if <code>self</code> has enough, and returns whether it did. Reuse <code>withdraw</code> and <code>deposit</code>: call them on <code>self</code> and on <code>to</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write an impl block for a <code>Thermostat</code> from scratch:</p>
+<ul>
+<li><code>fn set_target(&amp;mut self, target: i32)</code>: sets the target, but keeps it between 10 and 30 degrees (a target below 10 becomes 10, above 30 becomes 30).</li>
+<li><code>fn tick(&amp;mut self)</code>: moves <code>current</code> one degree toward <code>target</code> (up if it&#39;s below, down if it&#39;s above, unchanged if equal).</li>
+<li><code>fn is_stable(&amp;self) -&gt; bool</code>: true when <code>current</code> equals <code>target</code>.</li>
+</ul>
+
+<p><a href="/RustArena/learn/methods/impl-blocks-and-your-first-method">Previous: impl blocks and your first method</a> <a href="/RustArena/learn/methods/associated-functions-and-self-constructors">Next: Associated functions and Self: constructors</a></p></main></div>
+  </body>
+</html>

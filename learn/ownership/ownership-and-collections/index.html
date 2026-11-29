@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Ownership and collections · Ownership (Rust) | RustArena</title>
+    <meta name="description" content="A Vec owns its elements. Pushing a String moves it into the vector, and when the vector is dropped, it drops every element first. Ownership forms a tree:…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/ownership/ownership-and-collections/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Ownership and collections · Ownership (Rust) | RustArena" />
+    <meta property="og:description" content="A Vec owns its elements. Pushing a String moves it into the vector, and when the vector is dropped, it drops every element first. Ownership forms a tree:…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/ownership/ownership-and-collections/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Ownership and collections","description":"A Vec owns its elements. Pushing a String moves it into the vector, and when the vector is dropped, it drops every element first. Ownership forms a tree:…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/ownership/ownership-and-collections/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Ownership › Ownership</nav>
+<p>Step 6 of 6</p>
+<h1>Ownership and collections</h1>
+<p>A <code>Vec</code> owns its elements. Pushing a <code>String</code> moves it into the vector, and when the vector is dropped, it drops every element first. Ownership forms a tree: <code>main</code> owns <code>roster</code>, <code>roster</code> owns its strings, and each string owns its text.</p>
+<pre><code class="language-text">  STACK              HEAP: roster&#39;s buffer             HEAP: each string&#39;s text
+  roster            ┌──────────────────────┐
+ ┌────────────┐     │ [0] ptr ─────────────┼─────────► &quot;Ana&quot;
+ │ ptr ───────┼───► │     len 3   cap 3    │
+ │ len 2      │     ├──────────────────────┤
+ │ cap 4      │     │ [1] ptr ─────────────┼─────────► &quot;Bartholomew&quot;
+ └────────────┘     │     len 11  cap 11   │
+                    └──────────────────────┘
+</code></pre>
+<p>When <code>roster</code> goes out of scope, the whole tree is freed, each block exactly once, without a line of code from you.</p>
+<pre><code class="language-rust">fn main() {
+    let mut roster: Vec&lt;String&gt; = Vec::new();
+    let name = String::from(&quot;Ana&quot;);
+    roster.push(name);                          // name moves into the Vec
+    roster.push(String::from(&quot;Bartholomew&quot;));
+    println!(&quot;{} players: {:?}&quot;, roster.len(), roster);
+}
+</code></pre>
+<pre><code class="language-text">2 players: [&quot;Ana&quot;, &quot;Bartholomew&quot;]
+</code></pre>
+<p><code>Vec::new()</code> creates an empty vector, like <code>String::new()</code> does for text. The annotation <code>Vec&lt;String&gt;</code> says what it will hold (Rust could also work that out from the first <code>push</code>).</p>
+<h2>You can&#39;t move out of an index</h2>
+<p>Taking an element by index is fine for <code>Copy</code> types: <code>let first = scores[0];</code> copies the number. With <code>String</code>s it doesn&#39;t compile:</p>
+<pre><code class="language-rust-error">fn main() {
+    let names = vec![String::from(&quot;Ana&quot;), String::from(&quot;Ben&quot;)];
+    let first = names[0];
+    println!(&quot;{} {}&quot;, first, names.len());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0507]: cannot move out of index of `Vec&lt;String&gt;`
+ --&gt; src/main.rs:3:17
+  |
+3 |     let first = names[0];
+  |                 ^^^^^^^^ move occurs because value has type `String`, which does not implement the `Copy` trait
+  |
+help: consider borrowing here
+  |
+3 |     let first = &amp;names[0];
+  |                 +
+help: consider cloning the value if the performance cost is acceptable
+  |
+3 |     let first = names[0].clone();
+  |                         ++++++++
+</code></pre>
+<p>Why? Moving <code>names[0]</code> out would leave a hole: the vector would still believe it owns a string in slot 0 and would free it again when it&#39;s dropped. Rust refuses. The compiler&#39;s two suggestions are the real options:</p>
+<ul>
+<li><code>names[0].clone()</code>: make your own copy; the vector keeps its string.</li>
+<li><code>&amp;names[0]</code>: borrow it without copying (next module).</li>
+</ul>
+<p>And if you&#39;re done with the whole vector, a <code>for</code> loop moves every element out of it, one by one. That&#39;s allowed because the vector is used up as a whole:</p>
+<pre><code class="language-rust">fn main() {
+    let names = vec![String::from(&quot;Ana&quot;), String::from(&quot;Ben&quot;)];
+    let captain = names[0].clone();     // our own copy
+    for name in names {                 // moves each String out; names is gone after
+        println!(&quot;player: {}&quot;, name);
+    }
+    println!(&quot;captain: {}&quot;, captain);
+}
+</code></pre>
+<pre><code class="language-text">player: Ana
+player: Ben
+captain: Ana
+</code></pre>
+<h2>Move, copy or clone?</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The value is a small <code>Copy</code> type (numbers, <code>bool</code>, <code>char</code>)</td>
+<td>Nothing: it&#39;s copied automatically</td>
+</tr>
+<tr>
+<td>You&#39;re done with the value and something else should own it now</td>
+<td><strong>Move</strong> it</td>
+</tr>
+<tr>
+<td>You need two independent values that will change separately</td>
+<td><strong>Clone</strong></td>
+</tr>
+<tr>
+<td>Something only needs to read the value for a moment</td>
+<td><strong>Borrow</strong> it (next module)</td>
+</tr>
+</tbody></table>
+<h2>Why this is worth it</h2>
+<p>Look at what these rules rule out, with no garbage collector and no run-time checks:</p>
+<ul>
+<li><strong>Double free</strong>: a value has one owner, so its memory is freed once.</li>
+<li><strong>Use after free</strong>: memory is freed only when its owner&#39;s scope ends, and using a moved-from variable doesn&#39;t compile.</li>
+<li><strong>Forgotten frees</strong>: every value is dropped when its owner goes out of scope, so you can&#39;t leak memory by forgetting a <code>free</code>.</li>
+<li><strong>Data races</strong> (two threads changing the same data at once): the one-owner idea, extended by the borrowing rules of the next module, stops them at compile time. You&#39;ll see it in the threads module.</li>
+</ul>
+<p>C++ has the same idea in <code>std::unique_ptr</code> and move semantics, but its compiler lets you keep using a moved-from object. Rust checks it.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>let x = v[i];</code> with a <code>Vec&lt;String&gt;</code></strong> (E0507): clone it, or borrow it.</li>
+<li><strong>Using a <code>String</code> after pushing it into a vector</strong> (E0382): use it before the push, or reach it through the vector afterwards (<code>println!(&quot;{}&quot;, v[0])</code> only borrows it, which is fine).</li>
+<li><strong>Looping with <code>for x in v</code> and then using <code>v</code></strong> (E0382).</li>
+</ul>
+
+<h2>Your task</h2>
+<p>The program reads player names (one per line), adds each to a roster, and names the first player captain. It has two ownership errors. Fix the first by <strong>reordering</strong> (print the name before it moves), and the second with <strong>one</strong> <code>.clone()</code>. For the input <code>Ana</code>, <code>Bartholomew</code>, <code>Cy</code> (one per line) it prints:</p>
+<pre><code>added Ana
+added Bartholomew
+added Cy
+captain: Ana
+- Ana
+- Bartholomew
+- Cy
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>The program finds the most expensive product. <code>prices</code> holds <code>u32</code>s (<code>Copy</code>), so <code>prices[best]</code> is fine, but <code>products[best]</code> tries to move a <code>String</code> out of the vector. Fix that line with <code>.clone()</code> (and don&#39;t clone the price: it&#39;s <code>Copy</code>). The program should print:</p>
+<pre><code>most expensive: monitor at $189
+in stock: keyboard
+in stock: monitor
+in stock: mouse
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Write <code>build_roster</code>. It takes ownership of the captain and of a vector of other players, and returns a <strong>new</strong> vector with the captain first, followed by the others in order. Everything can be moved, so don&#39;t use <code>.clone()</code>.</p>
+<p>For example, <code>build_roster(String::from(&quot;Ana&quot;), vec![String::from(&quot;Ben&quot;), String::from(&quot;Cy&quot;)])</code> returns <code>[&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cy&quot;]</code>.</p>
+
+<p><a href="/RustArena/learn/ownership/ownership-and-functions">Previous: Ownership and functions</a> </p></main></div>
+  </body>
+</html>

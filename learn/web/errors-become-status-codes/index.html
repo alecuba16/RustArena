@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Errors become status codes · Web Services and JSON APIs (Rust) | RustArena</title>
+    <meta name="description" content="Handlers fail in a handful of ways: not found, bad input, conflict, a bug. Writing return Response { status: 404, body: json!(...)... } in every handler…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/web/errors-become-status-codes/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Errors become status codes · Web Services and JSON APIs (Rust) | RustArena" />
+    <meta property="og:description" content="Handlers fail in a handful of ways: not found, bad input, conflict, a bug. Writing return Response { status: 404, body: json!(...)... } in every handler…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/web/errors-become-status-codes/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Errors become status codes","description":"Handlers fail in a handful of ways: not found, bad input, conflict, a bug. Writing return Response { status: 404, body: json!(...)... } in every handler…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/web/errors-become-status-codes/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Web Services and JSON APIs</nav>
+<p>Step 4 of 7</p>
+<h1>Errors become status codes</h1>
+<p>Handlers fail in a handful of ways: not found, bad input, conflict, a bug. Writing <code>return Response { status: 404, body: json!(...)... }</code> in every handler gets repetitive and inconsistent. The pattern every Rust web codebase converges on: <strong>handlers return <code>Result&lt;Response, ApiError&gt;</code></strong>, and <code>ApiError</code> knows how to turn itself into a response. Then <code>?</code> works inside handlers, just like in the error modules.</p>
+<pre><code class="language-rust">use serde::Deserialize;
+use serde_json::json;
+use std::collections::BTreeMap;
+use thiserror::Error;
+
+struct Response {
+    status: u16,
+    body: String,
+}
+
+#[derive(Debug, Error)]
+enum ApiError {
+    #[error(&quot;{0} not found&quot;)]
+    NotFound(String),
+    #[error(&quot;invalid JSON: {0}&quot;)]
+    BadJson(String),
+    #[error(&quot;{0}&quot;)]
+    Conflict(String),
+}
+
+impl From&lt;serde_json::Error&gt; for ApiError {
+    fn from(e: serde_json::Error) -&gt; Self {
+        ApiError::BadJson(e.to_string())
+    }
+}
+
+impl ApiError {
+    fn status(&amp;self) -&gt; u16 {
+        match self {
+            ApiError::NotFound(_) =&gt; 404,
+            ApiError::BadJson(_) =&gt; 400,
+            ApiError::Conflict(_) =&gt; 409,
+        }
+    }
+
+    fn into_response(self) -&gt; Response {
+        Response { status: self.status(), body: json!({ &quot;error&quot;: self.to_string() }).to_string() }
+    }
+}
+
+#[derive(Deserialize)]
+struct NewScore {
+    player: String,
+    points: u32,
+}
+
+fn add_score(scores: &amp;mut BTreeMap&lt;String, u32&gt;, body: &amp;str) -&gt; Result&lt;Response, ApiError&gt; {
+    let input: NewScore = serde_json::from_str(body)?;
+    if scores.contains_key(&amp;input.player) {
+        return Err(ApiError::Conflict(format!(&quot;{} already has a score&quot;, input.player)));
+    }
+    scores.insert(input.player.clone(), input.points);
+    Ok(Response { status: 201, body: json!({ &quot;player&quot;: input.player, &quot;points&quot;: input.points }).to_string() })
+}
+
+fn get_score(scores: &amp;BTreeMap&lt;String, u32&gt;, player: &amp;str) -&gt; Result&lt;Response, ApiError&gt; {
+    let points = scores.get(player).ok_or_else(|| ApiError::NotFound(format!(&quot;player {player}&quot;)))?;
+    Ok(Response { status: 200, body: json!({ &quot;player&quot;: player, &quot;points&quot;: points }).to_string() })
+}
+
+fn respond(result: Result&lt;Response, ApiError&gt;) -&gt; Response {
+    result.unwrap_or_else(ApiError::into_response)
+}
+
+fn main() {
+    let mut scores = BTreeMap::new();
+    let responses = [
+        respond(add_score(&amp;mut scores, r#&quot;{&quot;player&quot;: &quot;ana&quot;, &quot;points&quot;: 40}&quot;#)),
+        respond(add_score(&amp;mut scores, r#&quot;{&quot;player&quot;: &quot;ana&quot;, &quot;points&quot;: 99}&quot;#)),
+        respond(add_score(&amp;mut scores, r#&quot;{&quot;player&quot;: &quot;bo&quot;}&quot;#)),
+        respond(get_score(&amp;scores, &quot;ana&quot;)),
+        respond(get_score(&amp;scores, &quot;cy&quot;)),
+    ];
+    for r in responses {
+        println!(&quot;{} {}&quot;, r.status, r.body);
+    }
+}
+</code></pre>
+<pre><code class="language-text">201 {&quot;player&quot;:&quot;ana&quot;,&quot;points&quot;:40}
+409 {&quot;error&quot;:&quot;ana already has a score&quot;}
+400 {&quot;error&quot;:&quot;invalid JSON: missing field `points` at line 1 column 16&quot;}
+200 {&quot;player&quot;:&quot;ana&quot;,&quot;points&quot;:40}
+404 {&quot;error&quot;:&quot;player cy not found&quot;}
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>ApiError</code> is an ordinary thiserror enum: its <code>Display</code> messages become the <code>error</code> field of the JSON.</li>
+<li><code>status()</code> maps each variant to its status code in <strong>one place</strong>. Add a variant and the compiler makes you pick its code (the <code>match</code> must be exhaustive).</li>
+<li><code>impl From&lt;serde_json::Error&gt; for ApiError</code> makes <code>?</code> work on <code>serde_json::from_str</code>. (It&#39;s written by hand here, storing the message, so the message isn&#39;t repeated in a source chain; <code>#[from]</code> would work too.)</li>
+<li>Handlers now read like the happy path, with <code>?</code> and <code>ok_or_else</code> for the failures. <code>respond</code> turns the <code>Result</code> into a <code>Response</code> at the boundary: <code>unwrap_or_else(ApiError::into_response)</code> passes the method as the closure.</li>
+<li>Notice <code>json!</code> printed <code>{&quot;player&quot;:...,&quot;points&quot;:...}</code> in sorted key order, as you saw in the serde module.</li>
+</ul>
+<h2>500s: log the details, hide them from the client</h2>
+<p>When something breaks on the server (the database is down, a file is missing), the client gets <code>500</code> and a <strong>generic</strong> message. The details go to your logs. Error messages can contain file paths, SQL, or internal hostnames, and attackers read error responses carefully. A typical variant: <code>Internal(String)</code>, whose response body is always <code>{&quot;error&quot;:&quot;internal server error&quot;}</code>, while the <code>String</code> is written to the log.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Status codes scattered across handlers</strong>: two handlers answer &quot;not found&quot; with different codes or shapes. Keep the mapping in <code>ApiError</code>.</li>
+<li><strong>Returning 200 with <code>{&quot;error&quot;: ...}</code></strong>: clients, proxies, monitoring and retry logic all look at the status code first.</li>
+<li><strong>A catch-all <code>_ =&gt; 500</code> in <code>status()</code></strong>: new variants silently become server errors. List every variant.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Build the error type and handler for a bank API&#39;s withdraw endpoint. Complete <code>ApiError</code> with thiserror messages: <code>NotFound(id)</code>: <code>account 7 not found</code> (404); <code>InsufficientFunds { balance, amount }</code>: <code>insufficient funds: balance 50, need 80</code> (409); <code>BadRequest(msg)</code>: the message itself (400). Add <code>From&lt;serde_json::Error&gt;</code> producing <code>BadRequest(&quot;invalid JSON&quot;)</code>, write <code>status</code> and <code>into_response</code> (body <code>{&quot;error&quot;:&quot;&lt;message&gt;&quot;}</code>), and <code>withdraw</code>: parse <code>{&quot;amount&quot;: 80}</code> with <code>?</code>, reject an amount of 0 with <code>BadRequest(&quot;amount must be positive&quot;)</code>, find the account, check the balance, subtract, and answer <code>200</code> with <code>{&quot;balance&quot;:&lt;new balance&gt;,&quot;id&quot;:&lt;id&gt;}</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Hide server errors. <code>ApiError</code> has <code>NotFound(String)</code> (404) and <code>Internal(String)</code> (500). Write <code>into_response</code>: for <code>NotFound</code>, the body is <code>{&quot;error&quot;:&quot;&lt;message&gt;&quot;}</code>; for <code>Internal</code>, log the details with <code>eprintln!(&quot;internal error: {detail}&quot;)</code> and send only <code>{&quot;error&quot;:&quot;internal server error&quot;}</code>. Then write <code>fn respond(result: Result&lt;Response, ApiError&gt;) -&gt; Response</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Validation errors should list <strong>every</strong> problem at once, so a form can highlight all bad fields. Write <code>fn validate_signup(s: &amp;Signup) -&gt; Result&lt;(), ApiError&gt;</code> checking: <code>name</code> not empty after trimming (<code>&quot;required&quot;</code>), <code>email</code> contains <code>@</code> (<code>&quot;must contain @&quot;</code>), <code>age</code> at least 13 (<code>&quot;must be at least 13&quot;</code>). If any check fails, return <code>ApiError::Validation(map)</code> with one entry per bad field. Then write <code>into_response</code>: <code>Validation</code> gives <code>422</code> and <code>{&quot;error&quot;:&quot;validation failed&quot;,&quot;fields&quot;:{...}}</code>.</p>
+
+<p><a href="/RustArena/learn/web/json-in-json-out">Previous: JSON in, JSON out</a> <a href="/RustArena/learn/web/shared-state-an-in-memory-store">Next: Shared state: an in-memory store</a></p></main></div>
+  </body>
+</html>

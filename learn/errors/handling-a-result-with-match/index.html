@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Handling a Result with match · Error Handling with Result (Rust) | RustArena</title>
+    <meta name="description" content="A Result is an enum, so the most basic way to look inside is the tool you already know for enums: match. Each arm handles one variant and pulls its value…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/errors/handling-a-result-with-match/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Handling a Result with match · Error Handling with Result (Rust) | RustArena" />
+    <meta property="og:description" content="A Result is an enum, so the most basic way to look inside is the tool you already know for enums: match. Each arm handles one variant and pulls its value…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/errors/handling-a-result-with-match/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Handling a Result with match","description":"A Result is an enum, so the most basic way to look inside is the tool you already know for enums: match. Each arm handles one variant and pulls its value…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/errors/handling-a-result-with-match/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Error Handling with Result</nav>
+<p>Step 2 of 7</p>
+<h1>Handling a Result with match</h1>
+<p>A <code>Result</code> is an enum, so the most basic way to look inside is the tool you already know for enums: <code>match</code>. Each arm handles one variant and pulls its value out.</p>
+<pre><code class="language-rust">fn main() {
+    let inputs = [&quot;3&quot;, &quot;12&quot;, &quot;two&quot;, &quot;&quot;, &quot;-1&quot;];
+    for input in inputs {
+        match input.parse::&lt;u32&gt;() {
+            Ok(qty) =&gt; println!(&quot;{input:?}: ordered {qty}&quot;),
+            Err(e) =&gt; println!(&quot;{input:?}: {e}&quot;),
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">&quot;3&quot;: ordered 3
+&quot;12&quot;: ordered 12
+&quot;two&quot;: invalid digit found in string
+&quot;&quot;: cannot parse integer from empty string
+&quot;-1&quot;: invalid digit found in string
+</code></pre>
+<ul>
+<li><code>input.parse::&lt;u32&gt;()</code> returns <code>Result&lt;u32, ParseIntError&gt;</code>. <code>ParseIntError</code> (its full path is <code>std::num::ParseIntError</code>) is the standard library&#39;s error type for failed integer parsing.</li>
+<li><code>Ok(qty)</code> matches a success and names the number <code>qty</code>. <code>Err(e)</code> matches a failure and names the error <code>e</code>.</li>
+<li>The compiler checks that you handled both. You can&#39;t forget the error case by accident.</li>
+<li><code>-1</code> fails because a <code>u32</code> can&#39;t be negative: the <code>-</code> is an &quot;invalid digit&quot;.</li>
+</ul>
+<h2>Parse errors</h2>
+<p>Printing a <code>ParseIntError</code> with <code>{}</code> gives a message meant for people; <code>{:?}</code> shows its inner structure, meant for developers.</p>
+<table>
+<thead>
+<tr>
+<th>Input parsed as <code>u8</code></th>
+<th><code>{}</code></th>
+<th><code>{:?}</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;&quot;</code></td>
+<td>cannot parse integer from empty string</td>
+<td><code>ParseIntError { kind: Empty }</code></td>
+</tr>
+<tr>
+<td><code>&quot;4x&quot;</code></td>
+<td>invalid digit found in string</td>
+<td><code>ParseIntError { kind: InvalidDigit }</code></td>
+</tr>
+<tr>
+<td><code>&quot;300&quot;</code></td>
+<td>number too large to fit in target type</td>
+<td><code>ParseIntError { kind: PosOverflow }</code></td>
+</tr>
+</tbody></table>
+<p>Other types have their own errors: parsing an <code>f64</code> can fail with a <code>ParseFloatError</code> (<code>invalid float literal</code>), a <code>bool</code> with a <code>ParseBoolError</code> (anything but exactly <code>true</code> or <code>false</code>).</p>
+<h2>Handling your own Results</h2>
+<p>Your own functions work the same way. With <code>withdraw</code> from the last step:</p>
+<pre><code class="language-rust">fn withdraw(balance: u32, amount: u32) -&gt; Result&lt;u32, String&gt; {
+    if amount &gt; balance {
+        return Err(String::from(&quot;insufficient funds&quot;));
+    }
+    Ok(balance - amount)
+}
+
+fn main() {
+    let mut balance = 100;
+    for amount in [40, 80, 60] {
+        match withdraw(balance, amount) {
+            Ok(new_balance) =&gt; {
+                balance = new_balance;
+                println!(&quot;withdrew {amount}, balance {balance}&quot;);
+            }
+            Err(msg) =&gt; println!(&quot;declined {amount}: {msg}&quot;),
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">withdrew 40, balance 60
+declined 80: insufficient funds
+withdrew 60, balance 0
+</code></pre>
+<h2>if let and let...else</h2>
+<p>When you only care about one side, <code>if let</code> and <code>let...else</code> (from the enums module) work on <code>Result</code> too:</p>
+<pre><code class="language-rust">fn port_from(text: &amp;str) -&gt; u16 {
+    let Ok(port) = text.parse::&lt;u16&gt;() else {
+        println!(&quot;bad port {text:?}, using 8080&quot;);
+        return 8080;
+    };
+    port
+}
+
+fn main() {
+    println!(&quot;{}&quot;, port_from(&quot;3000&quot;));
+    println!(&quot;{}&quot;, port_from(&quot;99999&quot;));
+    if let Err(e) = &quot;12.5.1&quot;.parse::&lt;f64&gt;() {
+        println!(&quot;version is not a number: {e}&quot;);
+    }
+}
+</code></pre>
+<pre><code class="language-text">3000
+bad port &quot;99999&quot;, using 8080
+8080
+version is not a number: invalid float literal
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Leaving out the <code>Err</code> arm.</strong> A <code>match</code> must cover every variant:</li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    match &quot;5&quot;.parse::&lt;i32&gt;() {
+        Ok(n) =&gt; println!(&quot;{n}&quot;),
+    }
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0004]: non-exhaustive patterns: `Err(_)` not covered
+</code></pre>
+<ul>
+<li><strong>Parsing a line with its newline still on it.</strong> <code>read_line</code> keeps the <code>\n</code>, and <code>&quot;42\n&quot;</code> is not a number (<code>invalid digit found in string</code>). Call <code>.trim()</code> before <code>.parse()</code>.</li>
+<li><strong>Printing the error with <code>{:?}</code> for users.</strong> <code>ParseIntError { kind: InvalidDigit }</code> is for developers. Use <code>{}</code> in messages people read.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>A shop receives order quantities, one per line. Read every line, and for each one:</p>
+<ul>
+<li>if it parses as a <code>u32</code> (after trimming), add it to <code>total</code></li>
+<li>otherwise print <code>skipping &quot;&lt;line&gt;&quot;: &lt;error&gt;</code> with the trimmed line and the error&#39;s <code>{}</code> message</li>
+</ul>
+<p>At the end print <code>total: &lt;total&gt;</code>. For the input <code>3</code>, <code>5</code>, <code>abc</code>, an empty line and <code>2</code>, the output is:</p>
+<pre><code>skipping &quot;abc&quot;: invalid digit found in string
+skipping &quot;&quot;: cannot parse integer from empty string
+total: 10
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>A game reads the level to start on as text. Write <code>fn level_label(input: &amp;str) -&gt; String</code> that parses the trimmed input as a <code>u8</code> and returns:</p>
+<ul>
+<li><code>&quot;level 5&quot;</code> for a valid number like <code>5</code></li>
+<li><code>&quot;invalid level &#39;&lt;trimmed input&gt;&#39;: &lt;error&gt;&quot;</code> otherwise, for example <code>&quot;invalid level &#39;seven&#39;: invalid digit found in string&quot;</code></li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>An ATM reads one line: the amount to withdraw from a balance of 100. Use the <code>withdraw</code> function in the starter code. Print:</p>
+<ul>
+<li><code>new balance: &lt;n&gt;</code> if the withdrawal works</li>
+<li><code>declined: &lt;message&gt;</code> if <code>withdraw</code> returns an error</li>
+<li><code>not a number: &lt;error&gt;</code> if the line isn&#39;t a valid <code>u32</code></li>
+</ul>
+<p>You&#39;ll need a <code>match</code> inside a <code>match</code>.</p>
+
+<p><a href="/RustArena/learn/errors/panic-or-result">Previous: panic! or Result?</a> <a href="/RustArena/learn/errors/unwrap-expect-and-safe-defaults">Next: unwrap, expect and safe defaults</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Newtypes, the orphan rule and type aliases · Advanced Traits (Rust) | RustArena</title>
+    <meta name="description" content="The orphan rule You may implement a trait for a type only if the trait or the type is defined in your crate. This is the orphan rule. You can't implement…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/advanced-traits/newtypes-the-orphan-rule-and-type-aliases/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Newtypes, the orphan rule and type aliases · Advanced Traits (Rust) | RustArena" />
+    <meta property="og:description" content="The orphan rule You may implement a trait for a type only if the trait or the type is defined in your crate. This is the orphan rule. You can't implement…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/advanced-traits/newtypes-the-orphan-rule-and-type-aliases/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Newtypes, the orphan rule and type aliases","description":"The orphan rule You may implement a trait for a type only if the trait or the type is defined in your crate. This is the orphan rule. You can't implement…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/advanced-traits/newtypes-the-orphan-rule-and-type-aliases/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Advanced Rust › Advanced Traits</nav>
+<p>Step 5 of 7</p>
+<h1>Newtypes, the orphan rule and type aliases</h1>
+<h2>The orphan rule</h2>
+<p>You may implement a trait for a type only if <strong>the trait or the type is defined in your crate</strong>. This is the <strong>orphan rule</strong>. You can&#39;t implement std&#39;s <code>Display</code> for std&#39;s <code>Vec</code>:</p>
+<pre><code class="language-rust-error">use std::fmt;
+
+impl fmt::Display for Vec&lt;String&gt; {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        write!(f, &quot;{}&quot;, self.join(&quot;, &quot;))
+    }
+}
+
+fn main() {}
+</code></pre>
+<pre><code class="language-compiler">error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate
+</code></pre>
+<p>Why so strict? Imagine two crates you depend on both wrote <code>impl Display for Vec&lt;String&gt;</code>, differently. Which one should your program use? The orphan rule (part of <strong>coherence</strong>) guarantees that can never happen, so adding a dependency can&#39;t break your build with clashing impls.</p>
+<h2>The newtype pattern</h2>
+<p>The fix is a <strong>newtype</strong>: a tuple struct with one field that wraps the foreign type. The wrapper is yours, so you may implement any trait for it.</p>
+<pre><code class="language-rust">use std::fmt;
+
+struct Scores(Vec&lt;u32&gt;);
+
+impl fmt::Display for Scores {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        match self.0.iter().max() {
+            Some(best) =&gt; write!(f, &quot;{} scores, best {}&quot;, self.0.len(), best),
+            None =&gt; write!(f, &quot;no scores yet&quot;),
+        }
+    }
+}
+
+fn main() {
+    let s = Scores(vec![72, 98, 85]);
+    println!(&quot;{s}&quot;);
+    println!(&quot;{}&quot;, Scores(Vec::new()));
+    println!(&quot;{}&quot;, std::mem::size_of::&lt;Scores&gt;() == std::mem::size_of::&lt;Vec&lt;u32&gt;&gt;());
+}
+</code></pre>
+<pre><code class="language-text">3 scores, best 98
+no scores yet
+true
+</code></pre>
+<p>The last line shows newtypes are free: <code>Scores</code> is exactly the size of the <code>Vec</code> inside, and the compiler removes the wrapper entirely. You reach the inner value with <code>.0</code>. (You could implement <code>Deref</code> to forward every <code>Vec</code> method, but that hides the wrapper; most teams prefer exposing just the methods they need.)</p>
+<h2>Newtypes for safety</h2>
+<p>The other big use: give plain numbers and strings distinct types so they can&#39;t be mixed up.</p>
+<pre><code class="language-rust-error">#[derive(Debug, Clone, Copy, PartialEq)]
+struct UserId(u32);
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct OrderId(u32);
+
+fn cancel(order: OrderId, by: UserId) -&gt; String {
+    format!(&quot;{:?} cancelled by {:?}&quot;, order, by)
+}
+
+fn main() {
+    let user = UserId(7);
+    let order = OrderId(1042);
+    println!(&quot;{}&quot;, cancel(user, order));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: arguments to this function are incorrect
+</code></pre>
+<p>With two bare <code>u32</code> parameters, swapping them would compile and quietly cancel the wrong order.</p>
+<h2>Type aliases: a new name, not a new type</h2>
+<p>A <strong>type alias</strong> gives an existing type a shorter name. It&#39;s purely for readability: the alias and the original are interchangeable, so it gives <strong>no</strong> safety at all.</p>
+<pre><code class="language-rust">use std::collections::BTreeMap;
+
+type Inventory = BTreeMap&lt;String, u32&gt;;
+type Result&lt;T&gt; = std::result::Result&lt;T, String&gt;;
+
+fn take(stock: &amp;mut Inventory, item: &amp;str, qty: u32) -&gt; Result&lt;u32&gt; {
+    let have = stock.get_mut(item).ok_or(format!(&quot;no {item} in stock&quot;))?;
+    if *have &lt; qty {
+        return Err(format!(&quot;only {have} {item} left&quot;));
+    }
+    *have -= qty;
+    Ok(*have)
+}
+
+fn main() {
+    let mut stock = Inventory::new();
+    stock.insert(&quot;potion&quot;.to_string(), 5);
+    println!(&quot;{:?}&quot;, take(&amp;mut stock, &quot;potion&quot;, 2));
+    println!(&quot;{:?}&quot;, take(&amp;mut stock, &quot;potion&quot;, 9));
+    println!(&quot;{:?}&quot;, take(&amp;mut stock, &quot;sword&quot;, 1));
+}
+</code></pre>
+<pre><code class="language-text">Ok(3)
+Err(&quot;only 3 potion left&quot;)
+Err(&quot;no sword in stock&quot;)
+</code></pre>
+<p>The <code>type Result&lt;T&gt; = std::result::Result&lt;T, MyError&gt;;</code> pattern is everywhere: <code>std::io::Result&lt;T&gt;</code>, <code>std::fmt::Result</code>, <code>anyhow::Result&lt;T&gt;</code>. Each module that has one error type defines one, so signatures stay short.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>newtype <code>struct UserId(u32)</code></th>
+<th>alias <code>type UserId = u32</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>new type?</td>
+<td>yes, can&#39;t be mixed up</td>
+<td>no, it&#39;s just <code>u32</code></td>
+</tr>
+<tr>
+<td>implement foreign traits?</td>
+<td>yes</td>
+<td>no (it&#39;s still the foreign type)</td>
+</tr>
+<tr>
+<td>runtime cost</td>
+<td>none</td>
+<td>none</td>
+</tr>
+</tbody></table>
+
+<h2>Your task</h2>
+<p><code>Tags</code> wraps a <code>Vec&lt;String&gt;</code>, and you can&#39;t implement <code>Display</code> for <code>Vec&lt;String&gt;</code> directly. Implement <code>fmt::Display</code> for <code>Tags</code>: each tag gets a <code>#</code> in front and they&#39;re separated by single spaces (<code>#rust #crab</code>). With no tags, display <code>(no tags)</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Define a type alias <code>ParseResult&lt;T&gt;</code> for a <code>Result</code> whose error type is <code>String</code>, so the two signatures below compile. Then write both functions:</p>
+<ul>
+<li><code>parse_port(&quot;8080&quot;)</code> is <code>Ok(8080)</code>. If the text isn&#39;t a valid <code>u16</code>, return <code>Err(&quot;not a number: &lt;text&gt;&quot;)</code>. Port <code>0</code> is <code>Err(&quot;port 0 is reserved&quot;)</code>.</li>
+<li><code>parse_addr(&quot;localhost:8080&quot;)</code> is <code>Ok((&quot;localhost&quot;.to_string(), 8080))</code>. Without a <code>:</code>, return <code>Err(&quot;missing &#39;:&#39; in &lt;text&gt;&quot;)</code>. Use <code>parse_port</code> (and <code>?</code>) for the port part.</li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>Use newtypes so user ids and order ids can&#39;t be mixed up. Define <code>UserId(u32)</code> and <code>OrderId(u32)</code>, both deriving <code>Debug, Clone, Copy, PartialEq</code>. Then write:</p>
+<ul>
+<li><code>orders_of(orders, user)</code>: the ids of the orders that belong to <code>user</code>, in their original order.</li>
+<li><code>total_spent(orders, user)</code>: the sum of <code>total_cents</code> of that user&#39;s orders.</li>
+</ul>
+
+<p><a href="/RustArena/learn/advanced-traits/blanket-impls-and-extension-traits">Previous: Blanket impls and extension traits</a> <a href="/RustArena/learn/advanced-traits/phantomdata-and-typestate">Next: PhantomData and typestate</a></p></main></div>
+  </body>
+</html>

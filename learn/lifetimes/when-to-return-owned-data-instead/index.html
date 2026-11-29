@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>When to return owned data instead · Lifetimes (Rust) | RustArena</title>
+    <meta name="description" content="Some lifetime errors have no lifetime fix at all. The most common one: The signature is fine as far as elision goes (one input, so rule 2 says the result…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/lifetimes/when-to-return-owned-data-instead/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="When to return owned data instead · Lifetimes (Rust) | RustArena" />
+    <meta property="og:description" content="Some lifetime errors have no lifetime fix at all. The most common one: The signature is fine as far as elision goes (one input, so rule 2 says the result…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/lifetimes/when-to-return-owned-data-instead/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"When to return owned data instead","description":"Some lifetime errors have no lifetime fix at all. The most common one: The signature is fine as far as elision goes (one input, so rule 2 says the result…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/lifetimes/when-to-return-owned-data-instead/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Lifetimes</nav>
+<p>Step 6 of 7</p>
+<h1>When to return owned data instead</h1>
+<p>Some lifetime errors have no lifetime fix at all. The most common one:</p>
+<pre><code class="language-rust-error">fn make_greeting(name: &amp;str) -&gt; &amp;str {
+    let greeting = format!(&quot;Hello, {name}!&quot;);
+    &amp;greeting
+}
+
+fn main() {
+    println!(&quot;{}&quot;, make_greeting(&quot;Ferris&quot;));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0515]: cannot return reference to local variable `greeting`
+ --&gt; src/main.rs:3:5
+  |
+3 |     &amp;greeting
+  |     ^^^^^^^^^ returns a reference to data owned by the current function
+</code></pre>
+<p>The signature is fine as far as elision goes (one input, so rule 2 says the result borrows from <code>name</code>). The body breaks that promise: <code>greeting</code> is a new <code>String</code> owned by <code>make_greeting</code>, and it&#39;s dropped when the function returns. Any reference to it would dangle. Writing <code>&lt;&#39;a&gt;</code> everywhere changes nothing, and neither does <code>&#39;static</code>: the data simply doesn&#39;t exist after the function ends. (Returning <code>greeting.as_str()</code> gives the same error in another wording: &quot;returns a value referencing data owned by the current function&quot;.)</p>
+<p><strong>The fix is to return the owned value</strong>: give ownership of the <code>String</code> to the caller.</p>
+<pre><code class="language-rust">fn make_greeting(name: &amp;str) -&gt; String {
+    format!(&quot;Hello, {name}!&quot;)
+}
+
+fn first_name(full: &amp;str) -&gt; &amp;str {
+    full.split(&#39; &#39;).next().unwrap_or(full)
+}
+
+fn main() {
+    let full = String::from(&quot;Ana Lovelace&quot;);
+    println!(&quot;{}&quot;, make_greeting(first_name(&amp;full)));
+}
+</code></pre>
+<pre><code class="language-text">Hello, Ana!
+</code></pre>
+<p>Moving a <code>String</code> out of a function is cheap: only the pointer, length and capacity are copied, never the text.</p>
+<h2>Borrow or own? A rule of thumb</h2>
+<ul>
+<li>The function <strong>builds new data</strong> (<code>format!</code>, <code>to_uppercase</code>, <code>replace</code>, <code>join</code>, collecting into a <code>Vec</code>): return the owned type, <code>String</code> or <code>Vec&lt;T&gt;</code>.</li>
+<li>The function <strong>selects part of its input</strong> (<code>trim</code>, slicing, <code>split_once</code>, finding an item): return a reference into the input, like <code>first_name</code>.</li>
+<li>A struct that&#39;s <strong>stored</strong> (in a collection, a cache, app state), returned through several layers or sent to another thread: give it owned fields. Use borrowing structs (<code>Tokenizer&lt;&#39;a&gt;</code>) for short-lived views.</li>
+<li>If lifetimes start spreading through half your code to save copying a few small strings, owning is fine. A <code>clone()</code> of a short <code>String</code> costs nanoseconds; a week fighting <code>&#39;a</code>s costs a week. Profile first, optimize where it matters (the performance module shows <code>Cow&lt;str&gt;</code> for &quot;borrowed when possible, owned when needed&quot;).</li>
+</ul>
+<p>Experienced Rust developers return owned data far more often than beginners expect. It&#39;s not giving up; it&#39;s choosing the simplest correct design.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Returning a reference to a local variable or a temporary.</strong> <code>&amp;format!(...)</code>, <code>&amp;s</code> where <code>s</code> was made in the function, <code>vec.iter().collect::&lt;Vec&lt;_&gt;&gt;().as_slice()</code>: all E0515. Return the owned value.</li>
+<li><strong>Reaching for <code>&#39;static</code>.</strong> As the previous step showed, it doesn&#39;t apply to data created at run time.</li>
+<li><strong>Over-cloning the other way.</strong> Taking <code>name: String</code> when you only read it forces callers to give up or copy their string. Take <code>&amp;str</code> in, return <code>String</code> out when you create something new.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fix the three functions. <code>make_greeting</code> and <code>initials</code> build new strings, so they must return owned data. <code>last_name</code> only selects part of its input: keep it returning a <code>&amp;str</code>. Results: <code>make_greeting(&quot;Ana&quot;)</code> is <code>Hello, Ana!</code>, <code>initials(&quot;Ada Lovelace&quot;)</code> is <code>A.L.</code>, <code>last_name(&quot;Ada Lovelace&quot;)</code> is <code>Lovelace</code>.</p>
+
+<h3>Challenge 2</h3>
+<p><code>Report</code> borrows its title, but <code>build_report</code> creates the title with <code>format!</code>, so there&#39;s nothing long-lived to borrow from. Change <code>Report</code> to <strong>own</strong> its title (and drop the lifetime parameter), so <code>build_report(&quot;sales&quot;, &amp;[3, 4])</code> returns a report with title <code>Report: sales</code> and total <code>7</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write two functions over a list of words:</p>
+<ul>
+<li><code>fn shout_all(words: &amp;[&amp;str]) -&gt; Vec&lt;String&gt;</code> returns every word in upper case with <code>!</code> added (<code>&quot;hi&quot;</code> becomes <code>&quot;HI!&quot;</code>). These are new strings: return owned data.</li>
+<li><code>fn longest_word&lt;&#39;a&gt;(words: &amp;[&amp;&#39;a str]) -&gt; Option&lt;&amp;&#39;a str&gt;</code> returns the longest word (the first one on a tie), or <code>None</code> for an empty list. It returns one of the words themselves, borrowed from the original text.</li>
+</ul>
+<p>Notice the signature of <code>longest_word</code>: the result is tied to the <strong>words</strong> (<code>&amp;&#39;a str</code>), not to the slice holding them. A hidden test throws the slice away and keeps the word.</p>
+
+<p><a href="/RustArena/learn/lifetimes/static-references-that-live-forever">Previous: 'static: references that live forever</a> <a href="/RustArena/learn/lifetimes/reading-lifetime-errors">Next: Reading lifetime errors</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>dbg! and eprintln!: print debugging done right · Debugging, Docs and Tooling (Rust) | RustArena</title>
+    <meta name="description" content="When code does something unexpected, the quickest tool is still printing values. Rust has two macros made for it. dbg! dbg!(expression) prints the file,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/tooling/dbg-and-eprintln-print-debugging-done-right/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="dbg! and eprintln!: print debugging done right · Debugging, Docs and Tooling (Rust) | RustArena" />
+    <meta property="og:description" content="When code does something unexpected, the quickest tool is still printing values. Rust has two macros made for it. dbg! dbg!(expression) prints the file,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/tooling/dbg-and-eprintln-print-debugging-done-right/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dbg! and eprintln!: print debugging done right","description":"When code does something unexpected, the quickest tool is still printing values. Rust has two macros made for it. dbg! dbg!(expression) prints the file,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/tooling/dbg-and-eprintln-print-debugging-done-right/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Debugging, Docs and Tooling</nav>
+<p>Step 1 of 7</p>
+<h1>dbg! and eprintln!: print debugging done right</h1>
+<p>When code does something unexpected, the quickest tool is still printing values. Rust has two macros made for it.</p>
+<h2>dbg!</h2>
+<p><code>dbg!(expression)</code> prints the file, line and column, the expression&#39;s source text, and its value (pretty-printed with <code>{:#?}</code>), then <strong>returns the value</strong>. So you can wrap any expression in place without restructuring your code:</p>
+<pre><code class="language-rust">fn average(scores: &amp;[u32]) -&gt; u32 {
+    let total: u32 = dbg!(scores.iter().sum());
+    dbg!(total / scores.len() as u32)
+}
+
+fn main() {
+    let avg = average(&amp;[70, 85, 90]);
+    eprintln!(&quot;debug: average is {avg}&quot;);
+    println!(&quot;average: {avg}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">average: 81
+</code></pre>
+<p>The program&#39;s normal output is that one line. The debug lines went somewhere else, to the terminal&#39;s error stream:</p>
+<pre><code class="language-text">[src/main.rs:2:22] scores.iter().sum() = 245
+[src/main.rs:3:5] total / scores.len() as u32 = 81
+debug: average is 81
+</code></pre>
+<ul>
+<li><code>dbg!(scores.iter().sum())</code> printed the sum and handed it to <code>let total</code>. Wrapping the last line of <code>average</code> didn&#39;t change what the function returns.</li>
+<li><code>dbg!</code> <strong>takes ownership</strong> of its argument, like passing it to a function. For a <code>String</code> or <code>Vec</code> you still need afterwards, write <code>dbg!(&amp;name)</code>.</li>
+<li><code>dbg!(a, b)</code> prints both.</li>
+</ul>
+<h2>stdout and stderr</h2>
+<p>Every program has two output streams. <strong>stdout</strong> (standard output) is for the program&#39;s real output: what <code>println!</code> writes. <strong>stderr</strong> (standard error) is for errors, warnings and diagnostics: what <code>eprintln!</code> (and <code>eprint!</code>) and <code>dbg!</code> write. In a terminal both appear on screen, but they&#39;re separate:</p>
+<pre><code class="language-text">$ cargo run &gt; report.txt
+[src/main.rs:2:22] scores.iter().sum() = 245
+[src/main.rs:3:5] total / scores.len() as u32 = 81
+debug: average is 81
+$ cat report.txt
+average: 81
+</code></pre>
+<p><code>&gt;</code> redirects only stdout to the file, so the debug lines didn&#39;t corrupt the report. The same goes when another program reads your output through a pipe. The tests on this site also compare only stdout, so debug lines on stderr never make a test fail.</p>
+<h2>A debugging routine</h2>
+<ol>
+<li>Find where the output first goes wrong, and form a guess about why (&quot;the cents are parsed wrong&quot;).</li>
+<li>Wrap the values that would confirm or rule out the guess in <code>dbg!</code>.</li>
+<li>Fix, rerun, then <strong>remove the <code>dbg!</code> calls</strong>. They print in release builds too. Teams often turn on clippy&#39;s <code>dbg_macro</code> lint in CI so a forgotten one can&#39;t be merged.</li>
+</ol>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Debug output on stdout</strong>: a stray <code>println!(&quot;here&quot;)</code> changes the program&#39;s output and breaks anything reading it. Use <code>eprintln!</code> or <code>dbg!</code>.</li>
+<li><strong><code>dbg!(s)</code> and then using <code>s</code></strong>: <code>error[E0382]: borrow of moved value</code>. Use <code>dbg!(&amp;s)</code>.</li>
+<li><strong>Printing everything at once.</strong> Print the few values that test your current guess; a wall of output hides the clue.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fill the blanks. <code>line_total</code> should log its result with the macro that prints an expression and its value (and still returns it), and the warning about the empty line belongs on stderr. The program&#39;s stdout must stay exactly <code>total: 1097</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>This program should print <code>total: $23.00</code> (12.50 + 3.50 + 7.00) but prints <code>total: $22.55</code>. Use <code>dbg!</code> inside <code>parse_price</code> to see which price is parsed wrong and why, then fix <code>parse_price</code>. You can leave <code>dbg!</code> calls in while you work: they print to stderr.</p>
+
+<h3>Challenge 3</h3>
+<p>Read lines of <code>name,score</code> from stdin. Lines that don&#39;t have a comma followed by a whole number are skipped, with a warning on <strong>stderr</strong> like <code>warning: line 2: cannot read &quot;bo,x&quot;</code>. On stdout, print only:</p>
+<pre><code>valid: 2
+average: 80.0
+</code></pre>
+<p>(the number of valid lines, then their average with one decimal, or <code>average: none</code> when there are no valid lines).</p>
+
+<p> <a href="/RustArena/learn/tooling/reading-panics-and-backtraces">Next: Reading panics and backtraces</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Tuple structs, newtypes and unit structs · Structs (Rust) | RustArena</title>
+    <meta name="description" content="Sometimes naming every field is overkill. A tuple struct has a name but its fields are only numbered, like a tuple: Note the definition ends with ;…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/structs/tuple-structs-newtypes-and-unit-structs/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Tuple structs, newtypes and unit structs · Structs (Rust) | RustArena" />
+    <meta property="og:description" content="Sometimes naming every field is overkill. A tuple struct has a name but its fields are only numbered, like a tuple: Note the definition ends with ;…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/structs/tuple-structs-newtypes-and-unit-structs/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Tuple structs, newtypes and unit structs","description":"Sometimes naming every field is overkill. A tuple struct has a name but its fields are only numbered, like a tuple: Note the definition ends with ;…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/structs/tuple-structs-newtypes-and-unit-structs/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Structs</nav>
+<p>Step 5 of 6</p>
+<h1>Tuple structs, newtypes and unit structs</h1>
+<p>Sometimes naming every field is overkill. A <strong>tuple struct</strong> has a name but its fields are only numbered, like a tuple:</p>
+<pre><code class="language-rust">struct Rgb(u8, u8, u8);
+
+fn main() {
+    let orange = Rgb(255, 140, 0);
+    println!(&quot;red {}, green {}, blue {}&quot;, orange.0, orange.1, orange.2);
+}
+</code></pre>
+<pre><code class="language-text">red 255, green 140, blue 0
+</code></pre>
+<p>Note the definition ends with <code>;</code> (there are no braces), and you create one like a function call: <code>Rgb(255, 140, 0)</code>.</p>
+<h2>Newtypes: the same number, different meanings</h2>
+<p>The most useful tuple struct has just one field. Wrapping a plain type to give it a meaning is called the <strong>newtype</strong> pattern:</p>
+<pre><code class="language-rust">struct Meters(f64);
+struct Feet(f64);
+
+fn to_meters(length: Feet) -&gt; Meters {
+    Meters(length.0 * 0.3048)
+}
+
+fn climb(height: Meters) {
+    println!(&quot;climbing {:.1} m&quot;, height.0);
+}
+
+fn main() {
+    let wall = Feet(100.0);
+    climb(to_meters(wall));
+    climb(Meters(8848.0));
+}
+</code></pre>
+<pre><code class="language-text">climbing 30.5 m
+climbing 8848.0 m
+</code></pre>
+<p><code>Meters</code> and <code>Feet</code> both hold an <code>f64</code>, but to the compiler they are <strong>different types</strong>. You can&#39;t pass feet where meters are expected:</p>
+<pre><code class="language-rust-error">struct Meters(f64);
+struct Feet(f64);
+
+fn climb(height: Meters) -&gt; f64 {
+    height.0
+}
+
+fn main() {
+    let wall = Feet(30.0);
+    println!(&quot;{}&quot;, climb(wall));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+</code></pre>
+<p>This is not a small thing. In 1999 NASA lost the Mars Climate Orbiter because one program produced numbers in pound-force seconds and another read them as newton-seconds. Both were just floating point numbers, so nothing caught it. With newtypes, that mix-up is a compile error. The same idea at work: <code>UserId(u64)</code> and <code>OrderId(u64)</code> so you can never pass an order id to <code>delete_user</code>, or <code>Cents(u32)</code> so nobody adds dollars to cents. A newtype costs nothing at run time: in memory it&#39;s exactly the value inside.</p>
+<p>The price: a newtype doesn&#39;t do arithmetic or printing until you teach it (<code>Meters(3.0) * 2.0</code> is <code>error[E0369]: cannot multiply `Meters` by `{float}` </code>). For now, reach inside with <code>.0</code>; the standard library traits module shows how to add operators.</p>
+<h2>Unit structs</h2>
+<p>A struct can even have no fields at all: <code>struct Ping;</code>. This <strong>unit struct</strong> holds no data and takes no memory. It&#39;s useful as a marker, or as a type to hang behavior on with traits, later in the course. You create one by writing its name: <code>let p = Ping;</code>.</p>
+
+<h2>Your task</h2>
+<p>Write <code>fn to_fahrenheit(c: Celsius) -&gt; Fahrenheit</code> using the formula F = C × 9 / 5 + 32.</p>
+
+<h3>Challenge 2</h3>
+<p>Time units, as newtypes. Write:</p>
+<ul>
+<li><code>fn to_seconds(m: Minutes) -&gt; Seconds</code> (1 minute is 60 seconds)</li>
+<li><code>fn add(a: Seconds, b: Seconds) -&gt; Seconds</code></li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>Money is usually stored as a whole number of cents (floating point can&#39;t represent 0.10 exactly). Write a newtype and two functions from scratch:</p>
+<ul>
+<li>a tuple struct <code>Cents</code> holding a <code>u32</code>, with <code>#[derive(Debug, PartialEq)]</code></li>
+<li><code>fn add(a: Cents, b: Cents) -&gt; Cents</code></li>
+<li><code>fn display(c: &amp;Cents) -&gt; String</code>, which formats the amount as dollars with exactly two decimals: <code>Cents(1205)</code> gives <code>&quot;$12.05&quot;</code>, <code>Cents(7)</code> gives <code>&quot;$0.07&quot;</code>.</li>
+</ul>
+<p>Tip: convert to <code>f64</code> only for display, <code>c.0 as f64 / 100.0</code>, and format with <code>{:.2}</code>.</p>
+
+<p><a href="/RustArena/learn/structs/printing-structs-with-debug">Previous: Printing structs with Debug</a> <a href="/RustArena/learn/structs/putting-it-together-an-inventory">Next: Putting it together: an inventory</a></p></main></div>
+  </body>
+</html>

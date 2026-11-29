@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>From loops to iterator chains · Iterators (Rust) | RustArena</title>
+    <meta name="description" content="Here is the same job done twice: add up the squares of the even numbers. Read the chain from left to right: nums.iter() produces &amp;i32 items. .filter( n…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/iterators/from-loops-to-iterator-chains/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="From loops to iterator chains · Iterators (Rust) | RustArena" />
+    <meta property="og:description" content="Here is the same job done twice: add up the squares of the even numbers. Read the chain from left to right: nums.iter() produces &amp;i32 items. .filter( n…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/iterators/from-loops-to-iterator-chains/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"From loops to iterator chains","description":"Here is the same job done twice: add up the squares of the even numbers. Read the chain from left to right: nums.iter() produces &i32 items. .filter( n…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/iterators/from-loops-to-iterator-chains/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Iterators</nav>
+<p>Step 2 of 7</p>
+<h1>From loops to iterator chains</h1>
+<p>Here is the same job done twice: add up the squares of the even numbers.</p>
+<pre><code class="language-rust">fn main() {
+    let nums = vec![3, 4, 7, 10, 12];
+
+    // A loop: say HOW, step by step
+    let mut total = 0;
+    for n in &amp;nums {
+        if n % 2 == 0 {
+            total += n * n;
+        }
+    }
+    println!(&quot;loop:  {total}&quot;);
+
+    // An iterator chain: say WHAT you want
+    let total: i32 = nums.iter().filter(|n| *n % 2 == 0).map(|n| n * n).sum();
+    println!(&quot;chain: {total}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">loop:  260
+chain: 260
+</code></pre>
+<p>Read the chain from left to right:</p>
+<ol>
+<li><code>nums.iter()</code> produces <code>&amp;i32</code> items.</li>
+<li><code>.filter(|n| ...)</code> is an <strong>adapter</strong>: it keeps only the items for which the closure returns <code>true</code>. <code>filter</code> hands the closure a <em>reference to each item</em>, here <code>&amp;&amp;i32</code> (a reference to a reference), so <code>*n</code> gets back to the <code>&amp;i32</code>, which <code>%</code> works with.</li>
+<li><code>.map(|n| n * n)</code> is an adapter that turns each item into something else.</li>
+<li><code>.sum()</code> is a <strong>consumer</strong>: it pulls every item through the chain and adds them up. It can produce several number types, so the result needs a type (<code>let total: i32</code>).</li>
+</ol>
+<p><strong>Adapters</strong> (<code>map</code>, <code>filter</code>, and many more) take an iterator and return a new iterator. <strong>Consumers</strong> (<code>sum</code>, <code>count</code>, <code>collect</code>, ...) run the chain and produce a final value. Every chain has the shape <em>source, adapters, one consumer</em>.</p>
+<h2>Why professionals prefer chains</h2>
+<ul>
+<li><strong>The intent is visible.</strong> &quot;Keep the evens, square them, sum&quot; reads like the spec. There&#39;s no mutable accumulator to get wrong and no index to go out of bounds.</li>
+<li><strong>Zero cost.</strong> The compiler turns the chain into the same machine code as the hand-written loop, sometimes better (no bounds checks).</li>
+<li><strong>Easy to change.</strong> Adding a step is adding a line.</li>
+</ul>
+<p>Loops are still the right tool when the body does things (printing, writing files) or has tricky control flow with several <code>break</code>s and <code>return</code>s. Good Rust uses both; most <em>data transformation</em> is written as chains.</p>
+<h2>collect: build a collection</h2>
+<p><code>collect()</code> gathers the items into a collection. Tell it which one with a type annotation:</p>
+<pre><code class="language-rust">fn main() {
+    let words = vec![&quot;apple&quot;, &quot;kiwi&quot;, &quot;banana&quot;, &quot;fig&quot;];
+    let long: Vec&lt;&amp;str&gt; = words.iter().filter(|w| w.len() &gt; 3).copied().collect();
+    let shouting: Vec&lt;String&gt; = words.iter().map(|w| w.to_uppercase()).collect();
+    println!(&quot;{:?}&quot;, long);
+    println!(&quot;{:?}&quot;, shouting);
+}
+</code></pre>
+<pre><code class="language-text">[&quot;apple&quot;, &quot;kiwi&quot;, &quot;banana&quot;]
+[&quot;APPLE&quot;, &quot;KIWI&quot;, &quot;BANANA&quot;, &quot;FIG&quot;]
+</code></pre>
+<p><code>words.iter()</code> yields <code>&amp;&amp;str</code> (references to the <code>&amp;str</code>s in the vector). <code>.copied()</code> copies each item out of its reference, giving plain <code>&amp;str</code>s to collect. For types that aren&#39;t <code>Copy</code>, like <code>String</code>, the same adapter is <code>.cloned()</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting that <code>filter</code> passes a reference to the item:</strong></li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let nums: Vec&lt;i32&gt; = vec![1, 2, 3, 4];
+    let evens: Vec&lt;&amp;i32&gt; = nums.iter().filter(|x| x % 2 == 0).collect();
+    println!(&quot;{:?}&quot;, evens);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0369]: cannot calculate the remainder of `&amp;&amp;i32` divided by `{integer}`
+</code></pre>
+<p>Dereference: <code>|x| *x % 2 == 0</code>, or take the item apart in the pattern: <code>|&amp;&amp;x| x % 2 == 0</code>.</p>
+<ul>
+<li><strong>A chain with no consumer</strong> does nothing at all. That&#39;s the next step.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn even_squares(nums: &amp;[i32]) -&gt; Vec&lt;i32&gt;</code> that returns the squares of the even numbers, in their original order, using an iterator chain (no loops). For example <code>even_squares(&amp;[1, 2, 3, 4])</code> is <code>[4, 16]</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn shout_long_words(words: &amp;[&amp;str], min_chars: usize) -&gt; Vec&lt;String&gt;</code> that returns the words with <strong>at least</strong> <code>min_chars</code> characters, uppercased, in their original order. Count characters, not bytes (<code>&quot;café&quot;</code> has 4 characters but 5 bytes). No loops.</p>
+
+<h3>Challenge 3</h3>
+<p>A bank account&#39;s transactions arrive as input, one whole number per line: positive numbers are deposits, negative numbers are withdrawals. Print three lines:</p>
+<pre><code>deposits: 350
+withdrawals: 50
+balance: 300
+</code></pre>
+<p>(<code>withdrawals</code> is the total amount taken out, as a positive number.) The starter reads the numbers into a <code>Vec&lt;i64&gt;</code>. Compute the totals with iterator chains, no loops.</p>
+
+<p><a href="/RustArena/learn/iterators/what-an-iterator-is">Previous: What an iterator is</a> <a href="/RustArena/learn/iterators/laziness-nothing-happens-until-you-ask">Next: Laziness: nothing happens until you ask</a></p></main></div>
+  </body>
+</html>

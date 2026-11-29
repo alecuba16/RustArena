@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>When (not) to use unsafe at work · Unsafe Rust (Rust) | RustArena</title>
+    <meta name="description" content="Here's the honest picture: most Rust developers write little or no unsafe, and many application teams have none in their own code at all. The unsafe code…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/unsafe/when-not-to-use-unsafe-at-work/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="When (not) to use unsafe at work · Unsafe Rust (Rust) | RustArena" />
+    <meta property="og:description" content="Here's the honest picture: most Rust developers write little or no unsafe, and many application teams have none in their own code at all. The unsafe code…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/unsafe/when-not-to-use-unsafe-at-work/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"When (not) to use unsafe at work","description":"Here's the honest picture: most Rust developers write little or no unsafe, and many application teams have none in their own code at all. The unsafe code…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/unsafe/when-not-to-use-unsafe-at-work/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Advanced Rust › Unsafe Rust</nav>
+<p>Step 6 of 6</p>
+<h1>When (not) to use unsafe at work</h1>
+<p>Here&#39;s the honest picture: most Rust developers write little or no <code>unsafe</code>, and many application teams have none in their own code at all. The unsafe code your programs rely on lives in std, Tokio, <code>hashbrown</code> and similar crates, where specialists write it, review it and test it with Miri and fuzzers. You get the speed without the risk.</p>
+<h2>When unsafe is (rarely) right</h2>
+<ul>
+<li><strong>FFI</strong>: calling a C library or an OS API that has no safe crate yet.</li>
+<li><strong>Low-level data structures</strong> that can&#39;t be expressed with references, when no existing crate fits (a custom arena allocator, a lock-free queue).</li>
+<li><strong>Hardware</strong>: memory-mapped registers in embedded code.</li>
+<li><strong>Performance</strong>, but only when profiling <strong>proves</strong> a hot spot and the safe version can&#39;t be made fast. This is rarer than it sounds: iterators and an <code>assert!</code> up front usually let the compiler remove bounds checks on their own (see the performance module).</li>
+</ul>
+<h2>A checklist before writing unsafe</h2>
+<ol>
+<li><strong>Is there a safe API?</strong> Most &quot;I need unsafe&quot; moments have one:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>You want to...</th>
+<th>Safe tool</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>two <code>&amp;mut</code> into one slice</td>
+<td><code>split_at_mut</code>, <code>chunks_mut</code>, <code>get_disjoint_mut</code></td>
+</tr>
+<tr>
+<td>swap or move out of a <code>&amp;mut</code></td>
+<td><code>std::mem::swap</code>, <code>mem::take</code>, <code>mem::replace</code></td>
+</tr>
+<tr>
+<td>mutate through a shared reference</td>
+<td><code>Cell</code>, <code>RefCell</code>, <code>Mutex</code>, atomics</td>
+</tr>
+<tr>
+<td>reinterpret bytes as numbers</td>
+<td><code>u32::from_le_bytes</code>, <code>f32::from_bits</code>, or the <code>bytemuck</code> / <code>zerocopy</code> crates</td>
+</tr>
+<tr>
+<td>skip a bounds check</td>
+<td>iterators, <code>chunks_exact</code>, an <code>assert!</code> before the loop</td>
+</tr>
+<tr>
+<td>a global counter</td>
+<td>an atomic in a <code>static</code></td>
+</tr>
+</tbody></table>
+<ol start="2">
+<li><strong>Is there a well-tested crate</strong> that already wraps it?</li>
+<li><strong>Did you measure</strong> that it&#39;s worth it?</li>
+<li><strong>Can you keep it tiny?</strong> One small module, a safe public API, <code>assert!</code>s that make it sound.</li>
+<li><strong>Is every block documented?</strong> A <code>// SAFETY:</code> comment per block, a <code># Safety</code> section per <code>unsafe fn</code>.</li>
+<li><strong>Is it tested?</strong> Unit tests run under Miri in CI, and a second reviewer who knows unsafe Rust.</li>
+</ol>
+<h2>Tooling that keeps unsafe in check</h2>
+<p>Put <code>#![forbid(unsafe_code)]</code> at the top of your crate (in <code>main.rs</code> or <code>lib.rs</code>) and the compiler rejects any unsafe in it, permanently:</p>
+<pre><code class="language-rust-error">#![forbid(unsafe_code)]
+
+fn main() {
+    let x = 5;
+    let p = &amp;raw const x;
+    println!(&quot;{}&quot;, unsafe { *p });
+}
+</code></pre>
+<pre><code class="language-compiler">error: usage of an `unsafe` block
+</code></pre>
+<p>Many teams set it on every crate except one small, well-reviewed module. Also useful: clippy&#39;s <code>undocumented_unsafe_blocks</code> lint, the <code>unsafe_op_in_unsafe_fn</code> lint (on by default since edition 2024), and <code>cargo geiger</code>, which counts the unsafe code in your dependencies.</p>
+<h2>The safe versions are usually shorter</h2>
+<pre><code class="language-rust">use std::mem;
+
+struct Player {
+    name: String,
+    inventory: Vec&lt;String&gt;,
+}
+
+fn main() {
+    let mut a = 1;
+    let mut b = 2;
+    mem::swap(&amp;mut a, &amp;mut b);
+    println!(&quot;{a} {b}&quot;);
+
+    let mut p = Player { name: &quot;Ferris&quot;.to_string(), inventory: vec![&quot;map&quot;.to_string()] };
+    let old = mem::take(&amp;mut p.inventory); // moves the Vec out, leaves an empty one
+    println!(&quot;{} had {:?}, now {:?}&quot;, p.name, old, p.inventory);
+
+    let bytes = [0x2a, 0x00, 0x00, 0x00];
+    println!(&quot;{}&quot;, u32::from_le_bytes(bytes));
+}
+</code></pre>
+<pre><code class="language-text">2 1
+Ferris had [&quot;map&quot;], now []
+42
+</code></pre>
+<p><code>mem::take</code> replaces a value with its <code>Default</code> and hands you the old one, which is how you &quot;move out of a <code>&amp;mut</code>&quot; without <code>ptr::read</code>. <code>mem::replace(&amp;mut x, new)</code> does the same with a value you choose.</p>
+
+<h2>Your task</h2>
+<p>A teammate wrote <code>rotate_left_by_one</code> with <code>ptr::read</code>, <code>ptr::copy</code> and <code>ptr::write</code>. It works, but every reader now has to verify the pointer math. Rewrite it with no <code>unsafe</code>, using the slice method <code>rotate_left</code>. Keep the empty-slice case working (<code>rotate_left(1)</code> panics on an empty slice).</p>
+
+<h3>Challenge 2</h3>
+<p><code>take_name</code> moves the name out of a <code>Player</code> and leaves an empty name behind, using <code>ptr::read</code> and <code>ptr::write</code>. That&#39;s correct only because the two lines are in exactly this order with nothing in between that could panic; one careless edit and the <code>String</code> gets freed twice. Rewrite it with <code>std::mem::take</code> and no <code>unsafe</code>.</p>
+
+<h3>Challenge 3</h3>
+<p><code>read_u32_le</code> reads the first four bytes of a buffer as a little-endian <code>u32</code> by casting the byte pointer to <code>*const u32</code>. That&#39;s two bugs: it never checks the buffer has four bytes, and a <code>u32</code> must be read from an address divisible by 4, which a byte slice doesn&#39;t guarantee (debug builds abort with <code>misaligned pointer dereference</code>). Rewrite it safely: return <code>None</code> if there are fewer than 4 bytes, otherwise <code>Some(u32::from_le_bytes(...))</code>.</p>
+
+<p><a href="/RustArena/learn/unsafe/undefined-behavior-and-miri">Previous: Undefined behavior and Miri</a> </p></main></div>
+  </body>
+</html>

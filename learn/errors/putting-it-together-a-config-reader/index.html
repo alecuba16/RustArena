@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Putting it together: a config reader · Error Handling with Result (Rust) | RustArena</title>
+    <meta name="description" content="Real programs combine everything from this module. Here's a reader for a small config file: blank lines and comments are skipped, every other line must…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/errors/putting-it-together-a-config-reader/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Putting it together: a config reader · Error Handling with Result (Rust) | RustArena" />
+    <meta property="og:description" content="Real programs combine everything from this module. Here's a reader for a small config file: blank lines and comments are skipped, every other line must…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/errors/putting-it-together-a-config-reader/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Putting it together: a config reader","description":"Real programs combine everything from this module. Here's a reader for a small config file: blank lines and comments are skipped, every other line must…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/errors/putting-it-together-a-config-reader/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Error Handling with Result</nav>
+<p>Step 7 of 7</p>
+<h1>Putting it together: a config reader</h1>
+<p>Real programs combine everything from this module. Here&#39;s a reader for a small config file: blank lines and <code>#</code> comments are skipped, every other line must be <code>key = number</code>. Bad lines are reported with their line number, and the program keeps going.</p>
+<pre><code class="language-rust">use std::io::BufRead;
+
+fn parse_line(line: &amp;str) -&gt; Result&lt;(String, u32), String&gt; {
+    let (key, value) = line
+        .split_once(&#39;=&#39;)
+        .ok_or_else(|| String::from(&quot;expected key = value&quot;))?;
+    let key = key.trim();
+    if key.is_empty() {
+        return Err(String::from(&quot;missing key&quot;));
+    }
+    let value = value
+        .trim()
+        .parse::&lt;u32&gt;()
+        .map_err(|e| format!(&quot;bad value for {key}: {e}&quot;))?;
+    Ok((key.to_string(), value))
+}
+
+fn main() {
+    let mut number = 0;
+    let mut settings = 0;
+    let mut errors = 0;
+    for line in std::io::stdin().lock().lines() {
+        let line = line.expect(&quot;could not read input&quot;);
+        number += 1;
+        let text = line.trim();
+        if text.is_empty() || text.starts_with(&#39;#&#39;) {
+            continue;
+        }
+        match parse_line(text) {
+            Ok((key, value)) =&gt; {
+                settings += 1;
+                println!(&quot;{key} = {value}&quot;);
+            }
+            Err(e) =&gt; {
+                errors += 1;
+                println!(&quot;line {number}: {e}&quot;);
+            }
+        }
+    }
+    println!(&quot;{settings} settings, {errors} errors&quot;);
+}
+</code></pre>
+<pre><code class="language-text"># server settings
+port = 8080
+workers = four
+
+timeout 30
+ = 5
+retries = 3
+</code></pre>
+<pre><code class="language-text">port = 8080
+line 3: bad value for workers: invalid digit found in string
+line 5: expected key = value
+line 6: missing key
+retries = 3
+2 settings, 3 errors
+</code></pre>
+<p>The design decisions are the ones you&#39;ll make at work:</p>
+<ul>
+<li><strong>Low-level code propagates, high-level code decides.</strong> <code>parse_line</code> doesn&#39;t print or exit; it returns a <code>Result</code> and uses <code>?</code>. Only <code>main</code> knows the right policy: report and continue.</li>
+<li><strong>Errors carry context.</strong> <code>invalid digit found in string</code> alone doesn&#39;t help anyone. <code>line 3: bad value for workers: invalid digit found in string</code> says where and what. Each layer adds what it knows: <code>parse_line</code> knows the key, <code>main</code> knows the line number.</li>
+<li><strong>Report all problems, or stop at the first?</strong> For a config file, listing every bad line at once saves the user several rounds of fix-and-retry. For a sequence of steps where later ones depend on earlier ones (like the ATM), stopping at the first error with <code>?</code> is right.</li>
+<li><strong>No <code>unwrap</code> on input.</strong> The only <code>expect</code> is on reading stdin, which only fails if something is badly wrong with the system.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Printing inside low-level functions.</strong> A <code>parse_line</code> that prints its own errors can&#39;t be reused by a program that wants to show them in a web page or a log. Return the error; let the caller present it.</li>
+<li><strong>Losing the original error.</strong> <code>.map_err(|_| String::from(&quot;bad value&quot;))</code> throws away the reason. Include it: <code>.map_err(|e| format!(&quot;bad value: {e}&quot;))</code>.</li>
+<li><strong>Counting lines after skipping.</strong> Users count every line in the file, including comments and blank lines. Increment the line number before any <code>continue</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>A warehouse imports inventory rows like <code>widget,4,2.50</code> (name, quantity, price). Write <code>fn parse_item(line: &amp;str) -&gt; Result&lt;Item, String&gt;</code> that splits the trimmed line on commas and checks, in this order:</p>
+<ol>
+<li>not exactly 3 fields: <code>Err(&quot;expected 3 fields, got &lt;n&gt;&quot;)</code></li>
+<li>empty name (after trimming): <code>Err(&quot;missing name&quot;)</code></li>
+<li>quantity not a valid <code>u32</code>: <code>Err(&quot;bad quantity: &lt;error&gt;&quot;)</code></li>
+<li>price not a valid <code>f64</code>: <code>Err(&quot;bad price: &lt;error&gt;&quot;)</code></li>
+</ol>
+<p>Trim each field. <code>line.split(&#39;,&#39;).collect()</code> gathers the pieces into a <code>Vec&lt;&amp;str&gt;</code> (the starter does this for you).</p>
+
+<h3>Challenge 2</h3>
+<p>Now the whole import program. The starter has a working <code>parse_item</code>. Read every line from stdin, counting line numbers from 1 (blank lines count too, but skip them). For each non-blank line:</p>
+<ul>
+<li>on <code>Ok(item)</code>: print <code>&lt;name&gt;: &lt;quantity&gt; x &lt;price with 2 decimals&gt;</code> and add <code>quantity * price</code> to a total value</li>
+<li>on <code>Err(e)</code>: print <code>line &lt;n&gt;: &lt;e&gt;</code></li>
+</ul>
+<p>At the end print <code>total value: &lt;total with 2 decimals&gt;</code>. For the input below the output is:</p>
+<pre><code>widget: 4 x 2.50
+line 2: bad quantity: invalid digit found in string
+gear: 2 x 10.00
+total value: 30.00
+</code></pre>
+<p>(input: <code>widget,4,2.50</code>, then <code>bolt,many,0.10</code>, then a blank line, then <code>gear,2,10</code>)</p>
+
+<h3>Challenge 3</h3>
+<p>A sign-up form sends a username, an age and an email as text. Write <code>fn validate_signup(username: &amp;str, age: &amp;str, email: &amp;str) -&gt; Result&lt;Signup, String&gt;</code> (the struct is in the starter). Trim all three inputs, then check in this order, using <code>?</code> where it helps:</p>
+<ol>
+<li>username shorter than 3 characters: <code>Err(&quot;username too short&quot;)</code></li>
+<li>age not a valid <code>u8</code>: <code>Err(&quot;invalid age: &lt;error&gt;&quot;)</code></li>
+<li>age under 13: <code>Err(&quot;must be at least 13&quot;)</code></li>
+<li>email without an <code>@</code>: <code>Err(&quot;invalid email&quot;)</code></li>
+</ol>
+<p>On success return the <code>Signup</code> with the trimmed username and email.</p>
+
+<p><a href="/RustArena/learn/errors/combinators-map-and-then-ok-or-map-err">Previous: Combinators: map, and_then, ok_or, map_err</a> </p></main></div>
+  </body>
+</html>

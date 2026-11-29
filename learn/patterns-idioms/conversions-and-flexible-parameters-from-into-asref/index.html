@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Conversions and flexible parameters: From, Into, AsRef · Design Patterns and Idioms (Rust) | RustArena</title>
+    <meta name="description" content="Good Rust APIs are pleasant to call: they accept what callers naturally have and convert it without fuss. Three traits do most of the work. From and Into…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/patterns-idioms/conversions-and-flexible-parameters-from-into-asref/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Conversions and flexible parameters: From, Into, AsRef · Design Patterns and Idioms (Rust) | RustArena" />
+    <meta property="og:description" content="Good Rust APIs are pleasant to call: they accept what callers naturally have and convert it without fuss. Three traits do most of the work. From and Into…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/patterns-idioms/conversions-and-flexible-parameters-from-into-asref/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Conversions and flexible parameters: From, Into, AsRef","description":"Good Rust APIs are pleasant to call: they accept what callers naturally have and convert it without fuss. Three traits do most of the work. From and Into…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/patterns-idioms/conversions-and-flexible-parameters-from-into-asref/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Rust at work › Design Patterns and Idioms</nav>
+<p>Step 4 of 7</p>
+<h1>Conversions and flexible parameters: From, Into, AsRef</h1>
+<p>Good Rust APIs are pleasant to call: they accept what callers naturally have and convert it without fuss. Three traits do most of the work.</p>
+<h2>From and Into</h2>
+<p>Implement <code>From&lt;A&gt; for B</code> and you get <strong>both</strong> <code>B::from(a)</code> and <code>a.into()</code> (the standard library has a blanket <code>impl Into&lt;B&gt; for A</code> whenever <code>B: From&lt;A&gt;</code>). So you always implement <code>From</code>, never <code>Into</code> (clippy&#39;s <code>from_over_into</code> says so). Use it for conversions that can&#39;t fail and are unsurprising; for fallible ones, implement <code>TryFrom</code> (and get <code>try_into()</code>).</p>
+<h2><code>impl Into&lt;String&gt;</code> for values you store</h2>
+<p>A constructor that stores a <code>String</code> should let callers pass a <code>&amp;str</code> <strong>or</strong> a <code>String</code> they already own (without a forced extra copy):</p>
+<pre><code class="language-rust">struct Player {
+    name: String,
+    tags: Vec&lt;String&gt;,
+}
+
+impl Player {
+    fn new(name: impl Into&lt;String&gt;) -&gt; Self {
+        Player { name: name.into(), tags: Vec::new() }
+    }
+
+    fn tag(mut self, t: impl Into&lt;String&gt;) -&gt; Self {
+        self.tags.push(t.into());
+        self
+    }
+}
+
+fn longest&lt;S: AsRef&lt;str&gt;&gt;(words: &amp;[S]) -&gt; Option&lt;&amp;str&gt; {
+    words.iter().map(|w| w.as_ref()).max_by_key(|w| w.len())
+}
+
+struct Celsius(f64);
+struct Fahrenheit(f64);
+
+impl From&lt;Celsius&gt; for Fahrenheit {
+    fn from(c: Celsius) -&gt; Self {
+        Fahrenheit(c.0 * 9.0 / 5.0 + 32.0)
+    }
+}
+
+fn main() {
+    let owned = String::from(&quot;Ferris&quot;);
+    let a = Player::new(&quot;Corro&quot;).tag(&quot;mod&quot;);
+    let b = Player::new(owned).tag(String::from(&quot;crab&quot;));
+    println!(&quot;{} {:?} / {} {:?}&quot;, a.name, a.tags, b.name, b.tags);
+
+    println!(&quot;{:?}&quot;, longest(&amp;[&quot;a&quot;, &quot;abc&quot;, &quot;ab&quot;]));
+    println!(&quot;{:?}&quot;, longest(&amp;[String::from(&quot;crab&quot;), String::from(&quot;lobster&quot;)]));
+
+    let f: Fahrenheit = Celsius(100.0).into();
+    println!(&quot;{}&quot;, f.0);
+}
+</code></pre>
+<pre><code class="language-text">Corro [&quot;mod&quot;] / Ferris [&quot;crab&quot;]
+Some(&quot;abc&quot;)
+Some(&quot;lobster&quot;)
+212
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>name: impl Into&lt;String&gt;</code> accepts anything convertible into a <code>String</code>. With a <code>&amp;str</code>, <code>.into()</code> allocates the copy it must; with an owned <code>String</code>, it&#39;s just moved in, no copy at all.</li>
+<li><code>S: AsRef&lt;str&gt;</code> accepts anything that can be <strong>viewed</strong> as a <code>&amp;str</code> without converting: <code>&amp;[&amp;str]</code> and <code>&amp;[String]</code> both work, as you see. <code>AsRef</code> borrows; <code>Into</code> converts (and may consume).</li>
+<li><code>Celsius(100.0).into()</code> works because of <code>From&lt;Celsius&gt; for Fahrenheit</code>; the type annotation <code>let f: Fahrenheit</code> tells <code>into</code> which target to use.</li>
+<li>You&#39;ve met <code>AsRef&lt;Path&gt;</code> already without noticing: <code>std::fs::read_to_string(path)</code> takes <code>P: AsRef&lt;Path&gt;</code>, which is why a <code>&amp;str</code>, a <code>String</code> or a <code>PathBuf</code> all work.</li>
+</ul>
+<h2>Which parameter type?</h2>
+<table>
+<thead>
+<tr>
+<th>You need to</th>
+<th>Take</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>read text</td>
+<td><code>&amp;str</code> (a <code>&amp;String</code> coerces to it automatically)</td>
+</tr>
+<tr>
+<td>read a list</td>
+<td><code>&amp;[T]</code>, not <code>&amp;Vec&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>store a string</td>
+<td><code>impl Into&lt;String&gt;</code> (or just <code>String</code>)</td>
+</tr>
+<tr>
+<td>read several strings of either kind</td>
+<td><code>&amp;[S]</code> with <code>S: AsRef&lt;str&gt;</code></td>
+</tr>
+<tr>
+<td>open a file path</td>
+<td><code>impl AsRef&lt;Path&gt;</code></td>
+</tr>
+<tr>
+<td>consume any sequence</td>
+<td><code>impl IntoIterator&lt;Item = T&gt;</code> (next step)</td>
+</tr>
+</tbody></table>
+<p>Don&#39;t over-generalize: <code>&amp;str</code> is the right answer most of the time, and every generic parameter makes signatures harder to read and compile times longer. Reach for these when callers really have different types.</p>
+<h2>Common mistakes</h2>
+<p><code>&amp;String</code> parameters are a classic review comment (clippy: <code>ptr_arg</code>): they force callers to have a <code>String</code>, while <code>&amp;str</code> accepts both.</p>
+<pre><code class="language-rust-error">fn greet(name: &amp;String) -&gt; String {
+    format!(&quot;Hello, {name}!&quot;)
+}
+
+fn main() {
+    println!(&quot;{}&quot;, greet(&quot;Ana&quot;));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+</code></pre>
+<ul>
+<li><strong><code>impl Into&lt;String&gt;</code> on a parameter you only read</strong>: it allocates for nothing. Take <code>&amp;str</code>.</li>
+<li><strong><code>let x = value.into();</code></strong> with no type to aim at: <code>error[E0283]: type annotations needed</code>. Annotate the variable or call <code>Target::from(value)</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Tags on articles. Implement <code>From&lt;&amp;str&gt; for Tag</code> (trim and lowercase the text) and <code>From&lt;Tag&gt; for String</code>. Write <code>fn normalize_all&lt;S: AsRef&lt;str&gt;&gt;(items: &amp;[S]) -&gt; Vec&lt;Tag&gt;</code> (works for <code>&amp;[&amp;str]</code> and <code>&amp;[String]</code>), and give <code>Article</code> a constructor <code>new(title: impl Into&lt;String&gt;)</code> and a chainable <code>with_tag(mut self, tag: impl Into&lt;Tag&gt;) -&gt; Self</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Colors. Implement <code>From&lt;(u8, u8, u8)&gt; for Rgb</code> and <code>From&lt;Rgb&gt; for String</code> (lowercase hex, <code>#ff8000</code>), and <code>TryFrom&lt;&amp;str&gt; for Rgb</code> that parses <code>#rrggbb</code> (exactly 7 characters, a <code>#</code>, then hex digits) with <code>type Error = String</code> and the error <code>invalid color &quot;red&quot;</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Write <code>fn total_size&lt;P: AsRef&lt;Path&gt;&gt;(paths: &amp;[P]) -&gt; std::io::Result&lt;u64&gt;</code> that adds up the sizes in bytes of the given files (<code>std::fs::metadata(path)?.len()</code>). Thanks to <code>AsRef&lt;Path&gt;</code> it must accept <code>&amp;[&amp;str]</code>, <code>Vec&lt;String&gt;</code> and <code>Vec&lt;PathBuf&gt;</code>. A missing file returns the I/O error. (The tests run in a folder containing <code>a.txt</code> with 5 bytes and <code>b.txt</code> with 11.)</p>
+
+<p><a href="/RustArena/learn/patterns-idioms/make-invalid-states-unrepresentable">Previous: Make invalid states unrepresentable</a> <a href="/RustArena/learn/patterns-idioms/raii-guards-and-drop">Next: RAII guards and Drop</a></p></main></div>
+  </body>
+</html>

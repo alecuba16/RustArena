@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Inline format arguments and {:?} · Variables and Mutability (Rust) | RustArena</title>
+    <meta name="description" content="Names inside the braces So far you've passed values after the format string: println!(&quot;{} scored {}&quot;, player, score). When a value is a plain variable,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/variables/inline-format-arguments-and/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Inline format arguments and {:?} · Variables and Mutability (Rust) | RustArena" />
+    <meta property="og:description" content="Names inside the braces So far you've passed values after the format string: println!(&quot;{} scored {}&quot;, player, score). When a value is a plain variable,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/variables/inline-format-arguments-and/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Inline format arguments and {:?}","description":"Names inside the braces So far you've passed values after the format string: println!(\"{} scored {}\", player, score). When a value is a plain variable,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/variables/inline-format-arguments-and/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Variables and Mutability</nav>
+<p>Step 6 of 6</p>
+<h1>Inline format arguments and {:?}</h1>
+<h2>Names inside the braces</h2>
+<p>So far you&#39;ve passed values after the format string: <code>println!(&quot;{} scored {}&quot;, player, score)</code>. When a value is a plain variable, you can write its name <strong>inside</strong> the braces instead:</p>
+<pre><code class="language-rust">fn main() {
+    let player = &quot;Ferris&quot;;
+    let score = 120;
+    println!(&quot;{player} scored {score} points&quot;);
+    println!(&quot;{} scored {} points&quot;, player, score);
+}
+</code></pre>
+<pre><code class="language-text">Ferris scored 120 points
+Ferris scored 120 points
+</code></pre>
+<p>These <strong>inline format arguments</strong> read like the final text, and you can&#39;t mix up the order. Both forms are correct Rust. Most new code uses the inline form, and clippy has an optional lint that suggests it (<code>uninlined_format_args</code>, part of its stricter <code>pedantic</code> group). You can mix the two in one call: <code>println!(&quot;{player} has {} lives&quot;, 2 + 1)</code>.</p>
+<p>Only a plain variable name works inside the braces, not a calculation:</p>
+<pre><code class="language-rust-error">fn main() {
+    let score = 120;
+    println!(&quot;next: {score + 10}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error: invalid format string: the `+` sign flag must appear after `:` in a format string
+ --&gt; src/main.rs:3:28
+  |
+3 |     println!(&quot;next: {score + 10}&quot;);
+  |                            ^ expected `:` before `+` sign flag in format string
+  |
+  = note: `+` comes after `:`, try `{:+}` instead of `{+}`
+</code></pre>
+<p>The message is misleading here: rustc reads the <code>+</code> as a formatting flag (<code>{:+}</code> prints a <code>+</code> sign on positive numbers), so it suggests moving it. That isn&#39;t what you meant. Put the calculation after the format string, <code>println!(&quot;next: {}&quot;, score + 10)</code>, or store it in a variable first.</p>
+<h2>Debug output with {:?}</h2>
+<p><code>{}</code> uses a value&#39;s <strong>Display</strong> format: the clean form meant for users. <code>{:?}</code> uses its <strong>Debug</strong> format: the form meant for programmers, which shows exactly what the value is. For text, Debug adds the quotes and shows escapes like <code>\n</code>, which makes invisible problems visible:</p>
+<pre><code class="language-rust">fn main() {
+    let name = &quot;  Ferris &quot;;
+    let message = &quot;line one\nline two&quot;;
+    println!(&quot;[{}]&quot;, name);
+    println!(&quot;{:?}&quot;, name);
+    println!(&quot;{message:?}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">[  Ferris ]
+&quot;  Ferris &quot;
+&quot;line one\nline two&quot;
+</code></pre>
+<p><code>{message:?}</code> combines both ideas: the variable&#39;s name, then <code>:?</code>. For integers, Debug and Display look the same. Debug becomes essential later: lists, your own data types and errors are printed with <code>{:?}</code>, and many types have no <code>{}</code> format at all.</p>
+<p>At work, <code>{:?}</code> is how you look inside values while debugging. Messages meant for users should use <code>{}</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>A calculation inside the braces</strong> (the error above).</li>
+<li><strong>A typo in the name</strong>: <code>{scroe}</code> gives <code>error[E0425]: cannot find value `scroe` in this scope</code>, the same error as any unknown variable.</li>
+<li><strong><code>{?}</code> or <code>{?:}</code></strong>: it&#39;s a colon, then a question mark: <code>{:?}</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Rewrite the <code>println!</code> to use inline format arguments (<code>{name}</code>, <code>{level}</code> and <code>{hp}</code> inside the string, nothing after it). The output stays <code>Ferris is level 7 with 92 hp</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Fill in the blank so the program prints the password in Debug format, which shows the quotes and the hidden trailing space: <code>&quot;hunter2 &quot;</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Print a two-line status report from the variables in the starter code. Use inline format arguments on both lines, and Debug format for <code>status</code> so its trailing space shows:</p>
+<pre><code>server eu-west has 1520 users
+status: &quot;degraded &quot;
+</code></pre>
+
+<p><a href="/RustArena/learn/variables/constants-and-naming">Previous: Constants and naming</a> </p></main></div>
+  </body>
+</html>

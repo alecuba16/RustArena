@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Why lifetimes exist: scopes and dangling references · Lifetimes (Rust) | RustArena</title>
+    <meta name="description" content="A reference points at a value that someone else owns. If the owner is dropped while the reference is still in use, the reference points at freed memory:…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/lifetimes/why-lifetimes-exist-scopes-and-dangling-references/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why lifetimes exist: scopes and dangling references · Lifetimes (Rust) | RustArena" />
+    <meta property="og:description" content="A reference points at a value that someone else owns. If the owner is dropped while the reference is still in use, the reference points at freed memory:…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/lifetimes/why-lifetimes-exist-scopes-and-dangling-references/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Why lifetimes exist: scopes and dangling references","description":"A reference points at a value that someone else owns. If the owner is dropped while the reference is still in use, the reference points at freed memory:…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/lifetimes/why-lifetimes-exist-scopes-and-dangling-references/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Lifetimes</nav>
+<p>Step 1 of 7</p>
+<h1>Why lifetimes exist: scopes and dangling references</h1>
+<p>A reference points at a value that someone else owns. If the owner is dropped while the reference is still in use, the reference points at freed memory: a <strong>dangling reference</strong>. In C and C++ that&#39;s one of the most common causes of crashes and security holes. Rust rules it out completely, at compile time, with the <strong>borrow checker</strong>.</p>
+<p>The borrow checker compares two stretches of code:</p>
+<ol>
+<li><strong>How long the value lives</strong>: from where it&#39;s created to where it&#39;s dropped (the end of its scope, or where it&#39;s moved away).</li>
+<li><strong>How long the reference is used</strong>: from where it&#39;s created to its <strong>last use</strong>.</li>
+</ol>
+<p>The second must fit inside the first. That stretch where a reference must stay valid is its <strong>lifetime</strong>. Here&#39;s the classic failure:</p>
+<pre><code class="language-rust-error">fn main() {
+    let r;
+    {
+        let s = String::from(&quot;crab&quot;);
+        r = &amp;s;
+    }
+    println!(&quot;{r}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0597]: `s` does not live long enough
+ --&gt; src/main.rs:5:13
+  |
+4 |         let s = String::from(&quot;crab&quot;);
+  |             - binding `s` declared here
+5 |         r = &amp;s;
+  |             ^^ borrowed value does not live long enough
+6 |     }
+  |     - `s` dropped here while still borrowed
+7 |     println!(&quot;{r}&quot;);
+  |                - borrow later used here
+</code></pre>
+<p>Draw the two stretches next to the code and the problem is plain:</p>
+<pre><code class="language-text">let r;                              r&#39;s use ----------------+
+{                                                           |
+    let s = String::from(&quot;crab&quot;);   s lives --+             |
+    r = &amp;s;                                   |             |
+}                                   s dropped +             |
+println!(&quot;{r}&quot;);                    last use of r ----------+
+</code></pre>
+<p><code>s</code> is gone at the <code>}</code>, but <code>r</code> is still used after it. The error&#39;s four labels tell exactly this story: where <code>s</code> was declared, where it was borrowed, where it was dropped, and where the borrow was used too late. <strong>Read every label</strong>, not just the first line: they point at the three places you might change.</p>
+<h2>Three ways to fix it</h2>
+<ol>
+<li><strong>Make the value live longer</strong>: move <code>let s</code> out to the outer scope.</li>
+<li><strong>Use the reference sooner</strong>: move the <code>println!</code> inside the block, before <code>s</code> is dropped.</li>
+<li><strong>Don&#39;t borrow; own</strong>: make <code>r</code> a <code>String</code> (<code>r = s;</code> moves it out, or <code>r = s.clone();</code>).</li>
+</ol>
+<pre><code class="language-rust">fn main() {
+    let s = String::from(&quot;crab&quot;);
+    let r;
+    {
+        r = &amp;s;
+        println!(&quot;inside: {r}&quot;);
+    }
+    println!(&quot;outside: {r}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">inside: crab
+outside: crab
+</code></pre>
+<h2>Lifetimes are checked, not chosen</h2>
+<p>A lifetime is not something you set, and nothing you write changes when a value is dropped. Values are dropped where the ownership rules say. Lifetimes are the compiler&#39;s way of <strong>checking</strong> that references respect that. Most of the time it works them out on its own, just like it infers most types. In the next steps you&#39;ll see the few places where it needs you to <em>describe</em> how references relate.</p>
+<p>Remember from the borrowing module that a reference&#39;s lifetime ends at its <strong>last use</strong>, not at the end of its scope. That&#39;s why this is fine: <code>first</code> isn&#39;t used after the <code>push</code>.</p>
+<pre><code class="language-rust">fn main() {
+    let mut scores = vec![10, 20];
+    let first = &amp;scores[0];
+    println!(&quot;first: {first}&quot;);
+    scores.push(30);
+    println!(&quot;{:?}&quot;, scores);
+}
+</code></pre>
+<pre><code class="language-text">first: 10
+[10, 20, 30]
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Reading only the first line of the error.</strong> The labels below it say which value, where it&#39;s dropped, and where it&#39;s used too late: that&#39;s the whole diagnosis.</li>
+<li><strong>Expecting a reference to keep its value alive.</strong> In garbage-collected languages it would. In Rust the <strong>owner</strong> decides when a value is dropped, and every reference has to fit inside that.</li>
+<li><strong>Cloning by reflex.</strong> <code>.clone()</code> makes the error go away, but often the real fix is putting the owner in the right scope. Clone when you actually want an independent copy.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>This program doesn&#39;t compile: <code>longest_name</code> borrows from <code>names</code>, which is dropped at the end of the inner block. Fix it by making <code>names</code> live long enough (don&#39;t copy the string). It should print <code>Longest: Corro the Unsafe</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>This program tries to keep references to labels that are created inside the loop, so each <code>label</code> is dropped at the end of its round. Fix it the third way, by <strong>owning</strong> the data: make <code>picks</code> a <code>Vec&lt;String&gt;</code> and push the labels themselves. It should print <code>[&quot;round 1&quot;, &quot;round 2&quot;, &quot;round 3&quot;]</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>Borrowing works great when the data lives long enough. Read <strong>all</strong> of stdin into one <code>String</code>, then find the longest line as a <code>&amp;str</code> that borrows from that <code>String</code> (no copying). Count length in characters (<code>.chars().count()</code>); on a tie, keep the first. Print:</p>
+<pre><code>longest: &lt;line&gt; (&lt;n&gt; chars)
+</code></pre>
+<p>For empty input, print <code>longest:  (0 chars)</code> (the longest line is empty, so nothing goes between the two spaces).</p>
+
+<p> <a href="/RustArena/learn/lifetimes/lifetime-annotations-on-functions">Next: Lifetime annotations on functions</a></p></main></div>
+  </body>
+</html>

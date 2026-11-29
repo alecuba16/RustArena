@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Borrows end at their last use · Borrowing (Rust) | RustArena</title>
+    <meta name="description" content="A borrow doesn't last until the end of the scope. It lasts from where the reference is created to the last place it's used. (The compiler feature is…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/borrowing/borrows-end-at-their-last-use/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Borrows end at their last use · Borrowing (Rust) | RustArena" />
+    <meta property="og:description" content="A borrow doesn't last until the end of the scope. It lasts from where the reference is created to the last place it's used. (The compiler feature is…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/borrowing/borrows-end-at-their-last-use/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Borrows end at their last use","description":"A borrow doesn't last until the end of the scope. It lasts from where the reference is created to the last place it's used. (The compiler feature is…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/borrowing/borrows-end-at-their-last-use/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Ownership › Borrowing</nav>
+<p>Step 5 of 7</p>
+<h1>Borrows end at their last use</h1>
+<p>A borrow doesn&#39;t last until the end of the scope. It lasts from where the reference is created to the <strong>last place it&#39;s used</strong>. (The compiler feature is called <strong>non-lexical lifetimes</strong>; Rust has worked this way since 2018.)</p>
+<pre><code class="language-rust">fn main() {
+    let mut scores = vec![10, 20, 30];
+    let first = &amp;scores[0];
+    println!(&quot;first: {}&quot;, first);    // last use of `first`: the borrow ends here
+    scores.push(40);                  // so changing scores is fine
+    println!(&quot;{:?}&quot;, scores);
+}
+</code></pre>
+<pre><code class="language-text">first: 10
+[10, 20, 30, 40]
+</code></pre>
+<pre><code class="language-text">let first = &amp;scores[0];   ─┐  shared borrow of scores starts
+println!(&quot;{}&quot;, first);    ─┘  last use: the borrow ends
+scores.push(40);              no borrow active: OK
+</code></pre>
+<p>So many borrow errors are fixed by <strong>reordering</strong>: finish using the reference before you change, move or reassign the owner. The error messages help: they point at three places, where the borrow starts, the conflicting action, and the &quot;later used here&quot; line that keeps the borrow alive. Move that later use above the conflict, or stop needing it.</p>
+<p>Borrows passed to a function last only for the call: after <code>add_points(&amp;mut score, 5);</code> returns, you can use <code>score</code> freely.</p>
+<h2>Moving while borrowed: E0505</h2>
+<pre><code class="language-rust-error">fn main() {
+    let name = String::from(&quot;Ferris&quot;);
+    let r = &amp;name;
+    let moved = name;
+    println!(&quot;{} {}&quot;, r, moved);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0505]: cannot move out of `name` because it is borrowed
+ --&gt; src/main.rs:4:17
+  |
+2 |     let name = String::from(&quot;Ferris&quot;);
+  |         ---- binding `name` declared here
+3 |     let r = &amp;name;
+  |             ----- borrow of `name` occurs here
+4 |     let moved = name;
+  |                 ^^^^ move out of `name` occurs here
+5 |     println!(&quot;{} {}&quot;, r, moved);
+  |                       - borrow later used here
+</code></pre>
+<p>If <code>name</code> moved (say, into a function that drops it), <code>r</code> would point at a value that no longer exists. Fix: use <code>r</code> before the move, or use <code>moved</code> instead of <code>r</code> afterwards.</p>
+<h2>Assigning while borrowed: E0506</h2>
+<pre><code class="language-rust-error">fn main() {
+    let mut score = 10;
+    let r = &amp;score;
+    score = 20;
+    println!(&quot;{} {}&quot;, r, score);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0506]: cannot assign to `score` because it is borrowed
+ --&gt; src/main.rs:4:5
+  |
+3 |     let r = &amp;score;
+  |             ------ `score` is borrowed here
+4 |     score = 20;
+  |     ^^^^^^^^^^ `score` is assigned to here but it was already borrowed
+5 |     println!(&quot;{} {}&quot;, r, score);
+  |                       - borrow later used here
+</code></pre>
+<p>A <code>&amp;</code> promises that the value won&#39;t change while you&#39;re looking at it. Here you want the <em>old</em> number after it changed, so don&#39;t borrow it at all: copy it, <code>let old = score;</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Grabbing a reference &quot;for later&quot;.</strong> <code>let first = &amp;v[0];</code> at the top of a function, used at the bottom, blocks every change to <code>v</code> in between.</li>
+<li><strong>Reaching for <code>.clone()</code> first.</strong> Most borrow errors go away by reordering, or by copying a small <code>Copy</code> value.</li>
+<li><strong>Fixing the line the error points at instead of the &quot;later used here&quot; line.</strong> Often it&#39;s the later use that should move.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Fix this program by <strong>reordering</strong> one line (no <code>.clone()</code>, no new strings) so it prints:</p>
+<pre><code>was: Rust for Beginners
+now: Rust for Beginners, 2nd edition
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p><code>archive</code> takes ownership of the report, but <code>preview</code> still borrows it afterwards (E0505). Fix it by reordering, without <code>.clone()</code>, so it prints:</p>
+<pre><code>preview: Q3 sales: up 12%
+archived 16 bytes
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>This program has three borrow errors: E0506, E0502 and E0505. Fix all three <strong>without</strong> <code>.clone()</code>. Each needs a different idea: copy a <code>Copy</code> value instead of borrowing it, borrow <em>after</em> changing instead of before, and let a function borrow instead of taking ownership. It should print:</p>
+<pre><code>level: 1 -&gt; 2
+first item: claw (2 items now)
+ferris -&gt; FERRIS
+</code></pre>
+
+<p><a href="/RustArena/learn/borrowing/the-rules-many-readers-or-one-writer">Previous: The rules: many readers or one writer</a> <a href="/RustArena/learn/borrowing/no-dangling-references">Next: No dangling references</a></p></main></div>
+  </body>
+</html>

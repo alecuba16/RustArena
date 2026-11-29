@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Handling bad input with match · Reading Input (Rust) | RustArena</title>
+    <meta name="description" content=".expect is fine when bad input means something is badly wrong. But people type the wrong thing all the time: abc, an empty line, 4.5 where a whole number…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/input/handling-bad-input-with-match/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Handling bad input with match · Reading Input (Rust) | RustArena" />
+    <meta property="og:description" content=".expect is fine when bad input means something is badly wrong. But people type the wrong thing all the time: abc, an empty line, 4.5 where a whole number…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/input/handling-bad-input-with-match/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Handling bad input with match","description":".expect is fine when bad input means something is badly wrong. But people type the wrong thing all the time: abc, an empty line, 4.5 where a whole number…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/input/handling-bad-input-with-match/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Reading Input</nav>
+<p>Step 7 of 7</p>
+<h1>Handling bad input with match</h1>
+<p><code>.expect</code> is fine when bad input means something is badly wrong. But people type the wrong thing all the time: <code>abc</code>, an empty line, <code>4.5</code> where a whole number was expected. A good program reacts to that instead of crashing.</p>
+<p><code>parse</code> returns a <strong><code>Result</code></strong>: either <strong><code>Ok(value)</code></strong>, holding the number, or <strong><code>Err(error)</code></strong>, describing what went wrong. <code>.expect</code> takes the value out of <code>Ok</code> and crashes on <code>Err</code>. To decide for yourself what happens, use <strong><code>match</code></strong>:</p>
+<pre><code class="language-rust">fn main() {
+    let inputs = [&quot;42&quot;, &quot;-7&quot;, &quot;abc&quot;, &quot;&quot;, &quot;99999999999&quot;];
+    for text in inputs {
+        match text.parse::&lt;i32&gt;() {
+            Ok(n) =&gt; println!(&quot;{text:?} -&gt; number {n}&quot;),
+            Err(e) =&gt; println!(&quot;{text:?} -&gt; error: {e}&quot;),
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-text">&quot;42&quot; -&gt; number 42
+&quot;-7&quot; -&gt; number -7
+&quot;abc&quot; -&gt; error: invalid digit found in string
+&quot;&quot; -&gt; error: cannot parse integer from empty string
+&quot;99999999999&quot; -&gt; error: number too large to fit in target type
+</code></pre>
+<ul>
+<li><code>match value { pattern =&gt; code, ... }</code> compares the value with each <strong>pattern</strong> in turn and runs the first <strong>arm</strong> that fits. Module 14 covers <code>match</code> in full; here you only need these two patterns.</li>
+<li><code>Ok(n)</code> matches a successful parse and names the number <code>n</code> inside that arm.</li>
+<li><code>Err(e)</code> matches a failure; <code>e</code> is the error, which prints a readable reason with <code>{}</code>. Write <code>Err(_)</code> when you don&#39;t need it.</li>
+<li>There&#39;s no variable annotation here, so the turbofish <code>parse::&lt;i32&gt;()</code> says which type to parse into.</li>
+</ul>
+<p>The compiler checks that you handle <strong>both</strong> cases. Leave out the <code>Err</code> arm and the program doesn&#39;t compile:</p>
+<pre><code class="language-rust-error">fn main() {
+    let text = &quot;42&quot;;
+    match text.parse::&lt;i32&gt;() {
+        Ok(n) =&gt; println!(&quot;{n}&quot;),
+    }
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0004]: non-exhaustive patterns: `Err(_)` not covered
+</code></pre>
+<h2>match produces a value</h2>
+<p>Like <code>if</code>, <code>match</code> is an expression. Each arm can give a value, and an arm can also jump away with <code>continue</code>, <code>break</code> or <code>return</code>:</p>
+<pre><code class="language-rust">fn main() {
+    let lines = [&quot;5&quot;, &quot;ten&quot;, &quot;7&quot;, &quot;&quot;];
+    let mut total = 0;
+    for text in lines {
+        let qty: i32 = match text.trim().parse() {
+            Ok(n) =&gt; n,
+            Err(_) =&gt; {
+                println!(&quot;skipping {text:?}&quot;);
+                continue;
+            }
+        };
+        total += qty;
+    }
+    println!(&quot;total: {total}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">skipping &quot;ten&quot;
+skipping &quot;&quot;
+total: 12
+</code></pre>
+<p><code>Ok(n) =&gt; n</code> makes the whole <code>match</code> evaluate to the number, which lands in <code>qty</code>. The <code>Err</code> arm never produces a value: it prints a note and moves on to the next line with <code>continue</code>. This &quot;use it or skip it&quot; shape is very common.</p>
+<h2>Asking again</h2>
+<p>For interactive programs, combine <code>match</code> with <code>loop</code> and <code>break value</code> (from the control module) to ask until the answer makes sense:</p>
+<pre><code class="language-rust">use std::io;
+
+fn main() {
+    let age: u32 = loop {
+        println!(&quot;How old are you?&quot;);
+        let mut line = String::new();
+        let bytes = io::stdin().read_line(&amp;mut line).expect(&quot;failed to read a line&quot;);
+        if bytes == 0 {
+            println!(&quot;No answer, giving up.&quot;);
+            return;
+        }
+        match line.trim().parse() {
+            Ok(n) =&gt; break n,
+            Err(_) =&gt; println!(&quot;&#39;{}&#39; isn&#39;t a whole number, try again.&quot;, line.trim()),
+        }
+    };
+    println!(&quot;Got it: {age}&quot;);
+}
+</code></pre>
+<pre><code class="language-text">twelve
+12.5
+12
+</code></pre>
+<pre><code class="language-text">How old are you?
+&#39;twelve&#39; isn&#39;t a whole number, try again.
+How old are you?
+&#39;12.5&#39; isn&#39;t a whole number, try again.
+How old are you?
+Got it: 12
+</code></pre>
+<p>Note the <code>bytes == 0</code> check: without it, a program that runs out of input would read empty lines forever, failing to parse each one. Always ask &quot;what happens at the end of the input?&quot;.</p>
+<p><strong>At work:</strong> larger programs rarely <code>match</code> on every parse inside <code>main</code>. They pass errors up to one place that reports them, using <code>Result</code> return types and the <code>?</code> operator (modules 19 and 39). <code>match</code> on <code>Ok</code>/<code>Err</code> is the building block underneath all of that.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Leaving out an arm</strong>: error E0004, as shown above.</li>
+<li><strong>Arms that give different types.</strong> <code>Ok(n) =&gt; n, Err(_) =&gt; &quot;bad&quot;</code> gives <code>error[E0308]: `match` arms have incompatible types</code>: one arm is a number, the other a <code>&amp;str</code>. Every arm that produces a value must produce the same type.</li>
+<li><strong>No type for <code>parse</code></strong>: <code>match text.parse() { Ok(n) =&gt; println!(&quot;{n}&quot;), ... }</code> doesn&#39;t say what to parse into (E0284, <code>type annotations needed</code>). Use <code>parse::&lt;i32&gt;()</code> or a typed <code>let</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Read lines until the end of the input. Each line should be a whole number (an order quantity, negative for a return), but some lines are garbage. Add up the valid numbers, count every other line as skipped (blank lines too), and print:</p>
+<pre><code>total: 15
+skipped: 2
+</code></pre>
+
+<h3>Challenge 2</h3>
+<p>Read one line: an age (a whole number, never negative). If it&#39;s valid, print the age next year, like <code>next year: 31</code>. Otherwise print what was typed (trimmed), like <code>invalid age: abc</code>.</p>
+
+<h3>Challenge 3</h3>
+<p>A guessing game with a fixed secret number, 7. Read guesses one per line until the end of the input. For each line:</p>
+<ul>
+<li>not a whole number → <code>not a number: &lt;the trimmed text&gt;</code> (it doesn&#39;t count as a guess)</li>
+<li>too small → <code>too low</code>, too big → <code>too high</code></li>
+<li>correct → <code>correct! guesses: &lt;number of valid guesses&gt;</code>, then stop reading</li>
+</ul>
+<p>If the input ends without a correct guess, print <code>out of guesses</code>.</p>
+
+<p><a href="/RustArena/learn/input/reading-all-the-input-at-once">Previous: Reading all the input at once</a> </p></main></div>
+  </body>
+</html>

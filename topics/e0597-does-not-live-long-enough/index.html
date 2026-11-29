@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Rust error E0597: borrowed value does not live long enough | RustArena</title>
+    <meta name="description" content="Why Rust says a borrowed value does not live long enough (E0597), with fixes for inner scopes, loops that store references, and returning references." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/topics/e0597-does-not-live-long-enough/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Rust error E0597: borrowed value does not live long enough | RustArena" />
+    <meta property="og:description" content="Why Rust says a borrowed value does not live long enough (E0597), with fixes for inner scopes, loops that store references, and returning references." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/topics/e0597-does-not-live-long-enough/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rust error E0597: borrowed value does not live long enough","description":"Why Rust says a borrowed value does not live long enough (E0597), with fixes for inner scopes, loops that store references, and returning references.","proficiencyLevel":"Beginner","programmingLanguage":"Rust","inLanguage":"en","isAccessibleForFree":true,"url":"https://alecuba16.github.io/RustArena/topics/e0597-does-not-live-long-enough/","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"}}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/topics">Topics</a> › Rust</nav>
+<h1>Rust error E0597: borrowed value does not live long enough</h1>
+<p>Why Rust says a borrowed value does not live long enough (E0597), with fixes for inner scopes, loops that store references, and returning references.</p>
+<p><strong>E0597</strong> means a reference would still be used after the value it points to has been <strong>dropped</strong>. If the program were allowed to run, the reference would point at freed memory (a <strong>dangling reference</strong>). The fix is always one of: make the value live longer, make the reference live shorter, or store an owned value instead of a reference.</p>
+<h2>The basic case: an inner scope</h2>
+<pre><code class="language-rust-error">fn main() {
+    let longest: &amp;str;
+    {
+        let name = String::from(&quot;Ferris&quot;);
+        longest = &amp;name;
+    }
+    println!(&quot;{longest}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0597]: `name` does not live long enough
+ --&gt; src/main.rs:5:19
+  |
+4 |         let name = String::from(&quot;Ferris&quot;);
+  |             ---- binding `name` declared here
+5 |         longest = &amp;name;
+  |                   ^^^^^ borrowed value does not live long enough
+6 |     }
+  |     - `name` dropped here while still borrowed
+7 |     println!(&quot;{longest}&quot;);
+  |                ------- borrow later used here
+</code></pre>
+<p>The labels show the timeline: where the value is declared, where it&#39;s borrowed, where it&#39;s dropped (the closing brace), and where the borrow is used after that. Fixes: declare <code>name</code> in the outer scope, or make <code>longest</code> an owned <code>String</code> (<code>longest = name;</code> moves it out).</p>
+<h2>Storing references to temporaries in a loop</h2>
+<pre><code class="language-rust-error">fn main() {
+    let mut labels: Vec&lt;&amp;str&gt; = Vec::new();
+    for i in 0..3 {
+        let label = format!(&quot;item-{i}&quot;);
+        labels.push(&amp;label);
+    }
+    println!(&quot;{labels:?}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0597]: `label` does not live long enough
+</code></pre>
+<p>Each <code>label</code> is dropped at the end of its loop iteration, but the vector keeps a reference to it. rustc notes &quot;<code>labels</code> is a collection that stores borrowed references, but <code>label</code> does not live long enough to be stored in it&quot;. The fix is to let the vector <strong>own</strong> the strings: <code>Vec&lt;String&gt;</code> and <code>labels.push(label)</code>.</p>
+<p>This is the most common E0597 at work: a struct or collection typed with references (<code>&amp;str</code>, <code>&amp;T</code>) that is filled with values created on the fly. When the data is created inside the loop or function, the container must own it.</p>
+<h2>Returning a reference to a local</h2>
+<p>Returning <code>&amp;s</code> where <code>s</code> is a local <code>String</code> gets its own error code, <strong>E0515</strong> (&quot;cannot return reference to local variable <code>s</code>&quot;), and a signature like <code>fn make() -&gt; &amp;str</code> with no reference parameters gets <strong>E0106</strong>. Same idea, same fix: return the owned <code>String</code>.</p>
+<h2>Threads and <code>&#39;static</code></h2>
+<p>Passing a reference to a local into something that needs <code>&#39;static</code> data, like <code>thread::spawn</code> or <code>tokio::spawn</code>, reports E0597 with &quot;argument requires that <code>x</code> is borrowed for <code>&#39;static</code>&quot; (or E0373 for closures). Move owned data into the thread with <code>move</code>, share it with <code>Arc</code>, or use <code>thread::scope</code> so the threads end before the data does.</p>
+<h2>How to think about it</h2>
+<p>Ask: <strong>who owns this data, and is that owner still alive when I use the reference?</strong> References are for temporary access to data someone else owns for longer. If nobody owns it for long enough, own it yourself.</p>
+
+<h2>Example</h2>
+<pre><code>use std::thread;
+
+fn make_greeting(name: &amp;str) -&gt; String {
+    format!(&quot;Hello, {name}&quot;)
+}
+
+fn main() {
+    // Fix 1: the owner lives in the outer scope.
+    let name = String::from(&quot;Ferris&quot;);
+    let longest: &amp;str;
+    {
+        longest = &amp;name;
+    }
+    println!(&quot;{longest}&quot;);
+
+    // Fix 2: the collection owns its strings.
+    let mut labels: Vec&lt;String&gt; = Vec::new();
+    for i in 0..3 {
+        let label = format!(&quot;item-{i}&quot;);
+        labels.push(label);
+    }
+    println!(&quot;{labels:?}&quot;);
+
+    // Fix 3: return owned data from functions.
+    println!(&quot;{}&quot;, make_greeting(&quot;Corro&quot;));
+
+    // Fix 4: scoped threads may borrow, because they end before the data does.
+    let totals = vec![3, 4, 5];
+    let sum = thread::scope(|s| s.spawn(|| totals.iter().sum::&lt;i32&gt;()).join().unwrap());
+    println!(&quot;sum {sum} of {totals:?}&quot;);
+}
+</code></pre>
+<p>Output:</p>
+<pre><code>Ferris
+[&quot;item-0&quot;, &quot;item-1&quot;, &quot;item-2&quot;]
+Hello, Corro
+sum 12 of [3, 4, 5]
+</code></pre>
+<h2>Practice it</h2><ul><li><a href="/RustArena/learn/borrowing/references-borrowing-a-value">Lesson: Borrowing</a></li><li><a href="/RustArena/learn/lifetimes/why-lifetimes-exist-scopes-and-dangling-references">Lesson: Lifetimes</a></li></ul></main></div>
+  </body>
+</html>

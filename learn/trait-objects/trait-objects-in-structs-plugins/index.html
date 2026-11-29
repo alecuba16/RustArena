@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Trait objects in structs: plugins · Trait Objects (Rust) | RustArena</title>
+    <meta name="description" content="Trait objects shine in registries: a struct that holds a list of &quot;things that can handle X&quot; and runs them all, without knowing their types. Logging…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/trait-objects/trait-objects-in-structs-plugins/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Trait objects in structs: plugins · Trait Objects (Rust) | RustArena" />
+    <meta property="og:description" content="Trait objects shine in registries: a struct that holds a list of &quot;things that can handle X&quot; and runs them all, without knowing their types. Logging…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/trait-objects/trait-objects-in-structs-plugins/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Trait objects in structs: plugins","description":"Trait objects shine in registries: a struct that holds a list of \"things that can handle X\" and runs them all, without knowing their types. Logging…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/trait-objects/trait-objects-in-structs-plugins/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Trait Objects</nav>
+<p>Step 4 of 7</p>
+<h1>Trait objects in structs: plugins</h1>
+<p>Trait objects shine in <strong>registries</strong>: a struct that holds a list of &quot;things that can handle X&quot; and runs them all, without knowing their types. Logging backends, middleware in a web server, game systems, editor plugins: all built this way. Anyone can add a new kind of handler by implementing the trait, without changing the registry.</p>
+<pre><code class="language-rust">trait Plugin {
+    fn name(&amp;self) -&gt; String;
+    fn handle(&amp;mut self, event: &amp;str);
+    fn report(&amp;self) -&gt; String;
+}
+
+struct Counter {
+    seen: u32,
+}
+
+struct ErrorWatch {
+    errors: Vec&lt;String&gt;,
+}
+
+impl Plugin for Counter {
+    fn name(&amp;self) -&gt; String {
+        String::from(&quot;counter&quot;)
+    }
+    fn handle(&amp;mut self, _event: &amp;str) {
+        self.seen += 1;
+    }
+    fn report(&amp;self) -&gt; String {
+        format!(&quot;{} events&quot;, self.seen)
+    }
+}
+
+impl Plugin for ErrorWatch {
+    fn name(&amp;self) -&gt; String {
+        String::from(&quot;errors&quot;)
+    }
+    fn handle(&amp;mut self, event: &amp;str) {
+        if let Some(msg) = event.strip_prefix(&quot;error &quot;) {
+            self.errors.push(msg.to_string());
+        }
+    }
+    fn report(&amp;self) -&gt; String {
+        self.errors.join(&quot;, &quot;)
+    }
+}
+
+struct Pipeline {
+    plugins: Vec&lt;Box&lt;dyn Plugin&gt;&gt;,
+}
+
+impl Pipeline {
+    fn new() -&gt; Self {
+        Pipeline { plugins: Vec::new() }
+    }
+
+    fn add(&amp;mut self, plugin: impl Plugin + &#39;static) {
+        self.plugins.push(Box::new(plugin));
+    }
+
+    fn run(&amp;mut self, event: &amp;str) {
+        for p in &amp;mut self.plugins {
+            p.handle(event);
+        }
+    }
+
+    fn print_reports(&amp;self) {
+        for p in &amp;self.plugins {
+            println!(&quot;{}: {}&quot;, p.name(), p.report());
+        }
+    }
+}
+
+fn main() {
+    let mut pipe = Pipeline::new();
+    pipe.add(Counter { seen: 0 });
+    pipe.add(ErrorWatch { errors: Vec::new() });
+    for e in [&quot;login ana&quot;, &quot;error disk full&quot;, &quot;logout ana&quot;, &quot;error timeout&quot;] {
+        pipe.run(e);
+    }
+    pipe.print_reports();
+}
+</code></pre>
+<pre><code class="language-text">counter: 4 events
+errors: disk full, timeout
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>plugins: Vec&lt;Box&lt;dyn Plugin&gt;&gt;</code>: the registry owns its plugins, each in a <code>Box</code>.</li>
+<li><code>fn add(&amp;mut self, plugin: impl Plugin + &#39;static)</code> lets callers pass a plain <code>Counter { .. }</code>; <code>add</code> does the boxing. (Taking <code>plugin: Box&lt;dyn Plugin&gt;</code> works too; then callers write <code>Box::new(...)</code>.)</li>
+<li><code>for p in &amp;mut self.plugins { p.handle(event) }</code>: trait objects can have <code>&amp;mut self</code> methods, so each plugin keeps its own state.</li>
+</ul>
+<h2>Why <code>+ &#39;static</code>?</h2>
+<p>A <code>Box&lt;dyn Plugin&gt;</code> in a struct field is short for <code>Box&lt;dyn Plugin + &#39;static&gt;</code>: &quot;a plugin that doesn&#39;t hold borrowed references that could expire&quot;. Without the bound, <code>add</code> doesn&#39;t compile:</p>
+<pre><code class="language-rust-error">trait Notifier {
+    fn send(&amp;self, msg: &amp;str) -&gt; String;
+}
+
+struct Hub {
+    list: Vec&lt;Box&lt;dyn Notifier&gt;&gt;,
+}
+
+impl Hub {
+    fn add(&amp;mut self, n: impl Notifier) {
+        self.list.push(Box::new(n));
+    }
+}
+
+fn main() {}
+</code></pre>
+<pre><code class="language-compiler">error[E0310]: the parameter type `impl Notifier` may not live long enough
+</code></pre>
+<p><code>impl Notifier</code> could be a type holding a <code>&amp;&#39;a str</code>, and the box might outlive it. <code>&#39;static</code> here doesn&#39;t mean &quot;lives forever&quot;; it means &quot;owns its data&quot; (the <code>T: &#39;static</code> bound from the lifetimes module). Every type with owned fields (<code>String</code>, <code>Vec</code>, numbers) qualifies. The compiler&#39;s help suggests exactly <code>impl Notifier + &#39;static</code>.</p>
+
+<h2>Your task</h2>
+<p>Build an alert registry. <code>Alerts</code> holds a <code>Vec&lt;Box&lt;dyn Notifier&gt;&gt;</code>. Write <code>new</code> (empty), <code>register</code> (boxes and stores a notifier), <code>channels</code> (each notifier&#39;s <code>channel()</code>, in order) and <code>broadcast</code> (each notifier&#39;s <code>send(msg)</code>, in order).</p>
+
+<h3>Challenge 2</h3>
+<p>Plugins with state. <code>Counter</code> is done. Write a second plugin <code>Longest</code> that remembers the longest event it has seen (its <code>summary</code> is <code>longest: &lt;event&gt;</code>, or <code>longest: </code> if none). Then write <code>Pipeline::run</code>, which sends every event to every plugin, and <code>Pipeline::summaries</code>, which collects every plugin&#39;s <code>summary()</code> in order.</p>
+
+<h3>Challenge 3</h3>
+<p>Write a calculator that dispatches commands by name. Implement the trait <code>Command</code> for three types and store them in a <code>HashMap&lt;String, Box&lt;dyn Command&gt;&gt;</code>:</p>
+<ul>
+<li><code>add</code>: the sum of all the numbers (<code>0</code> if there are none)</li>
+<li><code>mul</code>: the product of all the numbers (<code>1</code> if there are none)</li>
+<li><code>div</code>: exactly two numbers, the first divided by the second (integer division). Wrong count: <code>div needs 2 numbers</code>. Dividing by zero: <code>division by zero</code>.</li>
+</ul>
+<p>Each line of stdin is a command name and numbers, like <code>add 2 3 4</code>. Print the result, or <code>error: &lt;message&gt;</code> for an error. An unknown name prints <code>error: unknown command &lt;name&gt;</code>, and a word that isn&#39;t a number prints <code>error: bad number &lt;word&gt;</code>.</p>
+
+<p><a href="/RustArena/learn/trait-objects/static-vs-dynamic-dispatch">Previous: Static vs dynamic dispatch</a> <a href="/RustArena/learn/trait-objects/dyn-compatibility-object-safety">Next: Dyn compatibility (object safety)</a></p></main></div>
+  </body>
+</html>

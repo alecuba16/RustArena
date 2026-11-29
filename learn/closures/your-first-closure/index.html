@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Your first closure · Closures (Rust) | RustArena</title>
+    <meta name="description" content="A closure is a function without a name that you write right where you need it. You can store it in a variable, pass it to another function, or return it,…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/closures/your-first-closure/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Your first closure · Closures (Rust) | RustArena" />
+    <meta property="og:description" content="A closure is a function without a name that you write right where you need it. You can store it in a variable, pass it to another function, or return it,…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/closures/your-first-closure/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Your first closure","description":"A closure is a function without a name that you write right where you need it. You can store it in a variable, pass it to another function, or return it,…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/closures/your-first-closure/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Closures</nav>
+<p>Step 1 of 6</p>
+<h1>Your first closure</h1>
+<p>A <strong>closure</strong> is a function without a name that you write right where you need it. You can store it in a variable, pass it to another function, or return it, like any other value. Closures are everywhere in idiomatic Rust: sorting by a key, filtering a list, providing a default value, running code on another thread.</p>
+<pre><code class="language-rust">fn main() {
+    let double = |x| x * 2;
+    let greet = |name: &amp;str| format!(&quot;Hello, {name}!&quot;);
+    let area = |width: u32, height: u32| -&gt; u32 { width * height };
+
+    println!(&quot;{}&quot;, double(21));
+    println!(&quot;{}&quot;, greet(&quot;Ferris&quot;));
+    println!(&quot;{}&quot;, area(3, 4));
+}
+</code></pre>
+<pre><code class="language-text">42
+Hello, Ferris!
+12
+</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><code>|x| x * 2</code>: the parameters go between two <strong>pipes</strong> <code>| |</code> instead of parentheses, and the body follows. A body that is a single expression needs no braces.</li>
+<li><code>let double = ...</code>: a closure is a value, so you can keep it in a variable. You call it like a function: <code>double(21)</code>.</li>
+<li><code>|name: &amp;str|</code>: you <em>may</em> write parameter types, like in a <code>fn</code>. Usually you don&#39;t have to: the compiler <strong>infers</strong> them from how the closure is used.</li>
+<li><code>|width: u32, height: u32| -&gt; u32 { ... }</code>: the long form, with types, a return type and a block body. If you write a return type, the body must be a block in braces.</li>
+<li>A closure with no parameters has empty pipes: <code>|| println!(&quot;ready&quot;)</code>.</li>
+</ul>
+<p>Side by side with a function:</p>
+<pre><code class="language-rust">fn add_one_fn(x: i32) -&gt; i32 { x + 1 }       // a function: every type is required
+let add_one_v1 = |x: i32| -&gt; i32 { x + 1 };  // a closure, fully annotated
+let add_one_v2 = |x: i32| x + 1;             // parameter type only
+let add_one_v3 = |x| x + 1;                  // everything inferred from the first call
+</code></pre>
+<h2>Why not just write a fn?</h2>
+<p>A <code>fn</code> must spell out every type and lives on its own, away from the code that uses it. A closure is short, sits right next to where it&#39;s used, and (next step) it can use the variables around it, which a <code>fn</code> can&#39;t. Rule of thumb: a reusable, named piece of logic is a <code>fn</code>; a small piece of behavior you hand to someone else (a sort key, a filter test, a callback) is a closure.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Calling one closure with two different types.</strong> Inference fixes the types the first time the closure is used. A closure is not generic:</li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let echo = |x| x;
+    let s = echo(String::from(&quot;crab&quot;));
+    let n = echo(5);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+</code></pre>
+<p>The first call decided that <code>x</code> is a <code>String</code>, so <code>echo(5)</code> is rejected (<code>expected String, found integer</code>). If you need both, write two closures or a generic <code>fn</code>.</p>
+<ul>
+<li><strong>A return type without braces.</strong> Once you write <code>-&gt; i32</code>, the body must be a block:</li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let add_one = |x| -&gt; i32 x + 1;
+    println!(&quot;{}&quot;, add_one(1));
+}
+</code></pre>
+<pre><code class="language-compiler">error: expected `{`, found `x`
+</code></pre>
+<p>Write <code>|x| -&gt; i32 { x + 1 }</code>, or leave the return type out: <code>|x| x + 1</code>.</p>
+
+<h2>Your task</h2>
+<p>Fill in the blanks: the parameter list of <code>square</code> (a closure that multiplies its parameter by itself) and the body of <code>add</code>, so the program prints <code>49</code> and then <code>5</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write a closure <code>to_fahrenheit</code> that converts a Celsius temperature (<code>f64</code>) to Fahrenheit with <code>c * 9.0 / 5.0 + 32.0</code>. Use it to print these three lines, with one decimal place:</p>
+<pre><code>0.0 C = 32.0 F
+100.0 C = 212.0 F
+-40.0 C = -40.0 F
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>A closure can have a block body with several statements, like a function. Write a closure <code>grade</code> that takes a score (<code>u32</code>) and returns a <code>char</code>:</p>
+<ul>
+<li><code>&#39;A&#39;</code> for 90 and above</li>
+<li><code>&#39;B&#39;</code> for 75 to 89</li>
+<li><code>&#39;C&#39;</code> for 50 to 74</li>
+<li><code>&#39;F&#39;</code> below 50</li>
+</ul>
+<p>Then print the grade of each score in <code>[95, 82, 50, 49]</code>, one per line, like <code>95 -&gt; A</code>.</p>
+
+<p> <a href="/RustArena/learn/closures/capturing-variables-from-the-scope">Next: Capturing variables from the scope</a></p></main></div>
+  </body>
+</html>

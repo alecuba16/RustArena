@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Two-dimensional DP: grids and strings · Recursion and Dynamic Programming (Rust) | RustArena</title>
+    <meta name="description" content="When a subproblem is described by two numbers (a row and a column, a position in each of two strings), the table becomes 2D: a Vec&lt;Vec&lt;T&gt;&gt;, created with…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/recursion-dp/two-dimensional-dp-grids-and-strings/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Two-dimensional DP: grids and strings · Recursion and Dynamic Programming (Rust) | RustArena" />
+    <meta property="og:description" content="When a subproblem is described by two numbers (a row and a column, a position in each of two strings), the table becomes 2D: a Vec&lt;Vec&lt;T&gt;&gt;, created with…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/recursion-dp/two-dimensional-dp-grids-and-strings/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Two-dimensional DP: grids and strings","description":"When a subproblem is described by two numbers (a row and a column, a position in each of two strings), the table becomes 2D: a Vec\u003cVec\u003cT>>, created with…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/recursion-dp/two-dimensional-dp-grids-and-strings/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Algorithms and data structures › Recursion and Dynamic Programming</nav>
+<p>Step 5 of 6</p>
+<h1>Two-dimensional DP: grids and strings</h1>
+<p>When a subproblem is described by <strong>two</strong> numbers (a row and a column, a position in each of two strings), the table becomes 2D: a <code>Vec&lt;Vec&lt;T&gt;&gt;</code>, created with <code>vec![vec![0; cols]; rows]</code>.</p>
+<p>Counting routes through a grid moving only right or down: every cell can be reached from the cell above or the cell to the left, so its count is the sum of theirs. The first row and column have exactly one route each.</p>
+<pre><code class="language-rust">fn count_paths(rows: usize, cols: usize) -&gt; u64 {
+    // paths[r][c] = number of ways to reach cell (r, c)
+    let mut paths = vec![vec![0u64; cols]; rows];
+    for r in 0..rows {
+        for c in 0..cols {
+            paths[r][c] = if r == 0 || c == 0 {
+                1
+            } else {
+                paths[r - 1][c] + paths[r][c - 1]
+            };
+        }
+    }
+    paths[rows - 1][cols - 1]
+}
+
+fn main() {
+    println!(&quot;{}&quot;, count_paths(3, 3));
+    println!(&quot;{}&quot;, count_paths(3, 7));
+    println!(&quot;{}&quot;, count_paths(18, 18));
+}
+</code></pre>
+<pre><code class="language-text">6
+28
+2333606220
+</code></pre>
+<p>Filling row by row, left to right, guarantees the cell above and the cell to the left are ready. It&#39;s O(rows × cols) time and memory.</p>
+<h2>Longest common subsequence</h2>
+<p>A <strong>subsequence</strong> keeps some characters in their order, possibly skipping others: <code>&quot;RST&quot;</code> is a subsequence of <code>&quot;RUST&quot;</code>. The <strong>longest common subsequence</strong> (LCS) of two texts is at the heart of <code>diff</code> tools and of <code>git</code>&#39;s line-by-line comparisons.</p>
+<p>State: <code>dp[i][j]</code> = the LCS length of the first <code>i</code> characters of <code>a</code> and the first <code>j</code> characters of <code>b</code>. Row 0 and column 0 are all 0 (an empty text has nothing in common with anything). Then:</p>
+<ul>
+<li>if <code>a[i - 1] == b[j - 1]</code>, that character extends the LCS of both shorter prefixes: <code>dp[i][j] = dp[i - 1][j - 1] + 1</code>;</li>
+<li>otherwise drop the last character of one of them, whichever is better: <code>dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])</code>.</li>
+</ul>
+<p>For <code>&quot;CAT&quot;</code> and <code>&quot;CUT&quot;</code>:</p>
+<pre><code class="language-text">       &quot;&quot;  C  U  T
+   &quot;&quot;   0  0  0  0
+   C    0  1  1  1
+   A    0  1  1  1
+   T    0  1  1  2
+</code></pre>
+<p>The answer, 2 (<code>&quot;CT&quot;</code>), is in the bottom-right corner. The table is <code>(len(a) + 1) × (len(b) + 1)</code>: O(n·m) time and memory. Note the <code>- 1</code>s: table index <code>i</code> means &quot;the first i characters&quot;, so the character itself is at string position <code>i - 1</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Indexing a <code>&amp;str</code>.</strong> <code>a[i]</code> doesn&#39;t compile; collect the characters first: <code>let a: Vec&lt;char&gt; = a.chars().collect();</code>.</li>
+<li><strong>Swapped dimensions.</strong> <code>vec![vec![0; cols]; rows]</code> is indexed <code>[row][col]</code>. Mixing them up panics with <code>index out of bounds</code> on non-square tables.</li>
+<li><strong>Memory.</strong> A table for two 100,000-character texts has 10 billion cells. When each row only needs the previous row, keep just two rows.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn lcs_len(a: &amp;str, b: &amp;str) -&gt; usize</code>, the length of the longest common subsequence of two texts (counting characters). The tests include two texts of 2,000 characters each, which plain recursion could never finish.</p>
+
+<h3>Challenge 2</h3>
+<p>A robot crosses a field from the top-left to the bottom-right cell, moving only right or down. Each cell has an energy cost, and the robot pays for every cell it visits, including the first and the last. Write <code>fn min_path_cost(grid: &amp;[Vec&lt;u32&gt;]) -&gt; u32</code>: the cheapest total (0 for an empty grid).</p>
+<p>State: <code>cost[r][c]</code> = the cheapest way to reach cell <code>(r, c)</code>, which is the cell&#39;s own cost plus the cheaper of the cell above and the cell to the left (only one of those exists on the first row and column). The tests include a 300 by 300 field.</p>
+
+<h3>Challenge 3</h3>
+<p>Command-line tools suggest &quot;did you mean <code>status</code>?&quot; when you type <code>stauts</code>. They measure the <strong>edit distance</strong> (Levenshtein distance): the fewest single-character insertions, deletions and replacements that turn one word into the other. <code>kitten</code> to <code>sitting</code> is 3.</p>
+<p>Write <code>fn edit_distance(a: &amp;str, b: &amp;str) -&gt; usize</code> (counting characters). State: <code>d[i][j]</code> = the distance between the first <code>i</code> characters of <code>a</code> and the first <code>j</code> of <code>b</code>. Turning <code>i</code> characters into nothing takes <code>i</code> deletions (<code>d[i][0] = i</code>), and nothing into <code>j</code> characters takes <code>j</code> insertions (<code>d[0][j] = j</code>). Then if <code>a[i - 1] == b[j - 1]</code> it&#39;s <code>d[i - 1][j - 1]</code>; otherwise 1 plus the smallest of <code>d[i - 1][j - 1]</code> (replace), <code>d[i - 1][j]</code> (delete) and <code>d[i][j - 1]</code> (insert). The tests compare two 1,500-character texts.</p>
+
+<p><a href="/RustArena/learn/recursion-dp/bottom-up-dp-filling-a-table">Previous: Bottom-up DP: filling a table</a> <a href="/RustArena/learn/recursion-dp/the-knapsack-problem">Next: The knapsack problem</a></p></main></div>
+  </body>
+</html>

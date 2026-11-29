@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Fn, FnMut and FnOnce · Closures (Rust) | RustArena</title>
+    <meta name="description" content="Every closure has its own anonymous type, invented by the compiler. You can't write that type down, so how does a function accept a closure as a…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/closures/fn-fnmut-and-fnonce/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Fn, FnMut and FnOnce · Closures (Rust) | RustArena" />
+    <meta property="og:description" content="Every closure has its own anonymous type, invented by the compiler. You can't write that type down, so how does a function accept a closure as a…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/closures/fn-fnmut-and-fnonce/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Fn, FnMut and FnOnce","description":"Every closure has its own anonymous type, invented by the compiler. You can't write that type down, so how does a function accept a closure as a…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/closures/fn-fnmut-and-fnonce/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Idiomatic Rust › Closures</nav>
+<p>Step 4 of 6</p>
+<h1>Fn, FnMut and FnOnce</h1>
+<p>Every closure has its own anonymous type, invented by the compiler. You can&#39;t write that type down, so how does a function accept a closure as a parameter? Through three traits that closures implement automatically, depending on what their body does with the values it captured:</p>
+<table>
+<thead>
+<tr>
+<th>Trait</th>
+<th>The closure...</th>
+<th>It can be called</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Fn</code></td>
+<td>only reads what it captured (or captures nothing)</td>
+<td>any number of times</td>
+</tr>
+<tr>
+<td><code>FnMut</code></td>
+<td>changes what it captured</td>
+<td>any number of times, but needs <code>mut</code> access</td>
+</tr>
+<tr>
+<td><code>FnOnce</code></td>
+<td>moves a captured value out (gives it away)</td>
+<td>once</td>
+</tr>
+</tbody></table>
+<p>They nest: every <code>Fn</code> closure is also <code>FnMut</code> and <code>FnOnce</code>, and every <code>FnMut</code> closure is also <code>FnOnce</code>. Plain functions like <code>fn triple(x: i32) -&gt; i32</code> implement all three, so you can pass a function&#39;s name wherever a closure is expected.</p>
+<p>Don&#39;t confuse this with <code>move</code>: <code>move</code> decides <em>how the values get into</em> the closure; these traits describe <em>what the body does with them</em>. A <code>move</code> closure that only reads is still <code>Fn</code>.</p>
+<h2>Taking a closure as a parameter</h2>
+<p>Use a generic type with a trait bound, like in the generics module:</p>
+<pre><code class="language-rust">fn apply&lt;F: Fn(i32) -&gt; i32&gt;(f: F, value: i32) -&gt; i32 {
+    f(value)
+}
+
+fn repeat&lt;F: FnMut()&gt;(times: usize, mut f: F) {
+    for _ in 0..times {
+        f();
+    }
+}
+
+fn finish&lt;F: FnOnce() -&gt; String&gt;(f: F) -&gt; String {
+    f()
+}
+
+fn triple(x: i32) -&gt; i32 {
+    x * 3
+}
+
+fn main() {
+    let offset = 10;
+    println!(&quot;{}&quot;, apply(|x| x + offset, 5));
+    println!(&quot;{}&quot;, apply(triple, 5));
+
+    let mut beeps = 0;
+    repeat(3, || beeps += 1);
+    println!(&quot;beeps: {beeps}&quot;);
+
+    let report = String::from(&quot;all systems go&quot;);
+    println!(&quot;{}&quot;, finish(move || report));
+}
+</code></pre>
+<pre><code class="language-text">15
+15
+beeps: 3
+all systems go
+</code></pre>
+<ul>
+<li><code>F: Fn(i32) -&gt; i32</code> reads &quot;F is something callable that takes an <code>i32</code> and returns an <code>i32</code>&quot;. The bound looks like a function signature.</li>
+<li><code>repeat</code> calls <code>f</code> several times and <code>f</code> changes things, so it asks for <code>FnMut</code>, and its parameter is <code>mut f</code>.</li>
+<li><code>finish</code> calls <code>f</code> only once, so <code>FnOnce</code> is enough. <code>move || report</code> hands <code>report</code> back to the caller, giving it away, so that closure is <em>only</em> <code>FnOnce</code>: it couldn&#39;t be passed to <code>apply</code> or <code>repeat</code>.</li>
+<li><code>apply(triple, 5)</code> passes a plain function where a closure is expected.</li>
+</ul>
+<p><strong>Which bound should your function ask for?</strong> The loosest one that works for <em>your</em> code, because that accepts the most closures: <code>FnOnce</code> if you call it once, <code>FnMut</code> if you call it repeatedly, <code>Fn</code> only when you need shared access (for example, calling it from several threads at once). The standard library does exactly this: <code>Option::unwrap_or_else</code> takes an <code>FnOnce</code>, <code>Vec::retain</code> takes an <code>FnMut</code>.</p>
+<p>You can also write the parameter as <code>f: impl Fn(i32) -&gt; i32</code>. It means the same as the generic version, just shorter.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Passing an <code>FnOnce</code> closure where <code>Fn</code> is needed:</strong></li>
+</ul>
+<pre><code class="language-rust-error">fn call_twice&lt;F: Fn()&gt;(f: F) {
+    f();
+    f();
+}
+
+fn main() {
+    let name = String::from(&quot;Ferris&quot;);
+    let consume = move || {
+        let owned = name;
+        println!(&quot;{owned}&quot;);
+    };
+    call_twice(consume);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0525]: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce`
+</code></pre>
+<p><code>let owned = name;</code> moves the <code>String</code> out of the closure, so a second call would have nothing left to move. Borrow instead (<code>println!(&quot;{name}&quot;)</code>) and the closure becomes <code>Fn</code>.</p>
+<ul>
+<li><strong>Calling an <code>FnOnce</code> closure twice:</strong></li>
+</ul>
+<pre><code class="language-rust-error">fn main() {
+    let report = String::from(&quot;done&quot;);
+    let send = move || report;
+    let first = send();
+    let second = send();
+    println!(&quot;{first} {second}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0382]: use of moved value: `send`
+</code></pre>
+<ul>
+<li><strong>Forgetting <code>mut</code> on an <code>FnMut</code> parameter</strong>: <code>fn repeat&lt;F: FnMut()&gt;(times: usize, f: F)</code> fails with <code>cannot borrow `f` as mutable</code>. Write <code>mut f: F</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>fn apply_twice&lt;F: Fn(i32) -&gt; i32&gt;(f: F, x: i32) -&gt; i32</code>. It calls <code>f</code> on <code>x</code>, then calls <code>f</code> again on that result. For example, <code>apply_twice(|x| x + 3, 10)</code> is <code>16</code>.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>fn call_n_times&lt;F: FnMut()&gt;(n: usize, f: F)</code> that calls <code>f</code> exactly <code>n</code> times. The tests pass closures that change captured variables, like <code>|| count += 1</code>. (Calling an <code>FnMut</code> needs mutable access: you&#39;ll have to change the parameter a little.)</p>
+
+<h3>Challenge 3</h3>
+<p>Network calls fail sometimes, so services <strong>retry</strong> them. Write</p>
+<pre><code>fn retry&lt;F: FnMut() -&gt; Result&lt;u32, String&gt;&gt;(attempts: u32, op: F) -&gt; Result&lt;u32, String&gt;
+</code></pre>
+<p>It calls <code>op</code> up to <code>attempts</code> times and returns the first <code>Ok</code> it gets, without calling <code>op</code> again after that. If every attempt fails, it returns the last <code>Err</code>. If <code>attempts</code> is <code>0</code>, it returns <code>Err(String::from(&quot;no attempts&quot;))</code> without calling <code>op</code> at all.</p>
+
+<p><a href="/RustArena/learn/closures/move-closures">Previous: move closures</a> <a href="/RustArena/learn/closures/returning-closures">Next: Returning closures</a></p></main></div>
+  </body>
+</html>

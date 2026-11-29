@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Rust error E0308: mismatched types | RustArena</title>
+    <meta name="description" content="What Rust's E0308 mismatched types error means, how to read expected vs found, and fixes for the most common causes." />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/topics/e0308-mismatched-types/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Rust error E0308: mismatched types | RustArena" />
+    <meta property="og:description" content="What Rust's E0308 mismatched types error means, how to read expected vs found, and fixes for the most common causes." />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/topics/e0308-mismatched-types/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rust error E0308: mismatched types","description":"What Rust's E0308 mismatched types error means, how to read expected vs found, and fixes for the most common causes.","proficiencyLevel":"Beginner","programmingLanguage":"Rust","inLanguage":"en","isAccessibleForFree":true,"url":"https://alecuba16.github.io/RustArena/topics/e0308-mismatched-types/","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"}}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/topics">Topics</a> › Rust</nav>
+<h1>Rust error E0308: mismatched types</h1>
+<p>What Rust's E0308 mismatched types error means, how to read expected vs found, and fixes for the most common causes.</p>
+<p><strong>E0308</strong> means an expression has a different type from the one the compiler needed at that spot. It&#39;s the most common Rust error, and the message always has the same shape: <strong>expected</strong> X, <strong>found</strong> Y.</p>
+<ul>
+<li><strong>expected</strong> comes from something you wrote earlier: a type annotation, a function signature, the first branch of an <code>if</code>.</li>
+<li><strong>found</strong> is the type of the expression underlined with <code>^^^</code>.</li>
+</ul>
+<p>So the fix is either to change the expression to produce the expected type, or to change what you declared.</p>
+<h2>Cause 1: a semicolon after the return value</h2>
+<pre><code class="language-rust-error">fn total(a: i32, b: i32) -&gt; i32 {
+    a + b;
+}
+
+fn main() {
+    println!(&quot;{}&quot;, total(1, 2));
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+ --&gt; src/main.rs:1:29
+  |
+1 | fn total(a: i32, b: i32) -&gt; i32 {
+  |    -----                    ^^^ expected `i32`, found `()`
+  |    |
+  |    implicitly returns `()` as its body has no tail or `return` expression
+2 |     a + b;
+  |          - help: remove this semicolon to return this value
+</code></pre>
+<p>&quot;found <code>()</code>&quot; almost always means a stray semicolon or a missing <code>else</code>. Delete the <code>;</code>.</p>
+<h2>Cause 2: mixing number types</h2>
+<p>Rust never converts numbers implicitly, so <code>i32 + i64</code>, or an <code>i32</code> passed where a <code>usize</code> is expected, is an error. Convert one side: <code>i64::from(a) + b</code>, or <code>index as usize</code>. (Mixed arithmetic also reports E0277, &quot;cannot add <code>i64</code> to <code>i32</code>&quot;.)</p>
+<h2>Cause 3: <code>&amp;str</code> vs <code>String</code></h2>
+<p><code>let name: String = &quot;Ferris&quot;;</code> says expected <code>String</code>, found <code>&amp;str</code>. Use <code>&quot;Ferris&quot;.to_string()</code> or <code>String::from(&quot;Ferris&quot;)</code>. The reverse (a <code>String</code> passed to a <code>&amp;str</code> parameter) is fixed by borrowing: <code>greet(&amp;name)</code>.</p>
+<h2>Cause 4: <code>Option</code> or <code>Result</code> used as a plain value</h2>
+<pre><code class="language-rust-error">fn main() {
+    let scores = vec![10, 20, 30];
+    let first: i32 = scores.first();
+    println!(&quot;{first}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: mismatched types
+</code></pre>
+<p><code>first()</code> returns <code>Option&lt;&amp;i32&gt;</code> because the vector might be empty. Handle the <code>None</code> case: <code>scores.first().copied().unwrap_or(0)</code>, or <code>if let Some(&amp;first) = scores.first() { ... }</code>.</p>
+<h2>Cause 5: branches of different types</h2>
+<pre><code class="language-rust-error">fn main() {
+    let lives = 3;
+    let label = if lives &gt; 0 { &quot;alive&quot; } else { 0 };
+    println!(&quot;{label}&quot;);
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0308]: `if` and `else` have incompatible types
+</code></pre>
+<p>Every arm of an <code>if</code> or <code>match</code> used as a value must have the same type. The same goes for <code>match</code> arms.</p>
+<h2>Cause 6: a reference where a value is expected (or the reverse)</h2>
+<p>Expected <code>i32</code>, found <code>&amp;i32</code> happens when iterating with <code>for x in &amp;v</code> and passing <code>x</code> to a function taking <code>i32</code>. Dereference with <code>*x</code>, or iterate with <code>.iter().copied()</code>. Expected <code>&amp;str</code>, found <code>String</code>: add <code>&amp;</code>.</p>
+<h2>How to fix it fast</h2>
+<ol>
+<li>Read the <code>expected</code> and <code>found</code> types, and find where the expected type came from (rustc points at it with <code>---- expected due to this</code>).</li>
+<li>Check the <code>help:</code> lines; rustc often suggests the exact conversion (<code>.to_string()</code>, <code>.into()</code>, removing a <code>;</code>).</li>
+<li>If you&#39;re unsure of a type, annotate a variable with a wrong type on purpose, like <code>let x: () = value;</code>. The error tells you the real type.</li>
+</ol>
+
+<h2>Example</h2>
+<pre><code>fn total(a: i32, b: i32) -&gt; i32 {
+    a + b
+}
+
+fn describe(lives: i32) -&gt; String {
+    let label = if lives &gt; 0 { &quot;alive&quot; } else { &quot;out&quot; };
+    format!(&quot;{label} with {lives} lives&quot;)
+}
+
+fn main() {
+    let small: i32 = 7;
+    let big: i64 = 5_000_000_000;
+    println!(&quot;{}&quot;, total(1, 2));
+    println!(&quot;{}&quot;, i64::from(small) + big);
+
+    let name: String = &quot;Ferris&quot;.to_string();
+    println!(&quot;{}&quot;, describe(3));
+    println!(&quot;{name} {}&quot;, describe(0));
+
+    let scores = vec![10, 20, 30];
+    let first: i32 = scores.first().copied().unwrap_or(0);
+    let none: Vec&lt;i32&gt; = Vec::new();
+    println!(&quot;{first} {}&quot;, none.first().copied().unwrap_or(0));
+
+    let mut sum = 0;
+    for s in &amp;scores {
+        sum += *s;
+    }
+    println!(&quot;sum {sum}&quot;);
+}
+</code></pre>
+<p>Output:</p>
+<pre><code>3
+5000000007
+alive with 3 lives
+Ferris out with 0 lives
+10 0
+sum 60
+</code></pre>
+<h2>Practice it</h2><ul><li><a href="/RustArena/learn/functions/defining-and-calling-functions">Lesson: Functions</a></li><li><a href="/RustArena/learn/types/integer-types-and-literals">Lesson: Numbers, Booleans and Characters</a></li></ul></main></div>
+  </body>
+</html>

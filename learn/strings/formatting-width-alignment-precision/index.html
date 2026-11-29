@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Formatting: width, alignment, precision · Strings in depth (Rust) | RustArena</title>
+    <meta name="description" content="Inside {} you can add a format spec after a colon: {:&gt;8}, {:.2}, {:08.3}. It controls width, alignment, padding, precision, sign and number base. It…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/strings/formatting-width-alignment-precision/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Formatting: width, alignment, precision · Strings in depth (Rust) | RustArena" />
+    <meta property="og:description" content="Inside {} you can add a format spec after a colon: {:&gt;8}, {:.2}, {:08.3}. It controls width, alignment, padding, precision, sign and number base. It…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/strings/formatting-width-alignment-precision/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Formatting: width, alignment, precision","description":"Inside {} you can add a format spec after a colon: {:>8}, {:.2}, {:08.3}. It controls width, alignment, padding, precision, sign and number base. It…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/strings/formatting-width-alignment-precision/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Strings in depth</nav>
+<p>Step 6 of 7</p>
+<h1>Formatting: width, alignment, precision</h1>
+<p>Inside <code>{}</code> you can add a <strong>format spec</strong> after a colon: <code>{:&gt;8}</code>, <code>{:.2}</code>, <code>{:08.3}</code>. It controls width, alignment, padding, precision, sign and number base. It works the same in <code>println!</code>, <code>format!</code>, <code>write!</code> and <code>panic!</code>.</p>
+<pre><code class="language-rust">fn main() {
+    let rows = [(&quot;Crab plush&quot;, 4, 12.5), (&quot;Rust mug&quot;, 12, 9.99), (&quot;Sticker&quot;, 150, 0.5)];
+    println!(&quot;{:&lt;12}|{:&gt;5}|{:&gt;8}&quot;, &quot;item&quot;, &quot;qty&quot;, &quot;price&quot;);
+    println!(&quot;{}&quot;, &quot;-&quot;.repeat(27));
+    for (name, qty, price) in rows {
+        println!(&quot;{:&lt;12}|{:&gt;5}|{:&gt;8.2}&quot;, name, qty, price);
+    }
+}
+</code></pre>
+<pre><code class="language-text">item        |  qty|   price
+---------------------------
+Crab plush  |    4|   12.50
+Rust mug    |   12|    9.99
+Sticker     |  150|    0.50
+</code></pre>
+<ul>
+<li><code>{:&lt;12}</code> pads to <strong>width</strong> 12, aligned left; <code>{:&gt;5}</code> aligns right; <code>{:^9}</code> centers.</li>
+<li><code>{:&gt;8.2}</code> combines width 8 with <strong>precision</strong> 2 (two decimals).</li>
+<li>Without an alignment, text is left-aligned and numbers right-aligned.</li>
+<li>The width is a <strong>minimum</strong>: a longer value is printed in full, never cut.</li>
+</ul>
+<h2>The rest of the toolbox</h2>
+<pre><code class="language-rust">fn main() {
+    println!(&quot;[{:^9}]&quot;, &quot;crab&quot;);
+    println!(&quot;[{:*&lt;8}]&quot;, &quot;ok&quot;);
+    println!(&quot;[{:05}]&quot;, 42);
+    println!(&quot;[{:+}] [{:+}]&quot;, 7, -7);
+    println!(&quot;{:x} {:X} {:#x} {:o}&quot;, 255, 255, 255, 8);
+    println!(&quot;{:b} {:#010b}&quot;, 5, 5);
+    let width = 8;
+    println!(&quot;[{:&gt;width$.2}]&quot;, 3.14159);
+    let name = &quot;ana&quot;;
+    println!(&quot;[{name:&gt;6}] [{:.3}]&quot;, &quot;crabby&quot;);
+}
+</code></pre>
+<pre><code class="language-text">[  crab   ]
+[ok******]
+[00042]
+[+7] [-7]
+ff FF 0xff 10
+101 0b00000101
+[    3.14]
+[   ana] [cra]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Spec</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{:*&lt;8}</code></td>
+<td><strong>fill</strong> character <code>*</code> (any char), then alignment and width</td>
+</tr>
+<tr>
+<td><code>{:05}</code></td>
+<td>pad a number with zeros to width 5</td>
+</tr>
+<tr>
+<td><code>{:+}</code></td>
+<td>always show the sign</td>
+</tr>
+<tr>
+<td><code>{:x}</code> <code>{:X}</code> <code>{:o}</code> <code>{:b}</code></td>
+<td>hexadecimal (lower/upper), octal, binary</td>
+</tr>
+<tr>
+<td><code>{:#x}</code> <code>{:#b}</code></td>
+<td>with the <code>0x</code> / <code>0b</code> prefix (the prefix counts toward the width)</td>
+</tr>
+<tr>
+<td><code>{:&gt;width$}</code></td>
+<td>width taken from a variable named <code>width</code></td>
+</tr>
+<tr>
+<td><code>{name:&gt;6}</code></td>
+<td>inline argument with a spec</td>
+</tr>
+<tr>
+<td><code>{:.3}</code> on text</td>
+<td>at most 3 characters: the one way to <em>cut</em> text in a format</td>
+</tr>
+</tbody></table>
+<p>Width counts <code>char</code>s, not bytes, so <code>é</code> takes one column. (Emoji and CJK characters often take two columns on screen, which <code>format!</code> can&#39;t know about.)</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>{:2}</code> versus <code>{:.2}</code>.</strong> The first is a width of 2; the second is 2 decimals.</li>
+<li><strong>Expecting a narrow width to truncate.</strong> <code>{:3}</code> on <code>&quot;crabby&quot;</code> prints all six letters. Use <code>{:.3}</code> to cut.</li>
+<li><strong>Money in floats.</strong> <code>0.1 + 0.2</code> isn&#39;t exactly <code>0.3</code> in binary floating point. Formatting with <code>{:.2}</code> hides it on screen, but real billing code stores whole cents in integers.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Print a receipt table. Each input line is <code>name,qty,unit_price</code> (prices with decimals). Print a header, a separator, one row per item with its line total (qty times unit price), another separator and the grand total, laid out like this:</p>
+<pre><code>item          qty    price    total
+-----------------------------------
+Crab plush      4    12.50    50.00
+Rust mug       12     9.99   119.88
+-----------------------------------
+total                        169.88
+</code></pre>
+<p>Columns: item left-aligned in 12, qty right-aligned in 5, price and total right-aligned in 9 with 2 decimals. The separator is 35 dashes; the last line is <code>total</code> left-aligned in 26 followed by the grand total right-aligned in 9 with 2 decimals.</p>
+
+<h3>Challenge 2</h3>
+<p>Fill in the four format specs so the program prints exactly:</p>
+<pre><code>[   right]
+[   mid    ]
+[0003.142]
+[0xbeef]
+</code></pre>
+
+<h3>Challenge 3</h3>
+<p>Write <code>fn progress_bar(done: u32, total: u32, width: usize) -&gt; String</code> for a command-line tool. The percentage is <code>done * 100 / total</code> (rounded down; treat <code>total == 0</code> as 100%). The bar has <code>width</code> characters: <code>width * percent / 100</code> of them <code>#</code>, the rest <code>-</code>. After the bar comes a space and the percentage right-aligned in 3 columns, then <code>%</code>:</p>
+<pre><code>[#####-----]  50%
+</code></pre>
+
+<p><a href="/RustArena/learn/strings/building-strings">Previous: Building strings</a> <a href="/RustArena/learn/strings/display-versus-debug">Next: Display versus Debug</a></p></main></div>
+  </body>
+</html>

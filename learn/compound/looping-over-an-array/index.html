@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Looping over an array · Tuples, Arrays and a First Vec (Rust) | RustArena</title>
+    <meta name="description" content="Arrays shine when you combine them with loops: one piece of code that handles every element, however many there are. There are two ways to loop. Loop…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/compound/looping-over-an-array/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Looping over an array · Tuples, Arrays and a First Vec (Rust) | RustArena" />
+    <meta property="og:description" content="Arrays shine when you combine them with loops: one piece of code that handles every element, however many there are. There are two ways to loop. Loop…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/compound/looping-over-an-array/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Looping over an array","description":"Arrays shine when you combine them with loops: one piece of code that handles every element, however many there are. There are two ways to loop. Loop…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/compound/looping-over-an-array/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Foundations › Tuples, Arrays and a First Vec</nav>
+<p>Step 4 of 6</p>
+<h1>Looping over an array</h1>
+<p>Arrays shine when you combine them with loops: one piece of code that handles every element, however many there are. There are two ways to loop.</p>
+<h2>Loop over the elements</h2>
+<pre><code class="language-rust">fn main() {
+    let temps = [18, 21, 19, 25, 23];
+    let mut sum = 0;
+    for t in temps {
+        sum += t;
+    }
+    println!(&quot;sum: {sum}&quot;);
+    println!(&quot;average: {:.1}&quot;, sum as f64 / temps.len() as f64);
+}
+</code></pre>
+<pre><code class="language-text">sum: 106
+average: 21.2
+</code></pre>
+<p><code>for t in temps</code> runs the body once per element, in order, with <code>t</code> set to each one. No index, so no way to go out of bounds. This is the pattern for totals, counts and searches. Note the average: both numbers are converted to <code>f64</code> with <code>as</code> so the division keeps its fraction.</p>
+<h2>Loop over the indexes</h2>
+<p>When you need the <strong>position</strong> as well as the value, loop over the range <code>0..temps.len()</code>, which is exactly the valid indexes (0, 1, 2, 3, 4):</p>
+<pre><code class="language-rust">fn main() {
+    let temps = [18, 21, 19, 25, 23];
+    let mut hottest = 0; // index of the hottest day so far
+    for i in 0..temps.len() {
+        if temps[i] &gt; temps[hottest] {
+            hottest = i;
+        }
+    }
+    println!(&quot;hottest: day {} with {} degrees&quot;, hottest + 1, temps[hottest]);
+}
+</code></pre>
+<pre><code class="language-text">hottest: day 4 with 25 degrees
+</code></pre>
+<h2>Changing every element</h2>
+<p>In <code>for t in temps</code>, <code>t</code> is a <strong>copy</strong> of each element: changing <code>t</code> doesn&#39;t touch the array. To change the elements, use the index:</p>
+<pre><code class="language-rust">fn main() {
+    let mut prices = [120, 75, 300];
+    for i in 0..prices.len() {
+        prices[i] = prices[i] * 110 / 100; // +10%, in whole cents
+    }
+    println!(&quot;{:?}&quot;, prices);
+}
+</code></pre>
+<pre><code class="language-text">[132, 82, 330]
+</code></pre>
+<p><strong>At work:</strong> Rust programmers write <code>for x in array</code> whenever they don&#39;t need the index. Clippy&#39;s <code>needless_range_loop</code> lint points out index loops that could be simpler, and suggests iterator methods (<code>.iter()</code>, <code>.iter_mut()</code>, <code>.enumerate()</code>) that you&#39;ll learn in modules 16 and 27. Until then, index loops are the right tool when you need the position or want to change elements.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>0..=temps.len()</code></strong> goes one step too far: the last round asks for <code>temps[5]</code> and panics. Use <code>0..temps.len()</code>.</li>
+<li><strong>Starting a maximum at 0.</strong> If every value is negative (a cold week: -5, -2, -9), a &quot;max&quot; that starts at 0 never changes and reports 0, which isn&#39;t even in the array. Start from the first element instead: <code>let mut max = temps[0];</code></li>
+<li><strong>Expecting <code>for t in temps</code> to change the array.</strong> It works on copies; use the index form.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write <code>count_above(temps, limit)</code>, which returns how many of the seven days were <strong>strictly</strong> warmer than <code>limit</code>. For example, with temperatures <code>[18, 25, 30, 22, 31, 19, 26]</code> and limit <code>25</code>, three days (30, 31 and 26) count.</p>
+
+<h3>Challenge 2</h3>
+<p>Write <code>max_value(values)</code>, which returns the largest of six numbers. Careful: the numbers can all be negative.</p>
+
+<h3>Challenge 3</h3>
+<p>A sale takes 20% off every price. Prices are whole cents, so compute the new price with integer math: <code>price * 80 / 100</code>. Change the array <strong>itself</strong> with an index loop, then print the array and the new total:</p>
+<pre><code>[96, 60, 240, 36]
+total: 432
+</code></pre>
+
+<p><a href="/RustArena/learn/compound/arrays-a-fixed-row-of-values">Previous: Arrays: a fixed row of values</a> <a href="/RustArena/learn/compound/grids-arrays-of-arrays">Next: Grids: arrays of arrays</a></p></main></div>
+  </body>
+</html>

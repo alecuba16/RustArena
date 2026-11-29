@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Method chaining · Methods (Rust) | RustArena</title>
+    <meta name="description" content="You've chained calls before: line.trim().touppercase() calls touppercase on whatever trim returned. Your own methods can be designed for chaining too, by…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/methods/method-chaining/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Method chaining · Methods (Rust) | RustArena" />
+    <meta property="og:description" content="You've chained calls before: line.trim().touppercase() calls touppercase on whatever trim returned. Your own methods can be designed for chaining too, by…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/methods/method-chaining/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Method chaining","description":"You've chained calls before: line.trim().touppercase() calls touppercase on whatever trim returned. Your own methods can be designed for chaining too, by…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/methods/method-chaining/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Structuring data › Methods</nav>
+<p>Step 6 of 7</p>
+<h1>Method chaining</h1>
+<p>You&#39;ve chained calls before: <code>line.trim().to_uppercase()</code> calls <code>to_uppercase</code> on whatever <code>trim</code> returned. Your own methods can be designed for chaining too, by returning the value itself.</p>
+<h2>Builders: take self, return Self</h2>
+<p>A method that takes <code>mut self</code> and returns <code>Self</code> changes the value and hands it back, ready for the next call:</p>
+<pre><code class="language-rust">struct Request {
+    url: String,
+    method: String,
+    timeout_secs: u32,
+    retries: u32,
+}
+
+impl Request {
+    fn get(url: &amp;str) -&gt; Self {
+        Self {
+            url: url.to_string(),
+            method: String::from(&quot;GET&quot;),
+            timeout_secs: 30,
+            retries: 0,
+        }
+    }
+
+    fn timeout(mut self, secs: u32) -&gt; Self {
+        self.timeout_secs = secs;
+        self
+    }
+
+    fn retries(mut self, n: u32) -&gt; Self {
+        self.retries = n;
+        self
+    }
+
+    fn describe(&amp;self) -&gt; String {
+        format!(&quot;{} {} (timeout {}s, {} retries)&quot;, self.method, self.url, self.timeout_secs, self.retries)
+    }
+}
+
+fn main() {
+    let req = Request::get(&quot;https://example.com/api&quot;)
+        .timeout(5)
+        .retries(3);
+    println!(&quot;{}&quot;, req.describe());
+    let quick = Request::get(&quot;https://example.com/health&quot;);
+    println!(&quot;{}&quot;, quick.describe());
+}
+</code></pre>
+<pre><code class="language-text">GET https://example.com/api (timeout 5s, 3 retries)
+GET https://example.com/health (timeout 30s, 0 retries)
+</code></pre>
+<ul>
+<li><code>mut self</code> means &quot;I own this value, and I&#39;ll change it&quot;. It&#39;s the same <code>mut</code> you&#39;d put on any parameter: the caller doesn&#39;t need a <code>mut</code> variable, because ownership moves into the method.</li>
+<li>The last line, <code>self</code>, returns the value so the next method can take it.</li>
+<li>Settings you don&#39;t call keep their defaults (<code>quick</code> has 30 seconds and 0 retries). That&#39;s why this style is popular for configuration with many optional settings: it&#39;s the <strong>builder pattern</strong>, used by HTTP clients, CLI parsers and database drivers. You&#39;ll study it more in the design patterns module.</li>
+<li><code>cargo fmt</code> puts each call of a long chain on its own line, starting with the dot, as above.</li>
+</ul>
+<h2>Changing in place: take &amp;mut self, return &amp;mut Self</h2>
+<p>When you want to keep a variable and change it several times, return <code>&amp;mut Self</code> instead:</p>
+<pre><code class="language-rust">struct Tally {
+    total: u32,
+    count: u32,
+}
+
+impl Tally {
+    fn add(&amp;mut self, value: u32) -&gt; &amp;mut Self {
+        self.total += value;
+        self.count += 1;
+        self
+    }
+}
+
+fn main() {
+    let mut t = Tally { total: 0, count: 0 };
+    t.add(5).add(10).add(20);
+    println!(&quot;{} values, total {}&quot;, t.count, t.total);
+}
+</code></pre>
+<pre><code class="language-text">3 values, total 35
+</code></pre>
+<p>Here <code>self</code> is already a <code>&amp;mut Tally</code>, so returning <code>self</code> hands the same mutable borrow to the next call.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting to return <code>self</code></strong>: the method then returns <code>()</code>, and the compiler says <code>error[E0308]: mismatched types</code> with <code>expected `Request`, found `()` </code>. End the method with <code>self</code>.</li>
+<li><strong>Forgetting <code>mut</code> on <code>self</code></strong>: <code>error[E0594]: cannot assign to `self.timeout_secs`, as `self` is not declared as mutable</code>. Write <code>mut self</code>.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write a builder for alert messages. <code>Message::new(to)</code> starts with an empty subject and <code>urgent</code> false. <code>subject(text)</code> sets the subject and <code>urgent()</code> marks the message as urgent; both take <code>mut self</code> and return <code>Self</code>. <code>preview</code> builds a one-line summary:</p>
+<ul>
+<li><code>subject -&gt; to</code>, for example <code>Disk full -&gt; ops@example.com</code></li>
+<li>with <code>[URGENT] </code> in front when urgent: <code>[URGENT] Disk full -&gt; ops@example.com</code></li>
+<li><code>(no subject)</code> instead of the subject when it&#39;s empty (<code>self.subject.is_empty()</code> is true for an empty String).</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<p>Write <code>Stats</code>, which records numbers in place with chainable calls:</p>
+<ul>
+<li><code>fn new() -&gt; Self</code>: no values yet: count 0, total 0, <code>highest</code> set to <code>i32::MIN</code>.</li>
+<li><code>fn record(&amp;mut self, value: i32) -&gt; &amp;mut Self</code>: counts the value, adds it to <code>total</code>, updates <code>highest</code>, and returns <code>self</code> for chaining.</li>
+<li><code>fn average(&amp;self) -&gt; i32</code>: <code>total / count</code> (integer division), or 0 when nothing has been recorded.</li>
+</ul>
+
+<h3>Challenge 3</h3>
+<p>Write a pizza order builder from scratch:</p>
+<ul>
+<li><code>fn new(size_cm: u32) -&gt; Self</code>: no toppings, no extra cheese.</li>
+<li><code>fn topping(mut self, name: &amp;str) -&gt; Self</code>: adds a topping (you can add several).</li>
+<li><code>fn extra_cheese(mut self) -&gt; Self</code></li>
+<li><code>fn price_cents(&amp;self) -&gt; u32</code>: 800 for a pizza up to 30 cm, 1100 above that, plus 150 per topping, plus 100 for extra cheese.</li>
+</ul>
+
+<p><a href="/RustArena/learn/methods/getters-invariants-and-multiple-impl-blocks">Previous: Getters, invariants and multiple impl blocks</a> <a href="/RustArena/learn/methods/putting-it-together-a-bank-account-program">Next: Putting it together: a bank account program</a></p></main></div>
+  </body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>Dyn compatibility (object safety) · Trait Objects (Rust) | RustArena</title>
+    <meta name="description" content="Not every trait can be used as dyn Trait. To call methods through a vtable, the compiler must be able to build that table without knowing the concrete…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/trait-objects/dyn-compatibility-object-safety/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Dyn compatibility (object safety) · Trait Objects (Rust) | RustArena" />
+    <meta property="og:description" content="Not every trait can be used as dyn Trait. To call methods through a vtable, the compiler must be able to build that table without knowing the concrete…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/trait-objects/dyn-compatibility-object-safety/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Dyn compatibility (object safety)","description":"Not every trait can be used as dyn Trait. To call methods through a vtable, the compiler must be able to build that table without knowing the concrete…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/trait-objects/dyn-compatibility-object-safety/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Errors and abstraction › Trait Objects</nav>
+<p>Step 5 of 7</p>
+<h1>Dyn compatibility (object safety)</h1>
+<p>Not every trait can be used as <code>dyn Trait</code>. To call methods through a vtable, the compiler must be able to build that table without knowing the concrete type. A trait that allows it is <strong>dyn compatible</strong> (older docs and blog posts call it <strong>object safe</strong>).</p>
+<pre><code class="language-rust-error">trait Shape {
+    fn area(&amp;self) -&gt; f64;
+    fn scaled(&amp;self, k: f64) -&gt; Self;
+}
+
+struct Circle {
+    radius: f64,
+}
+
+impl Shape for Circle {
+    fn area(&amp;self) -&gt; f64 {
+        3.0 * self.radius * self.radius
+    }
+    fn scaled(&amp;self, k: f64) -&gt; Self {
+        Circle { radius: self.radius * k }
+    }
+}
+
+fn main() {
+    let shapes: Vec&lt;Box&lt;dyn Shape&gt;&gt; = vec![Box::new(Circle { radius: 1.0 })];
+    println!(&quot;{}&quot;, shapes.len());
+}
+</code></pre>
+<pre><code class="language-compiler">error[E0038]: the trait `Shape` is not dyn compatible
+  |
+  |     fn scaled(&amp;self, k: f64) -&gt; Self;
+  |                                 ^^^^ ...because method `scaled` references the `Self` type in its return type
+</code></pre>
+<p>Through a <code>dyn Shape</code>, what would <code>scaled</code> return? A <code>Circle</code>? A <code>Square</code>? Its size isn&#39;t known at compile time, so there&#39;s no way to call it. The main rules, each with the same reason behind it:</p>
+<ul>
+<li><strong>No <code>Self</code> in the return type</strong> (or in arguments other than the receiver): the concrete type is unknown. <code>Clone</code> is the famous example: <code>fn clone(&amp;self) -&gt; Self</code>.</li>
+<li><strong>No generic methods</strong> like <code>fn log&lt;T: Display&gt;(&amp;self, value: T)</code>: there would be one version per <code>T</code>, infinitely many, and a vtable can&#39;t hold them all.</li>
+<li><strong>No functions without <code>self</code></strong> like <code>fn new() -&gt; Self</code>: there&#39;s no value to find a vtable through.</li>
+<li><strong>The trait can&#39;t require <code>Sized</code></strong>, so <code>trait Shape: Clone</code> is not dyn compatible either (<code>Clone</code> requires <code>Sized</code>).</li>
+</ul>
+<h2>The fixes</h2>
+<ol>
+<li><strong>Exclude a method from the vtable</strong> with <code>where Self: Sized</code>. It can still be called on concrete types, just not through <code>dyn</code>:</li>
+</ol>
+<pre><code class="language-rust">trait Shape {
+    fn area(&amp;self) -&gt; f64;
+    fn scaled(&amp;self, k: f64) -&gt; Self
+    where
+        Self: Sized;
+}
+
+struct Circle {
+    radius: f64,
+}
+
+impl Shape for Circle {
+    fn area(&amp;self) -&gt; f64 {
+        3.0 * self.radius * self.radius
+    }
+    fn scaled(&amp;self, k: f64) -&gt; Self {
+        Circle { radius: self.radius * k }
+    }
+}
+
+fn main() {
+    let big = Circle { radius: 1.0 }.scaled(2.0);
+    let shapes: Vec&lt;Box&lt;dyn Shape&gt;&gt; = vec![Box::new(Circle { radius: 1.0 }), Box::new(big)];
+    for s in &amp;shapes {
+        println!(&quot;{}&quot;, s.area());
+    }
+}
+</code></pre>
+<pre><code class="language-text">3
+12
+</code></pre>
+<p>Calling <code>s.scaled(2.0)</code> on a <code>Box&lt;dyn Shape&gt;</code> would now give <code>error: the `scaled` method cannot be invoked on a trait object</code>.</p>
+<ol start="2">
+<li><strong>Replace a generic parameter with a trait object</strong>: <code>fn log(&amp;self, value: &amp;dyn Display)</code> instead of <code>fn log&lt;T: Display&gt;(&amp;self, value: T)</code>.</li>
+<li><strong>Return a box instead of <code>Self</code></strong>: to clone trait objects, add <code>fn clone_box(&amp;self) -&gt; Box&lt;dyn Shape&gt;</code> and implement it as <code>Box::new(self.clone())</code>.</li>
+<li><strong>Split the trait</strong>: keep the dyn-friendly methods in one trait and put constructors or generic helpers in another.</li>
+</ol>
+
+<h2>Your task</h2>
+<p><code>Widget</code> can&#39;t be used as <code>dyn Widget</code>, so <code>render_all</code> doesn&#39;t compile. Make it dyn compatible <strong>without removing any method</strong>: change <code>with_label</code> to take <code>label: &amp;dyn Display</code> instead of a generic, and keep <code>duplicate</code> callable on concrete widgets with <code>where Self: Sized</code>. Update both impls to match.</p>
+
+<h3>Challenge 2</h3>
+<p><code>Clone</code> isn&#39;t dyn compatible, so you can&#39;t call <code>.clone()</code> on a <code>Box&lt;dyn Shape&gt;</code>. The standard workaround is a <code>clone_box</code> method. <code>Circle</code> already has it; implement <code>clone_box</code> for <code>Square</code>, and write <code>fn duplicate_all(shapes: &amp;[Box&lt;dyn Shape&gt;]) -&gt; Vec&lt;Box&lt;dyn Shape&gt;&gt;</code> that returns a copy of every shape.</p>
+
+<h3>Challenge 3</h3>
+<p>A key-value <code>Storage</code> trait should work as <code>&amp;mut dyn Storage</code>, but it also has a constructor <code>fn new() -&gt; Self</code>, which makes it not dyn compatible. Fix the trait (keep <code>new</code>, but exclude it from the vtable), implement it for <code>MemoryStorage</code> (backed by a <code>HashMap&lt;String, String&gt;</code>) and <code>NullStorage</code> (stores nothing; <code>get</code> always returns <code>None</code>), and write <code>fn save_all(store: &amp;mut dyn Storage, pairs: &amp;[(&amp;str, &amp;str)])</code>.</p>
+
+<p><a href="/RustArena/learn/trait-objects/trait-objects-in-structs-plugins">Previous: Trait objects in structs: plugins</a> <a href="/RustArena/learn/trait-objects/enums-or-trait-objects">Next: Enums or trait objects?</a></p></main></div>
+  </body>
+</html>

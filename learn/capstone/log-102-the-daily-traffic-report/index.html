@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/RustArena/favicon.svg" />
+    <link rel="manifest" href="/RustArena/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/RustArena/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0b09" />
+    <script>
+      // Apply the saved theme and text size before anything paints.
+      (function () {
+        var t = "system", z = 1;
+        try {
+          var s = JSON.parse(localStorage.getItem("rustarena-v1") || "{}").settings || {};
+          t = s.theme || "system";
+          z = s.textScale || 1;
+        } catch (e) {}
+        if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        r.style.setProperty("--scale", String(z));
+      })();
+    </script>
+    
+    
+    <script type="module" crossorigin src="/RustArena/assets/index-mdBTlEVR.js"></script>
+    <link rel="stylesheet" crossorigin href="/RustArena/assets/index-CLxNSep4.css">
+    <link rel="preload" as="font" type="font/woff2" href="/RustArena/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" crossorigin="">
+    <title>LOG-102: the daily traffic report · Capstone: Real Tickets (Rust) | RustArena</title>
+    <meta name="description" content="&gt; LOG-102: Daily traffic report &gt; &gt; Product managers want a morning summary of yesterday's traffic: how many requests, how many failed, which endpoints…" />
+    <link rel="canonical" href="https://alecuba16.github.io/RustArena/learn/capstone/log-102-the-daily-traffic-report/" />
+    <meta property="og:site_name" content="RustArena" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="LOG-102: the daily traffic report · Capstone: Real Tickets (Rust) | RustArena" />
+    <meta property="og:description" content="&gt; LOG-102: Daily traffic report &gt; &gt; Product managers want a morning summary of yesterday's traffic: how many requests, how many failed, which endpoints…" />
+    <meta property="og:url" content="https://alecuba16.github.io/RustArena/learn/capstone/log-102-the-daily-traffic-report/" />
+    <meta property="og:image" content="https://alecuba16.github.io/RustArena/og-image.png" />
+    <meta property="og:image:alt" content="RustArena: learn Rust by writing real code" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"LOG-102: the daily traffic report","description":"> LOG-102: Daily traffic report > > Product managers want a morning summary of yesterday's traffic: how many requests, how many failed, which endpoints…","learningResourceType":"Exercise","interactivityType":"active","isAccessibleForFree":true,"inLanguage":"en","programmingLanguage":"Rust","isPartOf":{"@type":"Course","name":"Learn Rust: from zero to job-ready","url":"https://alecuba16.github.io/RustArena/"},"url":"https://alecuba16.github.io/RustArena/learn/capstone/log-102-the-daily-traffic-report/"}</script>
+  </head>
+  <body>
+    <div id="root"><header class="topbar"><a class="brand" href="/RustArena/" aria-label="RustArena home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F98A1F"/><stop offset="0.5" stop-color="#E5531A"/><stop offset="1" stop-color="#B7410E"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bm)"/><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.22"/><path d="M5.2 15.4c-1.7-1.3-1.9-4-.4-5.6 1-1 2.4-1.2 3.6-.7l-1.3 2.3 2.4.4c.3 1.6-.4 3.2-1.8 3.9-.8.4-1.7.3-2.5-.3z" fill="#fff"/><path d="M26.8 15.4c1.7-1.3 1.9-4 .4-5.6-1-1-2.4-1.2-3.6-.7l1.3 2.3-2.4.4c-.3 1.6.4 3.2 1.8 3.9.8.4 1.7.3 2.5-.3z" fill="#fff"/><path d="M8.6 15.2l2.4 2.2M23.4 15.2l-2.4 2.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10.2 22.2l-2 2.6M12.6 23.2l-1.2 2.8M21.8 22.2l2 2.6M19.4 23.2l1.2 2.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8.6 20.4c0-3.9 3.3-7 7.4-7s7.4 3.1 7.4 7c0 1.9-3.3 3.3-7.4 3.3s-7.4-1.4-7.4-3.3zM9.6 16.6l.4-2.2 1.6 1M11.4 14.6l.9-2.1 1.3 1.4M14 13.4l1-1.9 1 1.9M17 13.4l1.3-1.4.9 2.1M19.4 14.6l1.6-1 .4 2.2" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle cx="13.3" cy="18.6" r="1.35" fill="#2b1206"/><circle cx="18.7" cy="18.6" r="1.35" fill="#2b1206"/></svg><span class="brand-name">Rust<b>Arena</b></span></a><nav class="nav" aria-label="Main"><a href="/RustArena/roadmap">Roadmap</a><a href="/RustArena/learn">Learn</a><a href="/RustArena/deathmatch">Deathmatch</a><a href="/RustArena/daily">Daily</a><a href="/RustArena/projects">Projects</a><a href="/RustArena/playground">Playground</a><a href="/RustArena/pro">Pro</a><a href="/RustArena/profile">Profile</a></nav></header><main id="main" class="main prerendered md"><nav aria-label="Breadcrumb"><a href="/RustArena/learn">Learn</a> › Capstone › Capstone: Real Tickets</nav>
+<p>Step 2 of 6</p>
+<h1>LOG-102: the daily traffic report</h1>
+<blockquote>
+<p><strong>LOG-102: Daily traffic report</strong></p>
+<p>Product managers want a morning summary of yesterday&#39;s traffic: how many requests, how many failed, which endpoints are busy and slow. The log comes in on standard input. Bad lines must not crash the report; count them instead.</p>
+</blockquote>
+<p>This is the bread and butter of backend work: read records, aggregate, print a table. The tools:</p>
+<ul>
+<li><strong>One struct per group</strong> you report on, updated as you read (count, total, max), kept in a <strong>BTreeMap</strong> so the rows come out sorted and the report is the same on every run.</li>
+<li><strong>Iterator adapters</strong> for one-off questions: <code>filter(...).count()</code>, <code>max_by_key</code>, <code>map(...).sum()</code>.</li>
+<li><strong>Format specifiers</strong> for aligned columns: <code>{:&lt;14}</code> pads on the right, <code>{:&gt;5}</code> on the left, <code>{:.1}</code> rounds to one decimal.</li>
+</ul>
+<pre><code class="language-rust">use std::collections::BTreeMap;
+
+#[derive(Default)]
+struct RegionStats {
+    orders: u32,
+    total_cents: u64,
+    biggest_cents: u64,
+}
+
+fn main() {
+    let sales = [(&quot;north&quot;, 1250), (&quot;south&quot;, 300), (&quot;north&quot;, 4990), (&quot;east&quot;, 2100), (&quot;south&quot;, 700)];
+    let mut by_region: BTreeMap&lt;&amp;str, RegionStats&gt; = BTreeMap::new();
+    for &amp;(region, cents) in &amp;sales {
+        let stats = by_region.entry(region).or_default();
+        stats.orders += 1;
+        stats.total_cents += cents;
+        stats.biggest_cents = stats.biggest_cents.max(cents);
+    }
+    println!(&quot;{:&lt;8}{:&gt;7}{:&gt;10}{:&gt;10}&quot;, &quot;region&quot;, &quot;orders&quot;, &quot;average&quot;, &quot;biggest&quot;);
+    for (region, s) in &amp;by_region {
+        let average = s.total_cents as f64 / s.orders as f64 / 100.0;
+        println!(&quot;{:&lt;8}{:&gt;7}{:&gt;10.2}{:&gt;10.2}&quot;, region, s.orders, average, s.biggest_cents as f64 / 100.0);
+    }
+    let big = sales.iter().filter(|&amp;&amp;(_, cents)| cents &gt;= 1000).count();
+    println!(&quot;{big} orders of 10.00 or more ({:.1}%)&quot;, big as f64 * 100.0 / sales.len() as f64);
+}
+</code></pre>
+<pre><code class="language-text">region   orders   average   biggest
+east          1     21.00     21.00
+north         2     31.20     49.90
+south         2      5.00      7.00
+3 orders of 10.00 or more (60.0%)
+</code></pre>
+<p><code>#[derive(Default)]</code> gives the struct a zeroed starting value, so <code>entry(...).or_default()</code> can create a fresh one the first time a region appears.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Printing a HashMap.</strong> The rows come out in a different order on every run, which makes reports impossible to diff and tests impossible to write.</li>
+<li><strong>Integer percentages.</strong> <code>2 * 100 / 7</code> is 28, not 28.6. Convert to <code>f64</code> first.</li>
+<li><strong>Dividing by zero.</strong> An empty log means 0 requests: handle it before computing averages.</li>
+<li><strong>Ties in <code>max_by_key</code>.</strong> When several items share the maximum, <code>max_by_key</code> returns the <strong>last</strong> one. To get the first, iterate in reverse (<code>.rev().max_by_key(...)</code>) or compare explicitly.</li>
+</ul>
+
+<h2>Your task</h2>
+<p>Write the report. The seed has the <code>LogEntry</code> parser from LOG-101 (simplified to <code>String</code> errors). Read every line of standard input; lines that don&#39;t parse (blank lines included) are <strong>skipped</strong> and counted. Print exactly:</p>
+<pre><code>requests: 7
+skipped: 1
+errors: 2 (28.6%)
+methods: GET 6, POST 1
+endpoints:
+  /api/orders     3 req  avg   240 ms  max   300 ms
+  /api/users      2 req  avg    45 ms  max    50 ms
+  /health         2 req  avg     1 ms  max     1 ms
+slowest: /api/orders 300 ms at 2026-10-01T09:00:07Z
+</code></pre>
+<ul>
+<li><code>errors</code> counts status codes of 500 and above; the percentage is of all valid requests, with one decimal.</li>
+<li><code>methods</code> lists each method with its count, alphabetically, separated by <code>, </code>.</li>
+<li>Endpoint rows are sorted by path and printed with <code>println!(&quot;  {:&lt;14}{:&gt;3} req  avg {:&gt;5} ms  max {:&gt;5} ms&quot;, path, count, avg, max)</code>, where <code>avg</code> is the integer average (total divided by count, rounded down).</li>
+<li><code>slowest</code> is the request with the highest latency; on a tie, the <strong>first</strong> one in the log.</li>
+<li>If there are no valid requests at all, print only the <code>requests</code> and <code>skipped</code> lines and then <code>no data</code>.</li>
+</ul>
+
+<h3>Challenge 2</h3>
+<blockquote>
+<p><strong>LOG-105: Requests per hour</strong></p>
+<p>The capacity planning team wants a quick text histogram of traffic per hour of the day.</p>
+</blockquote>
+<p>Write a program that reads the same log format from standard input and prints one line per hour that had traffic, in order: the hour as <code>HH:00</code>, a bar with one <code>#</code> per request, and the count:</p>
+<pre><code>09:00 ### 3
+14:00 # 1
+</code></pre>
+<p>A line counts if it has exactly 5 fields and its timestamp has a two-digit hour at character positions 11 and 12, counting from 0 (the <code>09</code> in <code>2026-10-01T09:00:03Z</code>), from <code>00</code> to <code>23</code>; skip everything else. Use a <code>BTreeMap</code> keyed by hour. If nothing counts, print <code>no traffic</code>.</p>
+
+<h3>Challenge 3</h3>
+<blockquote>
+<p><strong>LOG-108: Page the on-call engineer on error bursts</strong></p>
+<p>One 5xx error is noise. Several within a minute means something is broken. We want an alert tool for the log stream.</p>
+</blockquote>
+<p>This log uses Unix timestamps (seconds) in the first field: <code>1727773200 GET /api/orders 503 120</code>. Timestamps never go backwards. The alert threshold is the program&#39;s first <strong>command-line argument</strong> (for example <code>3</code>). If it&#39;s missing or not a positive number, print <code>usage: alerts THRESHOLD</code> to standard error and exit with code 2.</p>
+<p>Keep the times of recent server errors (status 500 or above) in a <code>VecDeque</code>. For each error at time <code>t</code>, first drop errors from the front that are 60 or more seconds older than <code>t</code>, then add <code>t</code>. When the window holds <code>THRESHOLD</code> errors, print <code>ALERT at T: N server errors in 60s</code> and clear the window (so one burst gives one alert). Skip malformed lines. At the end print <code>alerts: K</code>.</p>
+
+<p><a href="/RustArena/learn/capstone/log-101-parse-the-access-log">Previous: LOG-101: parse the access log</a> <a href="/RustArena/learn/capstone/shop-210-orders-with-validation">Next: SHOP-210: orders with validation</a></p></main></div>
+  </body>
+</html>
