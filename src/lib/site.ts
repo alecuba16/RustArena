@@ -6,9 +6,8 @@ export const SITE_URL: string = (import.meta.env.VITE_SITE_URL as string | undef
 
 /**
  * The address to put in shared links. The deployed site sets VITE_SITE_URL, so links point
- * at the public domain and open anywhere. Local and in-APK builds have no VITE_SITE_URL;
- * there the current origin is the only address that actually serves the page (in the APK
- * that origin is internal, and the app rewrites rustarena.app links to the bundled copy).
+ * at the public domain and open anywhere. Local builds have no VITE_SITE_URL; there the
+ * current origin is the only address that actually serves the page.
  */
 export function publicUrl(): string {
   return import.meta.env.VITE_SITE_URL ? SITE_URL : location.origin;

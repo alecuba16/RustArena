@@ -1,9 +1,8 @@
-// What a plain browser gives us for free but an Android WebView does not: downloads,
-// the share sheet and printing. Inside the RustArena APK, MainActivity injects
-// window.RustArena (a JS bridge); these helpers use it when present and fall back to
-// the normal web APIs everywhere else, so there is one code path for both worlds.
+// File saving, sharing and printing. window.RustArena (a JS bridge some host
+// environments can inject) is used when present, and the normal web APIs serve
+// everywhere else.
 
-type AndroidBridge = {
+type HostBridge = {
   downloadFile(name: string, mime: string, base64: string): void;
   shareText(text: string, url?: string): void;
   shareFile(name: string, mime: string, base64: string, text: string): void;
@@ -12,7 +11,7 @@ type AndroidBridge = {
 
 declare global {
   interface Window {
-    RustArena?: AndroidBridge;
+    RustArena?: HostBridge;
   }
 }
 
@@ -28,7 +27,7 @@ async function toBase64(blob: Blob): Promise<string> {
   return btoa(bin);
 }
 
-/** Save a file to the user's device. Returns true when handled by the app bridge. */
+/** Save a file to the user's device. Returns true when handled by the host bridge. */
 export async function saveFile(name: string, mime: string, blob: Blob): Promise<boolean> {
   if (inApp()) {
     window.RustArena!.downloadFile(name, mime, await toBase64(blob));
@@ -42,7 +41,7 @@ export async function saveFile(name: string, mime: string, blob: Blob): Promise<
   return false;
 }
 
-/** Share text and an optional link. Returns true when handled by the app bridge. */
+/** Share text and an optional link. Returns true when handled by the host bridge. */
 export function shareText(text: string, url?: string): boolean {
   if (inApp()) {
     window.RustArena!.shareText(text, url);
@@ -74,7 +73,7 @@ export async function shareFile(name: string, mime: string, blob: Blob, text: st
   return "download";
 }
 
-/** Print the current page (the certificate, mainly). Returns true when handled by the app bridge. */
+/** Print the current page (the certificate, mainly). Returns true when handled by the host bridge. */
 export function print(jobName: string): boolean {
   if (inApp()) {
     window.RustArena!.print(jobName);

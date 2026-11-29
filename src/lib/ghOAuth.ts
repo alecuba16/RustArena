@@ -5,8 +5,7 @@
 // No client secret is involved: PKCE (S256) proves the request came from the same
 // browser session that started it.
 //
-// In the APK the app intercepts rustarena.app links (MainActivity intent filter),
-// so the same https://rustarena.app/callback URL reopens the bundled app.
+// The OAuth app registers exactly one callback URL (https://rustarena.app/callback).
 
 import { ghClientId } from "./ghDevice";
 import { SITE_URL } from "./site";
@@ -14,12 +13,11 @@ import { SITE_URL } from "./site";
 /** Where GitHub should send the learner back to.
  *
  * Always the public domain, never location.origin: the OAuth app registers exactly one
- * callback URL (https://rustarena.app/callback), and that one URL serves the site and
- * the APK (Android intercepts the rustarena.app link and reopens the bundled app). */
+ * callback URL (https://rustarena.app/callback). */
 export function oauthCallbackUrl(): string {
-  // Production builds carry VITE_SITE_URL (https://rustarena.app). Local and APK
-  // builds do not: use the canonical domain anyway, because the APK intercepts
-  // rustarena.app links and a localhost dev server can never receive the redirect.
+  // Production builds carry VITE_SITE_URL (https://rustarena.app). Local builds do
+  // not: use the canonical domain anyway, because a localhost dev server can never
+  // receive the redirect.
   return (import.meta.env.VITE_SITE_URL as string | undefined)?.trim()
     ? `${SITE_URL}/callback`
     : "https://rustarena.app/callback";
