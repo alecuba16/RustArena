@@ -706,7 +706,10 @@ await test("sync: header shows the GitHub mark with a status dot only while conn
   await ind.waitFor();
   const label = (await ind.getAttribute("aria-label")) ?? "";
   if (!/Logged in with GitHub/.test(label)) throw new Error("unexpected aria-label: " + label);
-  if ((await ind.getAttribute("href")) !== "/profile#sync") throw new Error("indicator does not link to the sync panel");
+  // The href carries the deploy base path ("/RustArena/" on this fork's Pages, "/" when a
+  // custom domain serves it), so match the tail, not the whole attribute.
+  const href = (await ind.getAttribute("href")) ?? "";
+  if (!/\/profile#sync$/.test(href)) throw new Error("indicator does not link to the sync panel: " + href);
   const dot = ind.locator(".sync-dot");
   await dot.waitFor();
   const tone = await ind.getAttribute("data-tone");
@@ -720,6 +723,9 @@ await test("sync: header shows the GitHub mark with a status dot only while conn
   await page.waitForTimeout(300);
   if (await page.locator(".sync-ind").count()) throw new Error("indicator still visible after disconnect");
   if (await page.evaluate(() => localStorage.getItem("rustarena-gist")) !== null) throw new Error("token survived disconnect");
+  // Leave the address clean: later tests navigate with a bare "#..." on the same
+  // path, and a leftover #sync would keep them on /profile.
+  await page.evaluate(() => history.replaceState(null, "", location.pathname));
 });
 
 await test("certificate: appears when every step is done and its share link opens", async () => {
