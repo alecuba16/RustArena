@@ -260,6 +260,16 @@ button.pill:hover, a.pill:hover { border-color: var(--line-strong); color: var(-
 @media (prefers-reduced-motion: reduce) { .pill-bar-indeterminate { animation: none; width: 100%; } }
 :root[data-theme="light"] .pill-text { color: #7a2a08; }
 .live-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
+/* GitHub sync indicator in the top bar: the mark plus a status dot pinned to
+   its corner. Green = synced, amber = syncing, red = the last sync failed. */
+.sync-ind { position: relative; }
+.sync-dot { position: absolute; right: -3px; bottom: -3px; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--good); border: 2px solid var(--topbar-bg); }
+.sync-ind[data-tone="busy"] .sync-dot { background: var(--warn); }
+.sync-ind[data-tone="err"] .sync-dot { background: var(--bad); }
+.sync-ind[data-tone="err"] { color: var(--bad); border-color: var(--fail-line); }
+/* Anchors deep-linking into a page (the sync icon goes to /profile#sync) must
+   land below the fixed header, not under it. */
+.scroll-target { scroll-margin-top: calc(var(--header-h) + 0.75rem); }
 .badge { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text2); background: var(--panel2); }
 
 /* ---------- cards and page headers */

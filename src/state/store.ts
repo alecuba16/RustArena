@@ -137,6 +137,11 @@ export function subscribe(fn: () => void) {
   return () => listeners.delete(fn);
 }
 
+/** Notify store subscribers that a localStorage-backed setting changed (gist token connect/disconnect), without touching progress state. */
+export function emitChange() {
+  listeners.forEach((l) => l());
+}
+
 export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => sel(state), () => sel(state));
 }

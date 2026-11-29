@@ -695,6 +695,33 @@ await test("sync: a transfer link moves progress to a fresh browser", async () =
   await ctx.close();
 });
 
+await test("sync: header shows the GitHub mark with a status dot only while connected", async () => {
+  // Logged out: no icon in the top bar.
+  await go("/");
+  if (await page.locator(".sync-ind").count()) throw new Error("indicator visible while logged out");
+  // A stored gist config (auto off: no token call happens, the tone stays ok) shows the mark.
+  await page.evaluate(() => localStorage.setItem("rustarena-gist", JSON.stringify({ token: "ghp_e2e", auto: false })));
+  await go("/");
+  const ind = page.locator(".sync-ind");
+  await ind.waitFor();
+  const label = (await ind.getAttribute("aria-label")) ?? "";
+  if (!/Logged in with GitHub/.test(label)) throw new Error("unexpected aria-label: " + label);
+  if ((await ind.getAttribute("href")) !== "/profile#sync") throw new Error("indicator does not link to the sync panel");
+  const dot = ind.locator(".sync-dot");
+  await dot.waitFor();
+  const tone = await ind.getAttribute("data-tone");
+  if (tone !== "ok") throw new Error("expected green tone, got " + tone);
+  // It opens the sync panel.
+  await ind.click();
+  await page.waitForURL(/#sync$/);
+  await page.locator("#sync").waitFor();
+  // Disconnecting removes the icon in the same session, without a reload.
+  await page.getByRole("button", { name: "Disconnect" }).click();
+  await page.waitForTimeout(300);
+  if (await page.locator(".sync-ind").count()) throw new Error("indicator still visible after disconnect");
+  if (await page.evaluate(() => localStorage.getItem("rustarena-gist")) !== null) throw new Error("token survived disconnect");
+});
+
 await test("certificate: appears when every step is done and its share link opens", async () => {
   const ctx = await browser.newContext({ serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
   // The share sheet is a native UI Playwright can't drive; some Chrome builds also report

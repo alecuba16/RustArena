@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { importProgress, mergeStates, getState, update, type State } from "../state/store";
 import { forgetGist, gistConfig, loadFromGist, makeTransferLink, qrSvg, readTransfer, saveToGist, setGistAuto, setGistToken, syncStatus } from "../lib/sync";
+import { useGistToken } from "./SyncIndicator";
 import { inApp, shareText } from "../lib/platform";
 import { loginWithGitHub, ghClientId, setGhClientId, type DeviceLoginInfo } from "../lib/ghDevice";
 import { startOAuthLogin } from "../lib/ghOAuth";
@@ -81,6 +82,7 @@ export default function SyncPanel({ onFile, onMessage }: { onFile: () => void; o
   const [link, setLink] = useState("");
   const [qr, setQr] = useState<string | null>(null);
   const [cfg, setCfg] = useState(gistConfig());
+  useGistToken(); // re-render this panel when login/logout happens elsewhere (the header indicator)
   const [token, setToken] = useState("");
   const [clientInput, setClientInput] = useState(() => {
     try {

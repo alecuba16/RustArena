@@ -120,7 +120,9 @@ export default function Profile() {
         <RunnerBadge />
       </section>
 
-      <SyncPanel onFile={download} onMessage={setMsg} />
+      <div id="sync" className="scroll-target">
+        <SyncPanel onFile={download} onMessage={setMsg} />
+      </div>
       <section className="card">
         <h2 className="h3">Start over</h2>
         <button

@@ -1,7 +1,7 @@
 // Moving progress between devices without a server:
 //  - a transfer link (progress compressed into the address, also shown as a QR code)
 //  - an optional private GitHub Gist, using a token the learner creates
-import { exportProgress, getState, mergeStates, parseProgress, subscribe, update, type State } from "../state/store";
+import { exportProgress, getState, mergeStates, parseProgress, subscribe, update, emitChange, type State } from "../state/store";
 import { fromB64url, pipe, toB64url } from "./pack";
 import { publicLink } from "./site";
 
@@ -61,6 +61,9 @@ function setConfig(c: GistConfig | null) {
   } catch {
     /* storage blocked */
   }
+  // The header indicator reads this config; without the nudge it would keep a
+  // stale green dot after connect/disconnect until the next unrelated change.
+  emitChange();
 }
 export function setGistToken(token: string, auto: boolean) {
   const prev = gistConfig();

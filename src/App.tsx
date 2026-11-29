@@ -4,6 +4,7 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import { ArenaFamily, ArenaMenuLinks, ArenaSwitcher } from "./components/Arenas";
 import { BrandMark } from "./components/Brand";
 import RunnerBadge from "./components/RunnerBadge";
+import SyncIndicator from "./components/SyncIndicator";
 import Home from "./pages/Home";
 import Learn from "./pages/Learn";
 import StepPage from "./pages/StepPage";
@@ -181,6 +182,7 @@ function Header() {
       </nav>
       <div className="topbar-right">
         <RunnerBadge compact />
+        <SyncIndicator />
         <ArenaSwitcher onOpen={() => setOpen(false)} />
         <ThemeToggle />
         <Link to="/learn" className="btn btn-primary btn-sm topbar-cta">
