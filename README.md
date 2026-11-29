@@ -133,6 +133,10 @@ The full outline is in [`docs/AUTHORING.md`](docs/AUTHORING.md).
 
 </details>
 
+## Live site
+
+The site is published at **[https://alecuba16.github.io/RustArena/](https://alecuba16.github.io/RustArena/)**. Start any module there; your code runs in your browser or on the Playground.
+
 ## Quick start
 
 Needs Node 22 and Rust (stable, via [rustup](https://rustup.rs)).
@@ -157,8 +161,6 @@ npm run runner     # optional: run code on this machine instead of the Playgroun
 More on each script, and how to deploy your own copy to GitHub Pages, is in [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 
 ## Quality gates
-
-The site is published at **https://alecuba16.github.io/RustArena/**
 
 [`deploy.yml`](.github/workflows/deploy.yml) builds and tests every pull request and every push to `main`, and publishes to GitHub Pages only after the first two of these pass:
 
