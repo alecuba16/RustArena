@@ -651,7 +651,9 @@ a.arena-item:hover { background: var(--tint); text-decoration: none; }
 
 /* ---------- fill fields (touch screens): tappable placeholders and their option row */
 .fc-field { font-family: var(--mono); font-size: 0.875rem; color: var(--text); background: var(--blank-bg); border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-bottom: 2px solid var(--accent); border-radius: 6px; padding: 0.1rem 0.5rem; min-height: 2.75rem; min-width: 3.5rem; cursor: pointer; touch-action: manipulation; white-space: pre-wrap; }
+.fc-field:hover { border-color: var(--line-strong); }
 .fc-field:active { background: var(--btn-hover); }
+.fc-field:disabled { cursor: not-allowed; opacity: 0.5; }
 .fc-field-open { border-style: solid; border-color: var(--accent2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent2) 26%, transparent); }
 .fc-field-wrong, .fc-field-wrong.fc-field-open { border-color: var(--bad); border-bottom-color: var(--bad); background: var(--fail-bg); }
 .fc-label { color: var(--muted); }
