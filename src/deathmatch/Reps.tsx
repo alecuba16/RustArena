@@ -16,7 +16,7 @@ import { grade, type GradeResult } from "../grader/grade";
 // ------------------------------------------------------------------ one rep
 export function Rep({ drill, onAnswer }: { drill: Drill; onAnswer: (given: string, ok: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const typed = drill.type === "predict" || drill.type === "fill" || drill.type === "boss";
+  const typed = drill.type === "predict" || drill.type === "boss";
   return (
     <div className={"rep rep-" + drill.type} data-drill={drill.id} ref={box}>
       <div className="rep-head">
@@ -86,9 +86,10 @@ function PredictRep({ drill, onAnswer }: { drill: Drill; onAnswer: (g: string, o
 function FillRep({ drill, onAnswer }: { drill: Drill; onAnswer: (g: string, ok: boolean) => void }) {
   const [v, setV] = useState<string[]>([""]);
   const submit = () => v[0].trim() && onAnswer(v[0], checkAnswer(drill, v[0]));
+  const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
   return (
     <>
-      <FillCode template={drill.display} values={v} onChange={setV} onSubmit={submit} autoFocus bank bankKey={drill.id} />
+      <FillCode template={drill.display} values={v} onChange={setV} onSubmit={submit} fields={coarse} fieldKey={drill.id} />
       {drill.output && (
         <div className="rep-output">
           <span className="lbl">should print</span>

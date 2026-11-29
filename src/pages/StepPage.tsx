@@ -151,32 +151,6 @@ export default function StepPage() {
           </div>
         </aside>
         <section className="step-work">
-          {justPassed && (
-            <div className="banner banner-pass big">
-              <span>
-                <Check className="icon" aria-hidden="true" /> {justPassed}
-              </span>
-              {finishedModule && (
-                <ShareButton
-                  card={{ kicker: "Module complete", title: m.title, lines: [`${m.steps.length} Rust lessons, compiled and passing`], file: `rustarena-${m.id}.png` }}
-                  text={`I just finished "${m.title}" on RustArena.`}
-                />
-              )}
-              {nextChallenge != null ? (
-                <button className="btn btn-primary" onClick={() => goChallenge(nextChallenge)} autoFocus>
-                  Next challenge <ArrowRight className="icon" aria-hidden="true" />
-                </button>
-              ) : next ? (
-                <button className="btn btn-primary" onClick={() => { setJustPassed(null); nav(next); }} autoFocus>
-                  Next step <ArrowRight className="icon" aria-hidden="true" />
-                </button>
-              ) : (
-                <Link className="btn btn-primary" to="/learn">
-                  Back to curriculum
-                </Link>
-              )}
-            </div>
-          )}
           {challenges.length > 1 && (
             <nav className="challenges" aria-label="Challenges in this step">
               {challenges.map((_, i) => {
@@ -228,6 +202,32 @@ export default function StepPage() {
               report={{ kind: "Lesson step", title: `${m.title}: ${step.title} (challenge ${cur + 1})`, id: `${step.id}#${cur + 1}`, path: stepPath(m, step) }}
             />
           ) : null}
+          {justPassed && (
+            <div className="banner banner-pass big">
+              <span>
+                <Check className="icon" aria-hidden="true" /> {justPassed}
+              </span>
+              {finishedModule && (
+                <ShareButton
+                  card={{ kicker: "Module complete", title: m.title, lines: [`${m.steps.length} Rust lessons, compiled and passing`], file: `rustarena-${m.id}.png` }}
+                  text={`I just finished "${m.title}" on RustArena.`}
+                />
+              )}
+              {nextChallenge != null ? (
+                <button className="btn btn-primary" onClick={() => goChallenge(nextChallenge)} autoFocus>
+                  Next challenge <ArrowRight className="icon" aria-hidden="true" />
+                </button>
+              ) : next ? (
+                <button className="btn btn-primary" onClick={() => { setJustPassed(null); nav(next); }} autoFocus>
+                  Next step <ArrowRight className="icon" aria-hidden="true" />
+                </button>
+              ) : (
+                <Link className="btn btn-primary" to="/learn">
+                  Back to curriculum
+                </Link>
+              )}
+            </div>
+          )}
           <div className="step-nav">
             {prev ? (
               <Link className="btn btn-ghost" to={prev} onClick={() => setJustPassed(null)}>

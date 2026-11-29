@@ -1,29 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { outputBankTokens, wordBankTokens, type TokenSource } from "./tokens";
+import { outputBankTokens } from "./tokens";
 
 type Props = {
-  /** What each tap can fill: every accepted answer of the exercise's blanks. */
-  blanks?: TokenSource[];
-  /** A predict-the-output answer, tokenized into tappable pieces instead. */
-  output?: string;
+  /** A predict-the-output answer, tokenized into tappable pieces. */
+  output: string;
   /** Stable per-exercise key so the token order doesn't jump between renders. */
   bankKey: string;
-  /** Where a tap goes: for blanks, the blank index to fill; for output, append. */
+  /** Where a tap goes: append the token to the answer. */
   onToken: (token: string) => void;
-  /** Remove the last thing added (a blank's value, or the answer's last token). */
+  /** Remove the last thing added. */
   onUndo: () => void;
   disabled?: boolean;
-  /** Label shown above the buttons; defaults differ for blanks vs output. */
+  /** Label shown above the buttons. */
   label?: string;
 };
 
 /**
- * The puzzle piece of fill-in exercises on touch screens: a row of tappable tokens
- * (answers + distractors, shuffled). One tap fills the active blank; the bank also
- * serves predict-the-output drills where taps build the answer.
+ * Tappable pieces of a predict-the-output answer (plus same-shaped distractors, shuffled).
+ * Taps build the answer without a keyboard; used by predict reps.
  */
-export default function WordBank({ blanks, output, bankKey, onToken, onUndo, disabled, label }: Props) {
-  const tokens = useMemo(() => (output != null ? outputBankTokens(output, bankKey) : wordBankTokens(blanks ?? [], bankKey)), [blanks, output, bankKey]);
+export default function WordBank({ output, bankKey, onToken, onUndo, disabled, label }: Props) {
+  const tokens = useMemo(() => outputBankTokens(output, bankKey), [output, bankKey]);
   const last = useRef<HTMLButtonElement | null>(null);
   const [flash, setFlash] = useState(false);
   const flashTimer = useRef<number | undefined>(undefined);

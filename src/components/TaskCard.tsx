@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Check, Target } from "lucide-react";
 import type { Exercise } from "../content/types";
 import Markdown from "./Markdown";
@@ -12,6 +13,14 @@ export default function TaskCard({ ex, task, index, total }: { ex: Exercise; tas
   const shown = ex.mode === "stdout" ? ex.tests.find((t) => !t.hidden && t.expect) : undefined;
   const moreTests = ex.mode === "stdout" ? ex.tests.filter((t) => t !== shown).length : 0;
   const checks = ex.mode === "harness" ? ex.checkNames ?? [] : [];
+  // Touch screens pick answers from each field's options instead of typing them.
+  const [coarse, setCoarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)");
+    const onChange = (e: MediaQueryListEvent) => setCoarse(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
   // The expected output gets its own highlighted box, so drop a copy of it from the task text.
   const text = shown ? withoutExample(withoutBlock(task, shown.expect), shown.stdin ?? "", shown.expect) : task;
   return (
@@ -27,7 +36,11 @@ export default function TaskCard({ ex, task, index, total }: { ex: Exercise; tas
         )}
       </div>
       <Markdown text={text} className="task-body" />
-      {ex.kind === "fill" && <p className="task-note">Type your answers into the highlighted blanks in the code below.</p>}
+      {ex.kind === "fill" && (
+        <p className="task-note">
+          {coarse ? "Tap a field in the code below, then pick your answer from its options." : "Type your answers into the highlighted blanks in the code below."}
+        </p>
+      )}
       {shown && (
         <div className="task-expect">
           {shown.args?.length ? (

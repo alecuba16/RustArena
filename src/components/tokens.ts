@@ -1,6 +1,6 @@
-// The tap-to-fill "word bank" for fill-in-the-blank work on touch screens: the right
-// answers plus plausible distractors as tappable tokens. Kept pure (no React) so the
-// Node content scripts could reuse it if they ever need to.
+// Tap-to-fill helpers for touch screens: the options for one blank (right answers plus
+// plausible distractors) and the tappable pieces of a predict-the-output answer.
+// Kept pure (no React) so the Node content scripts could reuse them if they ever need to.
 
 /**
  * Extra tokens that make believable wrong answers. Chosen to be near-misses of the
@@ -89,24 +89,28 @@ export function hashString(s: string): number {
   return h >>> 0;
 }
 
-export type TokenSource = { answer: string; accept?: string[] };
-
 /**
- * The tokens to show for one fill exercise: every accepted answer of every blank (so the
- * learner can fill all blanks from the bank), plus distractors, shuffled.
- *
- * - `extra` feeds distractors the caller knows are meaningful (same step's vocabulary).
- * - `max` keeps the bank tappable on a phone: 8 tokens fit two rows on a 360px screen.
+ * The options for one blank on a touch screen: every accepted answer of that blank
+ * (so `f64` and `f32` are both there when the template allows either), plus 3-5
+ * believable distractors, shuffled. Distractors come from the same step's vocabulary
+ * when the caller knows some, and never duplicate an accepted answer. A whole-line
+ * answer gets near-miss mutations of itself (same rule as LineCode's line slots).
  */
-export function wordBankTokens(blanks: TokenSource[], key: string, max = 10, extra: string[] = []): string[] {
-  const answers = blanks.flatMap((b) => (b.accept?.length ? b.accept : [b.answer]).map((a) => a.trim())).filter(Boolean);
-  const wanted = Math.max(0, max - answers.length);
+export function blankOptions(blank: { answer: string; accept?: string[] }, key: string, max = 6, extra: string[] = []): string[] {
+  const answers = [...new Set((blank.accept?.length ? blank.accept : [blank.answer]).map((a) => a.trim()).filter(Boolean))];
+  const clean = blank.answer.trim();
+  if (answers.length === 0) return [];
+  // Whole-line answers (and long ones) behave like LineCode's line slots: mutate the
+  // real line instead of picking loose keywords that wouldn't fit next to it.
+  if (clean.includes("\n") || clean.length > 24) return lineOptions("", clean, key).slice(0, max);
+  const wanted = Math.max(3, Math.min(5, max - answers.length));
+  const seedNum = hashString(key + "|" + clean);
   const distractors: string[] = [];
-  for (const t of seededShuffle([...new Set([...extra, ...POOL])], hashString(key))) {
+  for (const t of seededShuffle([...new Set([...extra, ...POOL, ...slotOptions(clean, "", key).filter((t) => t !== clean)])], seedNum)) {
     if (distractors.length >= wanted) break;
     if (!answers.includes(t) && !distractors.includes(t) && t.length <= 16) distractors.push(t);
   }
-  return seededShuffle([...new Set([...answers, ...distractors])], hashString(key + "order"));
+  return seededShuffle(answers.concat(distractors), hashString(key + "|order"));
 }
 
 /**

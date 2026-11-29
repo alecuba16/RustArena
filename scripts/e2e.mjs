@@ -593,10 +593,24 @@ await test("tap-to-fill code editor and symbol bar on a phone", async () => {
   await ph.locator(".cm-content").waitFor({ timeout: 10000 });
 
   await ph.goto(BASE + fillStep.path.slice(1));
-  await ph.locator("input.blank").first().fill("x");
-  await ph.getByRole("button", { name: "double colon" }).tap();
-  const v = await ph.locator("input.blank").first().inputValue();
-  if (v !== "x::") throw new Error("blank holds " + v);
+  // Fill steps show tappable field placeholders (no keyboard, no token bank).
+  await ph.locator(".fc-field").first().waitFor({ timeout: 10000 });
+  const fcCount = await ph.locator(".fc-field").count();
+  if (fcCount < 1) throw new Error("expected field placeholders, saw " + fcCount);
+  await ph.locator(".fc-field").first().tap();
+  const fcOpts = await ph.locator(".fc-opt").count();
+  if (fcOpts < 3) throw new Error("field option row has " + fcOpts + " options");
+  if (!(await ph.locator(".fc-opt", { hasText: "println!" }).first().isVisible())) throw new Error("option row missing println!");
+  // A wrong pick lands in the field; reopening still offers the fix.
+  await ph.locator('.fc-opt:not(:has-text("println!"))').first().tap();
+  if (!(await ph.locator(".fc-field").first().innerText()).trim()) throw new Error("wrong pick didn't land in the field");
+  await ph.locator(".fc-field").first().tap();
+  if ((await ph.locator(".fc-opt").count()) < 3) throw new Error("options gone after a wrong pick");
+  // Clear keeps the row open, so the fix can be picked right away.
+  await ph.getByRole("button", { name: "⌫ Clear" }).first().tap();
+  await ph.locator(".fc-opt", { hasText: "println!" }).first().tap();
+  const fcVal = await ph.locator(".fc-field").first().innerText();
+  if (fcVal.trim() !== "println!") throw new Error("field holds " + JSON.stringify(fcVal));
   await ctx.close();
 });
 

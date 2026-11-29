@@ -123,9 +123,8 @@ export default function Workbench({ ex, initialCode, initialBlanks, hintsUsed, o
           template={ex.seed}
           values={blanks}
           wrong={wrongBlanks}
-          autoFocus
-          bank
-          bankKey={ex.seed}
+          fields={coarse}
+          fieldKey={ex.seed}
           onChange={(v) => {
             setBlanks(v);
             onSave(code, v);
@@ -159,7 +158,7 @@ export default function Workbench({ ex, initialCode, initialBlanks, hintsUsed, o
           minHeight="10rem"
         />
       )}
-      <SymbolBar container={boxRef} />
+      {!isFill && <SymbolBar container={boxRef} />}
 
       <div className="actions">
         <button className="btn btn-primary" onClick={check} disabled={busy} aria-keyshortcuts="Control+Enter Meta+Enter">
