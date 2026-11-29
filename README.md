@@ -158,6 +158,8 @@ More on each script, and how to deploy your own copy to GitHub Pages, is in [`do
 
 ## Quality gates
 
+The site is published at **https://alecuba16.github.io/RustArena/**
+
 [`deploy.yml`](.github/workflows/deploy.yml) builds and tests every pull request and every push to `main`, and publishes to GitHub Pages only after the first two of these pass:
 
 - **Content build**: every lesson solution, worked example, drill and project milestone compiles and runs with the real Rust compiler, and every expected output must match.
