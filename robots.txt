@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alecuba16.github.io/RustArena/sitemap.xml
