@@ -27,9 +27,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -59,7 +59,7 @@ jobs:
 
       # Results are cached by each program's exact text and the compiler version, so only new or
       # changed code is compiled again.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: node_modules/.cache/rustarena
           key: content-${{ env.RUSTC_VERSION }}-${{ hashFiles('content/**', 'src/grader/assemble.js', 'scripts/build-content.mjs', 'runner-deps/Cargo.toml') }}
@@ -93,7 +93,7 @@ jobs:
 
       - name: Keep the Lighthouse reports
         if: always() && github.event_name == 'pull_request' && env.BASE_PATH == '/'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-reports
           path: lhci
