@@ -1690,7 +1690,7 @@ steps:
 
       - `url(self, url: &str) -> RequestBuilder<HasUrl>`, only on `RequestBuilder<NoUrl>`.
       - `method(self, m: &str) -> Self` and `header(self, name: &str, value: &str) -> Self`, available in **both** states (a generic impl).
-      - `send(self) -> String`, only on `RequestBuilder<HasUrl>`. It returns the method, a space, the URL, then each header as ` [Name: value]` in the order they were added: `POST https://api.shop/orders [Accept: json]`.
+      - `send(self) -> String`, only on `RequestBuilder<HasUrl>`. It returns the method, a space, the URL, then each header as ` [Name: value]` in the order they were added: `POST https://shop.example/orders [Accept: json]`.
     seed: |
       use std::marker::PhantomData;
 
@@ -1763,19 +1763,19 @@ steps:
     harness: |
       #[test]
       fn a_plain_request_is_a_get() {
-          assert_eq!(RequestBuilder::new().url("https://crab.rs").send(), "GET https://crab.rs", "new().url(..).send()");
+          assert_eq!(RequestBuilder::new().url("https://crab.example").send(), "GET https://crab.example", "new().url(..).send()");
       }
 
       #[test]
       fn the_method_can_be_changed() {
-          let r = RequestBuilder::new().method("POST").url("https://api.shop/orders").send();
-          assert_eq!(r, "POST https://api.shop/orders", "new().method(\"POST\").url(..).send()");
+          let r = RequestBuilder::new().method("POST").url("https://shop.example/orders").send();
+          assert_eq!(r, "POST https://shop.example/orders", "new().method(\"POST\").url(..).send()");
       }
 
       #[test]
       fn headers_are_listed_in_order() {
-          let r = RequestBuilder::new().url("https://x.io").header("Accept", "json").header("X-Id", "7").send();
-          assert_eq!(r, "GET https://x.io [Accept: json] [X-Id: 7]", "two headers");
+          let r = RequestBuilder::new().url("https://x.example").header("Accept", "json").header("X-Id", "7").send();
+          assert_eq!(r, "GET https://x.example [Accept: json] [X-Id: 7]", "two headers");
       }
 
       #[test]

@@ -1,5 +1,5 @@
 // GitHub OAuth device flow, the only login that needs no backend:
-// https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/device-flow
+// https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow
 // The browser asks GitHub for a short user code, the learner enters it at
 // github.com/login/device, and we poll until GitHub hands back a token.
 

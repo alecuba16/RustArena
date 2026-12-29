@@ -5,22 +5,17 @@
 // No client secret is involved: PKCE (S256) proves the request came from the same
 // browser session that started it.
 //
-// The OAuth app registers exactly one callback URL (https://rustarena.app/callback).
+// The OAuth app registers one callback URL: the site's own /callback page.
 
 import { ghClientId } from "./ghDevice";
 import { SITE_URL } from "./site";
 
 /** Where GitHub should send the learner back to.
  *
- * Always the public domain, never location.origin: the OAuth app registers exactly one
- * callback URL (https://rustarena.app/callback). */
+ * Always the public address, never location.origin: a localhost dev server can never
+ * receive the redirect, and the OAuth app registers one callback URL. */
 export function oauthCallbackUrl(): string {
-  // Production builds carry VITE_SITE_URL (https://rustarena.app). Local builds do
-  // not: use the canonical domain anyway, because a localhost dev server can never
-  // receive the redirect.
-  return (import.meta.env.VITE_SITE_URL as string | undefined)?.trim()
-    ? `${SITE_URL}/callback`
-    : "https://rustarena.app/callback";
+  return `${SITE_URL}/callback`;
 }
 
 const AUTHORIZE_URL = "https://github.com/login/oauth/authorize";

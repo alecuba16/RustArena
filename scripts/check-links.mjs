@@ -17,7 +17,20 @@ const SOURCES = [
   { file: "index.html" },
 ];
 // Identifiers rather than pages, and addresses built at run time.
-const IGNORE = [/\$\{/, /^https?:\/\/(localhost|127\.|example\.(com|org))/, /^https:\/\/api\.github\.com/, /^http:\/\/www\.sitemaps\.org\/schemas\//];
+const IGNORE = [
+  /\$\{/,
+  /^https?:\/\/(localhost|127\.)/,
+  // Names reserved for examples (RFC 2606): example.com/.net/.org, their subdomains and the
+  // .example TLD, as used by lesson snippets, tests and input placeholders.
+  /^https?:\/\/([\w-]+\.)*example(\.(com|net|org))?([/:?#]|$)/,
+  // A host with no dot can't be a public site: a bare "https://" in prose, "http://{}" in a
+  // format string, or deliberately invalid input like "http://x/" in tests.
+  /^https?:\/\/[^/.]*(\/|$)/,
+  // GitHub OAuth endpoints the app POSTs to; a browser GET answers 404.
+  /^https:\/\/github\.com\/login\/(oauth\/access_token|device\/code)/,
+  /^https:\/\/api\.github\.com/,
+  /^http:\/\/www\.sitemaps\.org\/schemas\//,
+];
 
 /** Every outside URL in the sources, with the files that use it. */
 export function collect(root = ROOT) {

@@ -35,11 +35,20 @@ jobs:
           # 1 means broken links (reported below); anything else is the checker failing.
           if [ "$status" -gt 1 ]; then exit "$status"; fi
 
+      - name: Show broken links in the job summary
+        if: always() && steps.check.outputs.status == '1'
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Open, update or close the issue
         env:
           GH_TOKEN: ${{ github.token }}
           STATUS: ${{ steps.check.outputs.status }}
         run: |
+          # Forks can have issues turned off: the report is already in the job summary.
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_issues 2>/dev/null || echo false)" != "true" ]; then
+            echo "Issues are disabled on $GITHUB_REPOSITORY; see the report above."
+            exit 0
+          fi
           title="Broken outside links"
           num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
           if [ "$STATUS" = "1" ]; then

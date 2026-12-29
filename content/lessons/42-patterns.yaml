@@ -95,7 +95,7 @@ steps:
       }
 
       fn main() {
-          let req = RequestBuilder::new("https://api.arena.dev/scores")
+          let req = RequestBuilder::new("https://api.arena.example/scores")
               .method("POST")
               .timeout(5)
               .header("Accept", "application/json")
@@ -111,7 +111,7 @@ steps:
       ```
 
       ```output
-      POST https://api.arena.dev/scores (5s, 1 header)
+      POST https://api.arena.example/scores (5s, 1 header)
       error: url must use https: http://insecure.example
       ```
 
@@ -150,7 +150,7 @@ steps:
       }
 
       fn main() {
-          send(RequestBuilder::new("https://arena.dev"));
+          send(RequestBuilder::new("https://arena.example"));
       }
       ```
 
@@ -1062,7 +1062,7 @@ steps:
           - "`match (self, event)` with one arm per transition; put the guarded `attempt >= 3` arm before the plain retry arm."
           - "The last arm `(state, _) => state` returns the state unchanged."
       - task: |
-          Typestate: a request can only be sent once it has a URL. `RequestBuilder::new()` has no URL; `.url(..)` returns a `ReadyRequest` (a different type) holding it, and only `ReadyRequest` has `.header(..)` (chainable) and `.send()`, which returns a description like `GET https://arena.dev [accept: json]` (headers as `name: value` joined by `, `, and no brackets when there are no headers). Calling `send` on a `RequestBuilder` simply doesn't compile.
+          Typestate: a request can only be sent once it has a URL. `RequestBuilder::new()` has no URL; `.url(..)` returns a `ReadyRequest` (a different type) holding it, and only `ReadyRequest` has `.header(..)` (chainable) and `.send()`, which returns a description like `GET https://arena.example [accept: json]` (headers as `name: value` joined by `, `, and no brackets when there are no headers). Calling `send` on a `RequestBuilder` simply doesn't compile.
         seed: |
           struct RequestBuilder;
 
@@ -1111,13 +1111,13 @@ steps:
         harness: |
           #[test]
           fn sends_once_a_url_is_set() {
-              assert_eq!(RequestBuilder::new().url("https://arena.dev").send(), "GET https://arena.dev", "no headers");
+              assert_eq!(RequestBuilder::new().url("https://arena.example").send(), "GET https://arena.example", "no headers");
           }
 
           #[test]
           fn headers_are_listed_in_order() {
-              let r = RequestBuilder::new().url("https://arena.dev/api").header("accept", "json").header("x-id", "7").send();
-              assert_eq!(r, "GET https://arena.dev/api [accept: json, x-id: 7]", "two headers");
+              let r = RequestBuilder::new().url("https://arena.example/api").header("accept", "json").header("x-id", "7").send();
+              assert_eq!(r, "GET https://arena.example/api [accept: json, x-id: 7]", "two headers");
           }
         hints:
           - "`fn url(self, url: &str) -> ReadyRequest` on `RequestBuilder` is the transition to the next state."
